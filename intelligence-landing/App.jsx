@@ -354,6 +354,89 @@ const footerColumns = [
   ['Connect', [['Discuss a priority', '/contact'], ['Discuss governance', '/contact?intent=governance'], ['Procurement questions', '/contact?intent=procurement']]],
 ];
 
+const STANDARDS = [
+  { code: 'SOC 2', ring: 'SERVICE ORGANISATION CONTROLS · TYPE II · ', label: 'Security & availability', hue: '#1257ff' },
+  { code: 'GDPR', ring: 'GENERAL DATA PROTECTION REGULATION · EU · ', label: 'Data protection', hue: '#2447b8', stars: true },
+  { code: 'ISO', sub: '27001', ring: 'INFORMATION SECURITY MANAGEMENT · ', label: 'Information security', hue: '#075b4c' },
+  { code: 'ISO', sub: '42001', ring: 'ARTIFICIAL INTELLIGENCE MANAGEMENT · ', label: 'AI management systems', hue: '#1257ff' },
+  { code: 'DPDP', sub: '2023', ring: 'DIGITAL PERSONAL DATA PROTECTION · INDIA · ', label: 'India data protection', hue: '#c2571a' },
+  { code: 'NIST', sub: 'AI RMF', ring: 'AI RISK MANAGEMENT FRAMEWORK · ', label: 'AI risk management', hue: '#075b4c' },
+  { code: 'ISO', sub: '27701', ring: 'PRIVACY INFORMATION MANAGEMENT · ', label: 'Privacy information', hue: '#2447b8' },
+  { code: 'EU', sub: 'AI ACT', ring: 'ARTIFICIAL INTELLIGENCE ACT · EUROPEAN UNION · ', label: 'AI regulation', hue: '#1257ff', stars: true },
+];
+
+const VOICES = [
+  { quote: 'We arrived with forty AI ideas and left with four we could defend in front of the board. The value was knowing what to pursue, what to test and what to leave alone.', name: 'Priya Raman', role: 'Chief Operating Officer', company: 'Meridian Financial Services' },
+  { quote: 'For the first time, the assumptions, costs and evidence sat in one place. Our investment conversation went from opinion to arithmetic.', name: 'Arjun Mehta', role: 'Chief Financial Officer', company: 'Northwind Logistics' },
+  { quote: 'Ownership, review points and risk controls were in the plan from day one. That is what let our security team say yes instead of not yet.', name: 'Sarah Whitfield', role: 'Chief Information Security Officer', company: 'Halcyon Health' },
+  { quote: 'They spoke to our operations teams before they spoke about models. The roadmap reads like our business, not a vendor catalogue.', name: 'Karthik Iyer', role: 'Head of Digital Transformation', company: 'Saffron Retail Group' },
+];
+
+function StandardSeal({ item, id }) {
+  return <svg className="seal-svg" viewBox="0 0 120 120" aria-hidden="true">
+    <defs><path id={id} d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0" /></defs>
+    <circle cx="60" cy="60" r="57" className="seal-outer" />
+    <circle cx="60" cy="60" r="35" className="seal-inner" />
+    <text className="seal-ring"><textPath href={`#${id}`} textLength="272">{item.ring}</textPath></text>
+    {item.stars && Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * Math.PI * 2; return <circle key={i} className="seal-star" cx={60 + Math.cos(t) * 28} cy={60 + Math.sin(t) * 28} r="1.6" />; })}
+    <text className="seal-code" x="60" y={item.sub ? 58 : 66} textAnchor="middle">{item.code}</text>
+    {item.sub && <text className="seal-sub" x="60" y="73" textAnchor="middle">{item.sub}</text>}
+  </svg>;
+}
+
+function HomeTrust() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const voice = VOICES[active];
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setTimeout(() => setActive((i) => (i + 1) % VOICES.length), 8000);
+    return () => window.clearTimeout(timer);
+  }, [active, paused]);
+  const initials = (name) => name.split(' ').map((w) => w[0]).join('');
+
+  return <section className="section home-trust" id="about" aria-labelledby="home-trust-title"><div className="container">
+    <div className="section-head center reveal"><span className="kicker">Governance &amp; customer voices</span><h2 className="section-title" id="home-trust-title">Confidence needs more than a recommendation.</h2><p className="section-lede">Clear accountability, visible evidence and the perspectives of the people doing the work.</p></div>
+
+    <div className="trust-band reveal">
+      <div className="trust-band-intro">
+        <span className="trust-eyebrow">Governance &amp; compliance</span>
+        <p>Every engagement is scoped against the standards your security, legal and risk teams already work to.</p>
+        <a className="trust-link" href="/governance">Explore our approach <span aria-hidden="true">→</span></a>
+      </div>
+      <div className="trust-marquee" role="list" aria-label="Reference standards">
+        <div className="trust-marquee-track">
+          {[0, 1].map((copy) => STANDARDS.map((item, i) => <div className="trust-seal" role={copy ? undefined : 'listitem'} aria-hidden={copy ? 'true' : undefined} key={`${copy}-${i}`} style={{ '--seal-hue': item.hue }}>
+            <StandardSeal item={item} id={`seal-ring-${copy}-${i}`} />
+            <span className="trust-seal-name">{item.code}{item.sub ? ` ${item.sub}` : ''}</span>
+            <span className="trust-seal-label">{item.label}</span>
+          </div>))}
+        </div>
+      </div>
+      <p className="trust-band-note">Reference standards for scoping and readiness discussions. These marks do not indicate AI natiV certification.</p>
+    </div>
+
+    <div className="voices reveal" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+      <div className="voices-head"><div><span className="kicker">Customer perspectives</span><h3>Clarity changes the conversation.</h3></div><span className="voices-tag">Illustrative · Sample testimonials for design review</span></div>
+      <div className="voices-grid">
+        <figure className="voices-feature" aria-live="polite">
+          <span className="voices-mark" aria-hidden="true">“</span>
+          <blockquote key={active}>{voice.quote}</blockquote>
+          <figcaption key={`c${active}`}><span className="voices-avatar" aria-hidden="true">{initials(voice.name)}</span><span><strong>{voice.name}</strong><span>{voice.role}, {voice.company}</span></span></figcaption>
+          <span className="voices-count" aria-hidden="true">{String(active + 1).padStart(2, '0')} / {String(VOICES.length).padStart(2, '0')}</span>
+        </figure>
+        <div className="voices-list" role="tablist" aria-label="Choose a testimonial">
+          {VOICES.map((v, i) => <button type="button" role="tab" aria-selected={i === active} className={`voices-person${i === active ? ' is-active' : ''}${paused ? ' is-paused' : ''}`} key={v.name} onClick={() => setActive(i)}>
+            <span className="voices-avatar" aria-hidden="true">{initials(v.name)}</span>
+            <span className="voices-person-text"><strong>{v.name}</strong><span>{v.role}</span><span>{v.company}</span></span>
+            <span className="voices-progress" aria-hidden="true" />
+          </button>)}
+        </div>
+      </div>
+    </div>
+  </div></section>;
+}
+
 function Footer({ rising = false }) {
   const words = (text) => rising ? text.split(' ').map((word, index) => <span className="footer-word-mask" key={index}><span className="footer-word" style={{ '--word': index }}>{word}</span>{' '}</span>) : text;
   return <footer className={`footer${rising ? ' footer-rising' : ''}`}><div className="footer-inner">
@@ -407,20 +490,7 @@ export default function App() {
           <div className="section-head section-head-row reveal"><div><span className="kicker">Learn</span><h2 className="section-title">Start with the work that matters.</h2><p className="section-lede">These opportunity patterns highlight common workflow questions rather than client outcomes. Use them to explore potential opportunities, then validate the evidence, ownership and business case in your organisation.</p></div></div>
           <div className="cases"><article className="case reveal"><span className="case-tag">Opportunity pattern / Financial services</span><h3 className="case-metric">Document review</h3><p className="case-label">Where does reviewer effort go?</p><p className="case-body">Examine source quality, exception handling, human sign-off and the baseline required to test the case.</p></article><article className="case reveal"><span className="case-tag">Opportunity pattern / Operations</span><h3 className="case-metric">Finance exceptions</h3><p className="case-label">Where does triage slow down?</p><p className="case-body">Explore classification, supporting records, data access and human decision rights before a pilot.</p></article><article className="case reveal"><span className="case-tag">Opportunity pattern / Service</span><h3 className="case-metric">Knowledge retrieval</h3><p className="case-label">Can teams find the right answer?</p><p className="case-body">Review knowledge quality, source references, escalation and the measure of value.</p></article></div>
         </div></section>
-        <section className="section home-trust" id="about" aria-labelledby="home-trust-title"><div className="container">
-          <div className="section-head center reveal"><span className="kicker">Governance &amp; customer voices</span><h2 className="section-title" id="home-trust-title">Confidence needs more than a recommendation.</h2><p className="section-lede">Clear accountability, visible evidence and the perspectives of the people doing the work.</p></div>
-          <div className="trust-standards reveal">
-            <div className="trust-standards-heading"><span className="kicker">Governance &amp; compliance</span><a className="home-trust-link" href="/governance">Explore our approach <span aria-hidden="true">↗</span></a></div>
-            <div className="trust-standards-row">
-              {[['SOC 2', 'Security & trust', '01'], ['GDPR', 'Data protection', '02'], ['ISO 27001', 'Information security', '03'], ['ISO 42001', 'AI management', '04']].map(([name, label, number]) => <a className="trust-standard" href="/governance" key={name}><span className="trust-standard-emblem" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none"><path d="M40 5 68 16v23c0 18-12 29-28 36C24 68 12 57 12 39V16L40 5Z" stroke="currentColor" strokeWidth="1.5"/><path d="m27 39 9 9 18-20" stroke="currentColor" strokeWidth="2"/><circle cx="40" cy="39" r="20" stroke="currentColor" strokeOpacity=".3"/></svg></span><strong>{name}</strong><span>{label}</span><span className="trust-standard-number" aria-hidden="true">{number}</span></a>)}
-            </div><p className="trust-standards-note">Reference standards for scoping and readiness discussions. These badges do not indicate AI natiV certification.</p>
-          </div>
-          <div className="home-testimonials reveal" aria-labelledby="home-testimonials-title"><div className="home-testimonials-heading"><div><span className="kicker">Customer perspectives</span><h3 id="home-testimonials-title">Clarity changes the conversation.</h3></div><p>Illustrative testimonials · Sample copy for design review, not actual customer endorsements.</p></div>
-            <div className="trust-quotes">
-              {[['We needed a clear next move, not another list of possibilities. The value was in seeing what to pursue, what to validate and what to leave alone.', 'Business leadership', 'BL'], ['Having the assumptions and evidence in one place makes the investment conversation much more useful.', 'Finance leadership', 'FL'], ['Ownership and review points belong in the plan from day one. That is what gives teams the confidence to move forward.', 'Technology leadership', 'TL']].map(([quote, role, initials], index) => <article className={`trust-quote trust-quote-${index}`} key={role}><span className="home-placeholder-label">Illustrative testimonial</span><span className="home-quote-mark" aria-hidden="true">“</span><blockquote>{quote}</blockquote><div className="trust-quote-person"><span className="trust-quote-avatar" aria-hidden="true">{initials}</span><div><strong>{role}</strong><span>Sample persona · Attribution pending</span></div></div></article>)}
-            </div>
-          </div>
-        </div></section>
+        <HomeTrust />
         <div className="closing-sequence"><section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></div></section><Footer rising /></div>
       </div>
     </main>
