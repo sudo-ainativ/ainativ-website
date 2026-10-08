@@ -542,7 +542,10 @@ function HomeTrust() {
 
     <div className="voices reveal" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <figure className="voices-stage" aria-live="polite">
+        <div className="voices-quote-space">
+          {VOICES.map((item) => <blockquote className="voices-quote-sizer" aria-hidden="true" key={item.name}>“{item.quote}”</blockquote>)}
         <blockquote key={active}>{(() => { const [before, after] = voice.quote.split(voice.highlight); return <>“{before}<mark>{voice.highlight}</mark>{after}”</>; })()}</blockquote>
+        </div>
         <figcaption className="voices-footer">
           <div className="voices-attribution" key={`c${active}`}><strong>{voice.name}</strong><span>{voice.role} · {voice.company}</span></div>
       <div className="voices-nav">

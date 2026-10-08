@@ -2203,7 +2203,7 @@ html, body { background-color: var(--brand-navy); }
 .home-trust .trust-seal-detail { min-height: 14px; font-size: 10px; }
 .home-trust .trust-band-note { padding: 8px 24px; font-size: 10px; }
 /* Retain the original quote carousel with less reserved space. */
-.home-trust .voices { margin-top: 64px; }
+.home-trust .voices { margin-top: clamp(96px, 10vw, 144px); }
 .home-trust .voices.reveal { opacity: 1; transform: none; }
 .home-trust .voices-stage { min-height: 0; max-width: 880px; margin-top: 20px; }
 .home-trust .voices-stage blockquote { font-size: clamp(26px, 3.2vw, 40px); }
@@ -2238,3 +2238,24 @@ html, body { background-color: var(--brand-navy); }
 @media (max-width: 900px) {
   .ascent-wave-track .fw-sticky { padding-bottom: 24px; }
 }
+
+@media (min-width: 901px) {
+  #framework .fw-sticky { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+  #framework .fw-figure { grid-column: 1; grid-row: 1; }
+  #framework .fw-copy { grid-column: 2; grid-row: 1; }
+}
+
+#framework .fw-copy { text-align: right; }
+#framework .fw-panel-lede { margin-left: auto; }
+#framework .fw-panel li { padding-left: 0; padding-right: 16px; }
+#framework .fw-panel li::before { left: auto; right: 0; }
+
+/* Reserve the tallest quote at each viewport width so the footer stays still. */
+.voices-quote-space { display: grid; width: 100%; align-items: center; }
+.voices-quote-space blockquote { grid-area: 1 / 1; }
+.voices-quote-space .voices-quote-sizer { visibility: hidden; pointer-events: none; animation: none; }
+.home-trust .voices-face { background: #e5e7e8; color: #394252; opacity: 1; filter: none; }
+.home-trust .voices-face.is-active { background: #182233; color: #fff; }
+.home-trust .voices-face.is-active span { color: #fff; }
+.home-trust .voices-ring circle { stroke: #182233; }
+.home-trust .voices-face:focus-visible, .home-trust .voices-arrow:focus-visible { outline-color: #182233; }
