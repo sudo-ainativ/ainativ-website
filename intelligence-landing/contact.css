@@ -2,7 +2,7 @@
   --contact-ink: #15202d;
   --contact-muted: #56616d;
   --contact-line: #cdd1d2;
-  --contact-paper: #f6f5f1;
+  --contact-paper: #f5f4f0;
   --contact-blue: #1257ff;
   background: var(--contact-paper);
   color: var(--contact-ink);
