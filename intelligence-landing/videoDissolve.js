@@ -85,7 +85,30 @@ export function initVideoDissolve(canvas, section, follower) {
   let visible = false;
   const start = performance.now();
   const workflow = section.querySelector('.aw-animation');
-  let finishedAt = 0;
+  let finishing = false, finishedAt = 0;
+  // Hold before the liquid edge's scroll range until the iframe finishes.
+  const lockPosition = () => section.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 1.5;
+  const constrainScroll = () => {
+    if (!workflow || motion.matches || finishedAt) return;
+    const rect = section.getBoundingClientRect();
+    const limit = lockPosition();
+    if (rect.top < 0 && window.scrollY >= limit) {
+      window.scrollTo({ top: limit, behavior: 'instant' });
+      workflow.contentWindow?.postMessage({ type: 'ascent-start' }, location.origin);
+      workflow.contentWindow?.postMessage({ type: 'ascent-finish', speed: 2.5 }, location.origin);
+    }
+  };
+  const wheel = (event) => {
+    if (!workflow || motion.matches || finishedAt || event.deltaY <= 0) return;
+    const rect = section.getBoundingClientRect();
+    if (rect.top < 0 && window.scrollY + event.deltaY >= lockPosition()) {
+      event.preventDefault();
+      window.scrollTo({ top: lockPosition(), behavior: 'instant' });
+      constrainScroll(); schedule();
+    }
+  };
+  window.addEventListener('wheel', wheel, { passive: false });
+  window.addEventListener('scroll', constrainScroll, { passive: true });
   const onWorkflowMessage = (event) => {
     if (event.origin !== location.origin || event.source !== workflow?.contentWindow || event.data?.type !== 'ascent-finished') return;
     if (finishedAt) return;
@@ -122,19 +145,18 @@ export function initVideoDissolve(canvas, section, follower) {
       // Allow a short normal-speed hold after the frame actually pins.
       const extraScroll = Math.max(0, pinnedScroll - vh * 0.3);
       if (extraScroll > 0 && !finishedAt) {
+        finishing = true;
         workflow.contentWindow?.postMessage({type:'ascent-finish', speed: Math.min(2.5, 1 + extraScroll / (vh * 0.45))}, location.origin);
       }
-      // Completion is a hard gate, including at the section seam. Hold the
-      // final portfolio briefly, then ease into the scroll-driven edge position.
+      // Keep the transition spatial: completion opens the gate, scroll moves the edge.
+      // Always cover the seam before the next section can enter the viewport.
+      if (!finishedAt && rect.bottom > vh * 1.15) {
+        level = Math.min(level, Math.max(0, below - amp));
+      }
     }
-    const elapsed = finishedAt ? performance.now() - finishedAt : 0;
-    const gate = !workflow || motion.matches ? 1 : Math.min(1, Math.max(0, (elapsed - 450) / 900));
-    const easedGate = gate * gate * (3 - 2 * gate);
-    const hiddenLevel = Math.min(level, below - amp);
-    level = hiddenLevel + (level - hiddenLevel) * easedGate;
     if (workflow) {
-      section.style.setProperty('--workflow-dissolve-height', `${gate === 0 ? 0 : Math.max(0, level + amp * 0.4)}px`);
-      const transitionProgress = Math.min(1, Math.max(0, grown * easedGate / (vh * 1.4)));
+      section.style.setProperty('--workflow-dissolve-height', `${Math.max(0, level + amp * 0.4)}px`);
+      const transitionProgress = Math.min(1, Math.max(0, grown / (vh * 1.4)));
       const blurProgress = transitionProgress * transitionProgress * (3 - 2 * transitionProgress);
       section.style.setProperty('--workflow-blur', `${motion.matches ? 0 : blurProgress * 12}px`);
     }
@@ -174,6 +196,8 @@ export function initVideoDissolve(canvas, section, follower) {
   return () => {
     observer.disconnect();
     window.removeEventListener('message', onWorkflowMessage);
+    window.removeEventListener('wheel', wheel);
+    window.removeEventListener('scroll', constrainScroll);
     window.removeEventListener('resize', onResize);
     window.removeEventListener('scroll', schedule);
     cancelAnimationFrame(frame);
