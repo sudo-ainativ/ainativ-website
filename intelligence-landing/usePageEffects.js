@@ -40,32 +40,38 @@ export default function usePageEffects() {
     let frame = null;
 
     function updateScroll() {
+      // Read geometry first, then apply all visual updates together.
       const heroBottom = heroScroll?.getBoundingClientRect().bottom ?? 0;
+      const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+      const videoTop = videoReveal ? videoReveal.getBoundingClientRect().top + parseFloat(getComputedStyle(videoReveal).paddingTop) : 0;
+      const closingTop = closing?.getBoundingClientRect().top ?? 0;
+      const closingDistance = closing ? closing.offsetHeight - window.innerHeight : 0;
+      const remaining = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      const footerTops = footerItems.map((item) => item.getBoundingClientRect().top);
       const progress = motion.matches || !heroScroll ? 0 : (window.innerHeight - heroBottom) / Math.max(window.innerHeight * 0.45, 1);
       heroScroll?.style.setProperty('--p', Math.max(0, Math.min(1, progress)).toFixed(4));
       if (videoReveal) {
         if (motion.matches) {
           videoReveal.style.removeProperty('--video-progress');
         } else {
-          const top = videoReveal.getBoundingClientRect().top + parseFloat(getComputedStyle(videoReveal).paddingTop);
+          const top = videoTop;
           const videoProgress = (window.innerHeight * 0.88 - top) / (window.innerHeight * 0.7);
           videoReveal.style.setProperty('--video-progress', Math.max(0, Math.min(1, videoProgress)).toFixed(4));
         }
       }
       if (closing) {
-        const distance = closing.offsetHeight - window.innerHeight;
-        const progress = motion.matches ? 1 : Math.max(0, Math.min(1, -closing.getBoundingClientRect().top / Math.max(distance * 0.55, 1)));
+        const distance = closingDistance;
+        const progress = motion.matches ? 1 : Math.max(0, Math.min(1, -closingTop / Math.max(distance * 0.55, 1)));
         closing.style.setProperty('--closing-p', progress.toFixed(4));
         sequence?.style.setProperty('--surface-progress', progress.toFixed(4));
-        const lift = motion.matches ? 0 : Math.max(0, Math.min(1, (-closing.getBoundingClientRect().top / Math.max(distance, 1) - 0.55) / 0.45));
+        const lift = motion.matches ? 0 : Math.max(0, Math.min(1, (-closingTop / Math.max(distance, 1) - 0.55) / 0.45));
         closing.style.setProperty('--closing-lift', lift.toFixed(4));
       }
-      footerItems.forEach((item) => {
-        const remaining = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
-        const reveal = motion.matches ? 1 : Math.max(0, Math.min(1, Math.max((window.innerHeight * 0.92 - item.getBoundingClientRect().top) / 140, 1 - remaining / 140)));
+      footerItems.forEach((item, index) => {
+        const reveal = motion.matches ? 1 : Math.max(0, Math.min(1, Math.max((window.innerHeight * 0.92 - footerTops[index]) / 140, 1 - remaining / 140)));
         item.style.setProperty('--text-reveal', reveal.toFixed(4));
       });
-      document.body.classList.toggle('on-light', heroBottom <= (header?.getBoundingClientRect().bottom ?? 0));
+      document.body.classList.toggle('on-light', heroBottom <= headerBottom);
     }
 
     function scheduleScroll() {

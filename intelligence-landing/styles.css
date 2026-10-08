@@ -2193,11 +2193,11 @@ html, body { background-color: var(--brand-navy); }
 /* Share the framework layout and typography for the Ascent introduction. */
 /* Keep governance and customer voices together in a compact section. */
 .home-trust > .container { max-width: 1360px; }
-.home-trust .trust-band { width: calc(100% - 32px); margin-inline: auto; }
+.home-trust .trust-band { width: calc(100% - 64px); margin-inline: auto; }
 .home-trust .trust-band { grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); }
-.home-trust .trust-band-intro { padding: 20px 24px; gap: 10px; }
+.home-trust .trust-band-intro { padding: 32px 24px; gap: 10px; }
 .home-trust .trust-band-intro p { font-size: 14px; line-height: 1.5; }
-.home-trust .trust-marquee { padding: 10px 0; }
+.home-trust .trust-marquee { padding: 22px 0; }
 .home-trust .trust-seal { width: 144px; padding: 4px 8px; gap: 2px; }
 .home-trust .seal-svg { width: 56px; height: 56px; margin-bottom: 2px; }
 .home-trust .trust-seal-detail { min-height: 14px; font-size: 10px; }

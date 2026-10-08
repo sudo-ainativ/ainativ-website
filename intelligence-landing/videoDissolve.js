@@ -48,8 +48,7 @@ function compile(gl, type, source) {
   return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
 }
 
-// `follower` is the section after the video; it rides up behind the liquid edge so there is
-// no empty stretch of cream once the dissolve has covered the screen.
+// The next section stays in normal flow so its sticky sections are unaffected.
 export function initVideoDissolve(canvas, section, follower) {
   const gl = canvas?.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true });
   const vertex = gl && compile(gl, gl.VERTEX_SHADER, VERTEX);
@@ -181,6 +180,9 @@ export function initVideoDissolve(canvas, section, follower) {
     }
     // The canvas already covers the seam. Keep the following content in normal
     // document flow: translating its ancestor also translates every sticky section.
+    // A one-pixel seam can still intersect at Ascent's snap point. It must not
+    // keep this full-height WebGL surface rendering after the transition exits.
+    if (rect.bottom <= 2 || rect.top >= vh) return;
     gl.uniform1f(uLevel, level * dpr);
     gl.uniform1f(uAmp, amp * dpr);
     gl.uniform1f(uScale, (vh / 7) * dpr);
@@ -188,7 +190,7 @@ export function initVideoDissolve(canvas, section, follower) {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    if (visible && !motion.matches) frame = requestAnimationFrame(render);
+    if (visible && grown > 0 && rect.bottom > 2 && !motion.matches) frame = requestAnimationFrame(render);
   };
 
   const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };

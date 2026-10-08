@@ -251,11 +251,23 @@ function Framework({ ascent = false }) {
   };
   const goTo = (index) => {
     const { top, step } = metrics();
-    clearTimeout(glideRef.current?.timer);
-    glideRef.current = { index, timer: setTimeout(() => { glideRef.current = null; }, 1500) };
+    glideRef.current?.tween?.kill();
+    const scroll = { y: window.scrollY };
+    const glide = { index, tween: null };
+    glideRef.current = glide;
     setActive(index);
     layersRef.current?.setActive(index);
-    window.scrollTo({ top: top + step * index, behavior: 'smooth' });
+    glide.tween = gsap.to(scroll, {
+      y: top + step * index,
+      duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .8,
+      ease: 'power2.inOut',
+      onUpdate: () => window.scrollTo({ top: scroll.y, behavior: 'instant' }),
+      onComplete: () => {
+        if (glideRef.current !== glide) return;
+        glideRef.current = null;
+        window.dispatchEvent(new Event('scroll'));
+      },
+    });
   };
 
   const playWave = () => {
@@ -308,7 +320,7 @@ function Framework({ ascent = false }) {
     layersRef.current = figure;
     if (ascent) {
       figure.setActive(0);
-      let phase = 'before', lastWheelAt = 0, touchY = null;
+      let phase = 'before', lastWheelAt = 0, touchY = null, lastY = window.scrollY;
       const top = () => trackRef.current.getBoundingClientRect().top + window.scrollY;
       const snapToAscent = () => {
         phase = 'snapping';
@@ -322,45 +334,71 @@ function Framework({ ascent = false }) {
           onComplete: () => { phase = 'ready'; lastWheelAt = performance.now(); },
         });
       };
-      const updateAscent = () => {
-        const offset = window.scrollY - top();
-        if (phase === 'snapping' || waveRef.current.running) return;
-        if (phase === 'leaving' && offset < -innerHeight * .6) phase = 'before';
-        if (phase === 'leaving') return;
-        if (offset < -window.innerHeight * .6 || offset > trackRef.current.offsetHeight) phase = 'before';
-        if (phase === 'before' && offset >= -window.innerHeight * .35 && offset < window.innerHeight * .6) snapToAscent();
+      const cancelTransition = () => {
+        waveRef.current.tween?.kill();
+        waveRef.current.timers.forEach(clearTimeout);
+        waveRef.current = { running: false, timers: [] };
+        phase = 'passing-up';
+        lastY = window.scrollY;
       };
-      const advance = (event) => {
-        const now = performance.now();
-        const newGesture = event.type !== 'wheel' || now - lastWheelAt > 220;
-        if (event.type === 'wheel') lastWheelAt = now;
-        const distance = event.type === 'wheel' ? event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1) : innerHeight * .5;
-        const forward = event.type === 'wheel' ? distance > 0 : ['ArrowDown', 'PageDown', ' '].includes(event.key);
-        if (phase === 'snapping' || waveRef.current.running) {
-          if (event.type === 'wheel' || forward) event.preventDefault();
+      const updateAscent = () => {
+        const y = window.scrollY;
+        const direction = Math.sign(y - lastY);
+        lastY = y;
+        const offset = y - top();
+        if (phase === 'snapping' || waveRef.current.running) return;
+        // Re-entry from below can settle here, but upward passage never snaps back.
+        if (Math.abs(offset) <= 8) { phase = 'ready'; return; }
+        if (direction < 0) { phase = 'passing-up'; return; }
+        if (offset < -innerHeight * .6 || offset > trackRef.current.offsetHeight) phase = 'before';
+        if (direction > 0 && offset >= -innerHeight * .35 && offset < 0 && phase !== 'leaving') snapToAscent();
+      };
+      const handleIntent = (distance, event, newGesture = true) => {
+        if (!distance) return;
+        const forward = distance > 0;
+        if (!forward) {
+          if (phase === 'snapping' || waveRef.current.running) cancelTransition();
+          else phase = 'passing-up';
+          return; // Native upward scrolling always remains available.
+        }
+        if (phase === 'snapping' || waveRef.current.running) { event.preventDefault(); return; }
+        const offset = window.scrollY - top();
+        if (Math.abs(offset) <= 8) {
+          event.preventDefault();
+          if (!newGesture) return;
+          phase = 'leaving';
+          playWave();
           return;
         }
-        const offset = window.scrollY - top();
-        if (phase === 'before' && forward && offset < 0 && offset + distance >= -innerHeight * .35) {
+        if (offset < 0 && offset + distance >= -innerHeight * .35 ||
+            phase === 'passing-up' && offset > 0 && offset < innerHeight * .6) {
           event.preventDefault();
           snapToAscent();
+        }
+      };
+      const advance = (event) => {
+        if (event.defaultPrevented) return;
+        const now = performance.now();
+        if (event.type === 'wheel') {
+          const newGesture = now - lastWheelAt > 220;
+          lastWheelAt = now;
+          const distance = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+          handleIntent(distance, event, newGesture);
           return;
         }
-        if (phase !== 'ready' || Math.abs(offset) > 8) return;
-        if (!forward) { phase = 'before'; return; }
-        event.preventDefault();
-        if (!newGesture) return;
-        phase = 'leaving';
-        playWave();
+        if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+        const forward = ['ArrowDown', 'PageDown', ' '].includes(event.key) && !event.shiftKey;
+        const backward = ['ArrowUp', 'PageUp'].includes(event.key) || event.key === ' ' && event.shiftKey;
+        if (forward || backward) handleIntent((forward ? 1 : -1) * innerHeight * .5, event);
       };
       const touchStart = (event) => { touchY = event.touches[0]?.clientY ?? null; };
       const touchMove = (event) => {
         const y = event.touches[0]?.clientY;
         if (touchY === null || y === undefined) return;
         const delta = touchY - y;
-        if (delta < 12) return;
-        if (phase === 'snapping' || waveRef.current.running) { event.preventDefault(); return; }
-        if (phase === 'ready') { event.preventDefault(); phase = 'leaving'; touchY = null; playWave(); }
+        if (Math.abs(delta) < 12) return;
+        touchY = y;
+        handleIntent(delta, event);
       };
       window.addEventListener('scroll', updateAscent, { passive: true });
       window.addEventListener('wheel', advance, { passive: false });
@@ -381,7 +419,12 @@ function Framework({ ascent = false }) {
       };
     }
     // Taking over the scroll mid-glide hands control back to the scroll position.
-    const release = () => { clearTimeout(autoAdvance); clearTimeout(glideRef.current?.timer); glideRef.current = null; };
+    const release = () => {
+      clearTimeout(autoAdvance);
+      clearTimeout(settle);
+      glideRef.current?.tween?.kill();
+      glideRef.current = null;
+    };
     const position = () => { const { top, step } = metrics(); return (window.scrollY - top) / step; };
     let lastY = window.scrollY, direction = 0, settle = 0, autoAdvance = 0;
 
@@ -393,10 +436,7 @@ function Framework({ ascent = false }) {
       clearTimeout(settle);
       clearTimeout(autoAdvance);
       const glide = glideRef.current;
-      if (glide) {
-        if (Math.abs(pos - glide.index) > 0.01) return;
-        release();
-      }
+      if (glide) return;
       const index = Math.min(last, Math.max(0, Math.round(pos)));
       setActive(index);
       figure.setActive(index);

@@ -18,6 +18,9 @@ export function initDotSpotlight() {
     return { surface, layer, context: layer.getContext('2d'), energy: new Map() };
   });
   let pointer = null, follow = null, frame = 0, last = 0;
+  let boundsDirty = true, textBounds = [];
+  const boundsObserver = new MutationObserver(() => { boundsDirty = true; schedule(); });
+  boundsObserver.observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
   const paint = (now) => {
     frame = 0;
     const dt = Math.min(50, now - (last || now - 16));
@@ -28,13 +31,19 @@ export function initDotSpotlight() {
       follow.x += (pointer.x - follow.x) * drag;
       follow.y += (pointer.y - follow.y) * drag;
     }
-    const textBounds = [...document.querySelectorAll('h1, h2, h3, h4, p, .kicker, blockquote, figcaption, a, button, li')]
-      .map((element) => element.getBoundingClientRect())
-      .filter((bounds) => bounds.width && bounds.height && bounds.bottom > 0 && bounds.top < innerHeight);
+    // Text geometry only changes with layout/scroll or new content, not every
+    // spring frame while the pointer is stationary.
+    if (boundsDirty) {
+      textBounds = [...document.querySelectorAll('h1, h2, h3, h4, p, .kicker, blockquote, figcaption, a, button, li')]
+        .map((element) => element.getBoundingClientRect())
+        .filter((bounds) => bounds.width && bounds.height && bounds.bottom > 0 && bounds.top < innerHeight);
+      boundsDirty = false;
+    }
+    const surfaceBounds = surfaces.map(({ surface }) => surface.getBoundingClientRect());
     let active = false;
-    surfaces.forEach(({ surface, layer, context, energy }) => {
-      const rect = surface.getBoundingClientRect();
-      const top = Math.max(0, -rect.top), height = Math.max(0, Math.min(rect.height - top, innerHeight));
+    surfaces.forEach(({ layer, context, energy }, surfaceIndex) => {
+      const rect = surfaceBounds[surfaceIndex];
+      const top = Math.max(0, -rect.top), height = Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(0, rect.top));
       const dpr = Math.min(devicePixelRatio || 1, 2);
       const width = rect.width;
       if (layer.width !== Math.round(width * dpr) || layer.height !== Math.round(height * dpr)) {
@@ -44,6 +53,7 @@ export function initDotSpotlight() {
       layer.style.width = `${width}px`; layer.style.height = `${height}px`;
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       context.clearRect(0, 0, width, height);
+      if (!height) { energy.clear(); return; }
       const inside = pointer && pointer.y >= rect.top && pointer.y <= rect.bottom;
       const x0 = follow ? follow.x - rect.left : -1000;
       const y0 = follow ? follow.y - rect.top : -1000;
@@ -71,7 +81,8 @@ export function initDotSpotlight() {
           if (motion.matches) state.dx = state.dy = state.vx = state.vy = 0;
           if (value < 0.003 && Math.hypot(state.dx, state.dy, state.vx, state.vy) < 0.03) { energy.delete(key); continue; }
           state.glow = value;
-          energy.set(key, state); active = true;
+          energy.set(key, state);
+          if (Math.abs(target - value) > .003 || Math.hypot(targetX - state.dx, targetY - state.dy, state.vx, state.vy) > .03) active = true;
           // Cover the stationary grid dot before painting its moving counterpart.
           context.shadowBlur = 0;
           context.beginPath();
@@ -95,8 +106,8 @@ export function initDotSpotlight() {
         context.clearRect(bounds.left - rect.left - 8, bounds.top - rect.top - top - 8, bounds.width + 16, bounds.height + 16);
       }
     });
-    if (active || pointer) frame = requestAnimationFrame(paint);
-    else { last = 0; follow = null; }
+    if (active || pointer && follow && Math.hypot(pointer.x - follow.x, pointer.y - follow.y) > .1) frame = requestAnimationFrame(paint);
+    else { last = 0; if (!pointer) follow = null; }
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
   const move = (event) => {
@@ -105,15 +116,17 @@ export function initDotSpotlight() {
   };
   const leave = () => { pointer = null; schedule(); };
   window.addEventListener('pointermove', move, { passive: true });
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
+  const layoutChanged = () => { boundsDirty = true; schedule(); };
+  window.addEventListener('scroll', layoutChanged, { passive: true });
+  window.addEventListener('resize', layoutChanged);
   window.addEventListener('blur', leave);
   document.documentElement.addEventListener('pointerleave', leave);
   return () => {
     cancelAnimationFrame(frame);
     window.removeEventListener('pointermove', move);
-    window.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', schedule);
+    boundsObserver.disconnect();
+    window.removeEventListener('scroll', layoutChanged);
+    window.removeEventListener('resize', layoutChanged);
     window.removeEventListener('blur', leave);
     document.documentElement.removeEventListener('pointerleave', leave);
     surfaces.forEach(({ layer }) => layer.remove());
