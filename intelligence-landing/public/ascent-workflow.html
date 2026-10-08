@@ -166,12 +166,12 @@ addEventListener('message', (event) => {
   if (event.data?.type === 'ascent-start') { if (!started) { started = true; t0 = performance.now(); lastFrame = t0; } return; }
   if (event.data?.type !== 'ascent-finish') return;
   finishing = true;
-  targetSpeed = Math.max(targetSpeed, Math.min(2.5, event.data.speed || 1));
+  targetSpeed = Math.max(targetSpeed, Math.min(8, event.data.speed || 1));
 });
 function frame(now) {
   if (!started) { t0 = now; lastFrame = now; requestAnimationFrame(frame); return; }
   const delta = Math.min(50, Math.max(0, now - lastFrame));
-  playbackSpeed += (targetSpeed - playbackSpeed) * (1 - Math.exp(-delta / 650));
+  playbackSpeed += (targetSpeed - playbackSpeed) * (1 - Math.exp(-delta / 220));
   t0 -= delta * (playbackSpeed - 1);
   lastFrame = now;
   let t = reducedMotion ? 11500 : now - t0;

@@ -86,6 +86,12 @@ export function initVideoDissolve(canvas, section, follower) {
   const start = performance.now();
   const workflow = section.querySelector('.aw-animation');
   let finishing = false, finishedAt = 0;
+  let scrollIntent = 0, touchY = null;
+  const accelerate = (distance) => {
+    scrollIntent += Math.max(0, distance);
+    const speed = Math.min(8, 2.5 + scrollIntent / Math.max(window.innerHeight * .25, 1));
+    workflow?.contentWindow?.postMessage({ type: 'ascent-finish', speed }, location.origin);
+  };
   // Hold before the liquid edge's scroll range until the iframe finishes.
   const lockPosition = () => section.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 1.5;
   const constrainScroll = () => {
@@ -93,6 +99,7 @@ export function initVideoDissolve(canvas, section, follower) {
     const rect = section.getBoundingClientRect();
     const limit = lockPosition();
     if (rect.top < 0 && window.scrollY >= limit) {
+      if (window.scrollY > limit) accelerate(window.scrollY - limit);
       window.scrollTo({ top: limit, behavior: 'instant' });
       workflow.contentWindow?.postMessage({ type: 'ascent-start' }, location.origin);
       workflow.contentWindow?.postMessage({ type: 'ascent-finish', speed: 2.5 }, location.origin);
@@ -103,10 +110,22 @@ export function initVideoDissolve(canvas, section, follower) {
     const rect = section.getBoundingClientRect();
     if (rect.top < 0 && window.scrollY + event.deltaY >= lockPosition()) {
       event.preventDefault();
+      const distance = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+      accelerate(distance);
       window.scrollTo({ top: lockPosition(), behavior: 'instant' });
       constrainScroll(); schedule();
     }
   };
+  const touchStart = (event) => { touchY = event.touches[0]?.clientY ?? null; };
+  const touchMove = (event) => {
+    const y = event.touches[0]?.clientY;
+    if (touchY === null || y === undefined) return;
+    const delta = touchY - y; touchY = y;
+    if (!workflow || motion.matches || finishedAt || delta <= 0 || window.scrollY < lockPosition() - 2) return;
+    event.preventDefault(); accelerate(delta); schedule();
+  };
+  window.addEventListener('touchstart', touchStart, { passive: true });
+  window.addEventListener('touchmove', touchMove, { passive: false });
   window.addEventListener('wheel', wheel, { passive: false });
   window.addEventListener('scroll', constrainScroll, { passive: true });
   const onWorkflowMessage = (event) => {
@@ -197,6 +216,8 @@ export function initVideoDissolve(canvas, section, follower) {
     observer.disconnect();
     window.removeEventListener('message', onWorkflowMessage);
     window.removeEventListener('wheel', wheel);
+    window.removeEventListener('touchstart', touchStart);
+    window.removeEventListener('touchmove', touchMove);
     window.removeEventListener('scroll', constrainScroll);
     window.removeEventListener('resize', onResize);
     window.removeEventListener('scroll', schedule);
