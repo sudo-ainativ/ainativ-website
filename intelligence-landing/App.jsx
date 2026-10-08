@@ -366,10 +366,10 @@ const STANDARDS = [
 ];
 
 const VOICES = [
-  { quote: 'We arrived with forty AI ideas and left with four we could defend in front of the board. The value was knowing what to pursue, what to test and what to leave alone.', name: 'Priya Raman', role: 'Chief Operating Officer', company: 'Meridian Financial Services' },
-  { quote: 'For the first time, the assumptions, costs and evidence sat in one place. Our investment conversation went from opinion to arithmetic.', name: 'Arjun Mehta', role: 'Chief Financial Officer', company: 'Northwind Logistics' },
-  { quote: 'Ownership, review points and risk controls were in the plan from day one. That is what let our security team say yes instead of not yet.', name: 'Sarah Whitfield', role: 'Chief Information Security Officer', company: 'Halcyon Health' },
-  { quote: 'They spoke to our operations teams before they spoke about models. The roadmap reads like our business, not a vendor catalogue.', name: 'Karthik Iyer', role: 'Head of Digital Transformation', company: 'Saffron Retail Group' },
+  { quote: 'We arrived with forty AI ideas and left with four we could defend in front of the board. The value was knowing what to pursue, what to test and what to leave alone.', highlight: 'four we could defend in front of the board', name: 'Priya Raman', role: 'Chief Operating Officer', company: 'Meridian Financial Services' },
+  { quote: 'For the first time, the assumptions, costs and evidence sat in one place. Our investment conversation went from opinion to arithmetic.', highlight: 'from opinion to arithmetic', name: 'Arjun Mehta', role: 'Chief Financial Officer', company: 'Northwind Logistics' },
+  { quote: 'Ownership, review points and risk controls were in the plan from day one. That is what let our security team say yes instead of not yet.', highlight: 'say yes instead of not yet', name: 'Sarah Whitfield', role: 'Chief Information Security Officer', company: 'Halcyon Health' },
+  { quote: 'They spoke to our operations teams before they spoke about models. The roadmap reads like our business, not a vendor catalogue.', highlight: 'reads like our business', name: 'Karthik Iyer', role: 'Head of Digital Transformation', company: 'Saffron Retail Group' },
 ];
 
 function StandardSeal({ item, id }) {
@@ -417,21 +417,20 @@ function HomeTrust() {
     </div>
 
     <div className="voices reveal" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <div className="voices-head"><div><span className="kicker">Customer perspectives</span><h3>Clarity changes the conversation.</h3></div><span className="voices-tag">Illustrative · Sample testimonials for design review</span></div>
-      <div className="voices-grid">
-        <figure className="voices-feature" aria-live="polite">
-          <span className="voices-mark" aria-hidden="true">“</span>
-          <blockquote key={active}>{voice.quote}</blockquote>
-          <figcaption key={`c${active}`}><span className="voices-avatar" aria-hidden="true">{initials(voice.name)}</span><span><strong>{voice.name}</strong><span>{voice.role}, {voice.company}</span></span></figcaption>
-          <span className="voices-count" aria-hidden="true">{String(active + 1).padStart(2, '0')} / {String(VOICES.length).padStart(2, '0')}</span>
-        </figure>
-        <div className="voices-list" role="tablist" aria-label="Choose a testimonial">
-          {VOICES.map((v, i) => <button type="button" role="tab" aria-selected={i === active} className={`voices-person${i === active ? ' is-active' : ''}${paused ? ' is-paused' : ''}`} key={v.name} onClick={() => setActive(i)}>
-            <span className="voices-avatar" aria-hidden="true">{initials(v.name)}</span>
-            <span className="voices-person-text"><strong>{v.name}</strong><span>{v.role}</span><span>{v.company}</span></span>
-            <span className="voices-progress" aria-hidden="true" />
+      <div className="voices-head"><span className="kicker">Customer perspectives</span><span className="voices-tag">Illustrative · Sample testimonials</span></div>
+      <figure className="voices-stage" aria-live="polite">
+        <blockquote key={active}>{(() => { const [before, after] = voice.quote.split(voice.highlight); return <>“{before}<mark>{voice.highlight}</mark>{after}”</>; })()}</blockquote>
+        <figcaption key={`c${active}`}><strong>{voice.name}</strong><span>{voice.role} · {voice.company}</span></figcaption>
+      </figure>
+      <div className="voices-nav">
+        <button type="button" className="voices-arrow" aria-label="Previous testimonial" onClick={() => setActive((active + VOICES.length - 1) % VOICES.length)}>←</button>
+        <div className="voices-people" role="tablist" aria-label="Choose a testimonial">
+          {VOICES.map((v, i) => <button type="button" role="tab" aria-selected={i === active} aria-label={`${v.name}, ${v.company}`} className={`voices-face${i === active ? ' is-active' : ''}${paused ? ' is-paused' : ''}`} key={v.name} onClick={() => setActive(i)}>
+            <svg className="voices-ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" /></svg>
+            <span aria-hidden="true">{initials(v.name)}</span>
           </button>)}
         </div>
+        <button type="button" className="voices-arrow" aria-label="Next testimonial" onClick={() => setActive((active + 1) % VOICES.length)}>→</button>
       </div>
     </div>
   </div></section>;
