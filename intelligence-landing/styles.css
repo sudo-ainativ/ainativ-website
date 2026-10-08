@@ -1951,7 +1951,7 @@ body.on-light.mockup-logo-glow .header::before {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .workflow-reveal { min-height: 180svh; padding-bottom: 120px; }
+  .workflow-reveal { min-height: 240svh; padding-bottom: 120px; }
 }
 
 /* Pure white surface for the animated workflow frame. */

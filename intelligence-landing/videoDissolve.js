@@ -113,14 +113,21 @@ export function initVideoDissolve(canvas, section, follower) {
     // Edge heights are measured up from the section's bottom, so the screen's bottom sits at `below`.
     let level = below + grown - 0.4375 * amp;
     if (workflow && !motion.matches) {
-      const extraScroll = Math.max(0, -rect.top - 80);
+      if (rect.top < vh * 0.85 && rect.bottom > 0) workflow.contentWindow?.postMessage({type: 'ascent-start'}, location.origin);
+      const frameElement = section.querySelector('.video-reveal-frame');
+      const pinTop = parseFloat(getComputedStyle(frameElement).top) || 104;
+      const entryPadding = parseFloat(getComputedStyle(section).paddingTop) || 0;
+      const pinnedScroll = Math.max(0, -rect.top + pinTop - entryPadding);
+      // Allow a short normal-speed hold after the frame actually pins.
+      const extraScroll = Math.max(0, pinnedScroll - vh * 0.3);
       if (extraScroll > 0 && !finishedAt) {
         finishing = true;
-        workflow.contentWindow?.postMessage({type:'ascent-finish', speed: Math.min(6, 3 + extraScroll / 150)}, location.origin);
+        workflow.contentWindow?.postMessage({type:'ascent-finish', speed: Math.min(2.5, 1 + extraScroll / (vh * 0.45))}, location.origin);
       }
-      if (finishing) {
-        const release = finishedAt ? Math.min(1, (performance.now() - finishedAt) / 900) : 0;
-        level = -vh + (level + vh) * release;
+      // Keep the transition spatial: completion opens the gate, scroll moves the edge.
+      // Always cover the seam before the next section can enter the viewport.
+      if (!finishedAt && rect.bottom > vh * 1.15) {
+        level = Math.min(level, Math.max(0, below - amp));
       }
     }
     if (follower) {

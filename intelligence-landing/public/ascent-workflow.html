@@ -159,14 +159,20 @@ function reset() {
 }
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let t0 = performance.now() - (reducedMotion ? 11500 : 0), i = 0;
-let playbackSpeed = 1, lastFrame = performance.now(), finishing = false, finished = false;
+let started = reducedMotion || parent === window;
+let targetSpeed = 1, playbackSpeed = 1, lastFrame = performance.now(), finishing = false, finished = false;
 addEventListener('message', (event) => {
-  if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'ascent-finish') return;
+  if (event.source !== parent || event.origin !== location.origin) return;
+  if (event.data?.type === 'ascent-start') { if (!started) { started = true; t0 = performance.now(); lastFrame = t0; } return; }
+  if (event.data?.type !== 'ascent-finish') return;
   finishing = true;
-  playbackSpeed = Math.max(playbackSpeed, Math.min(6, event.data.speed || 4));
+  targetSpeed = Math.max(targetSpeed, Math.min(2.5, event.data.speed || 1));
 });
 function frame(now) {
-  t0 -= Math.max(0, now - lastFrame) * (playbackSpeed - 1);
+  if (!started) { t0 = now; lastFrame = now; requestAnimationFrame(frame); return; }
+  const delta = Math.min(50, Math.max(0, now - lastFrame));
+  playbackSpeed += (targetSpeed - playbackSpeed) * (1 - Math.exp(-delta / 650));
+  t0 -= delta * (playbackSpeed - 1);
   lastFrame = now;
   let t = reducedMotion ? 11500 : now - t0;
   if (finishing && t >= 11500) {
