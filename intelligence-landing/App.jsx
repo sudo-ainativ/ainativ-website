@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { mountLayers } from './fourALayers.js';
-import { initVideoDissolve } from './videoDissolve.js';
 import usePageEffects from './usePageEffects.js';
 import Implementation from './Implementation.jsx';
 import Ascent from './Ascent.jsx';
@@ -13,7 +12,6 @@ import footerLogo from './assets/ainativ-footer-stacked-charcoal.png';
 import openaiPartnerBadge from './assets/openai-select-partner.png';
 import featherMark from './assets/ainativ-feather.svg';
 import cinematicVideo from './assets/bg-cinematic-blue.mp4';
-import signalVideo from './assets/bg-signal-blue.mp4';
 import './styles.css';
 
 // Every panel entry is a real destination: [label, href].
@@ -175,11 +173,6 @@ function Header() {
 }
 
 function Hero() {
-  const revealRef = useRef(null);
-  const dissolveRef = useRef(null);
-
-  useEffect(() => initVideoDissolve(dissolveRef.current, revealRef.current, revealRef.current.closest('.hero-scroll')?.nextElementSibling), []);
-
   return <div className="hero-scroll" id="top">
     <section className="hero-section">
       <div className="bg" aria-hidden="true"><video className="bg-video" autoPlay muted loop playsInline preload="auto"><source src={cinematicVideo} type="video/mp4" data-variant="cinematic" /></video></div>
@@ -192,11 +185,8 @@ function Hero() {
         </div>
       </div>
     </section>
-    <section className="video-reveal" aria-label="AInatiV in motion" ref={revealRef}>
-      <div className="video-reveal-frame">
-        <video className="video-reveal-media" autoPlay muted loop playsInline preload="metadata" aria-hidden="true"><source src={signalVideo} type="video/mp4" /></video>
-      </div>
-      <canvas className="video-dissolve" ref={dissolveRef} aria-hidden="true"></canvas>
+    <section className="hero-workflow" aria-label="How Ascent works">
+      <div className="hero-workflow-inner"><AscentPlatform /></div>
     </section>
   </div>;
 }
@@ -390,7 +380,6 @@ export default function App() {
       <div className="light">
         <section className="section" id="product"><div className="container">
           <div className="section-head reveal"><span className="kicker">Ascent</span><h2 className="section-title">More AI ideas are not the answer. Better decisions are.</h2><p className="section-lede">Ascent turns business context, potential use cases and available evidence into a prioritised portfolio. Review the assumptions, economics, readiness and ownership behind each next move.</p></div>
-          <AscentPlatform />
         </div></section>
         <Framework />
         <section className="section" id="delivery"><div className="container split">

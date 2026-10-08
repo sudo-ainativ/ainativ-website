@@ -1914,3 +1914,13 @@ body.on-light.mockup-logo-glow .header::before {
 .ascent-workflow { border: 0; border-radius: 0; background: transparent; overflow: visible; }
 .aw-note { margin-top: 12px; text-align: right; color: #536172; font-size: 12px; }
 .aw-mobile { background: transparent; }
+
+/* The workflow now introduces Ascent directly after the hero. */
+.hero-workflow {
+  position: relative;
+  padding: clamp(32px, 5vw, 64px) 0;
+  background: radial-gradient(circle, #d3dad6 1px, transparent 1.3px) 0 0 / 22px 22px, var(--cream);
+  color: var(--brand-charcoal);
+}
+.hero-workflow-inner { width: min(calc(100% - 48px), 1200px); margin: 0 auto; }
+@media (max-width: 700px) { .hero-workflow-inner { width: calc(100% - 40px); } }
