@@ -179,15 +179,8 @@ export function initVideoDissolve(canvas, section, follower) {
       const blurProgress = transitionProgress * transitionProgress * (3 - 2 * transitionProgress);
       section.style.setProperty('--workflow-blur', `${motion.matches ? 0 : blurProgress * 12}px`);
     }
-    if (follower) {
-      // Overlap up to `overlap`, keeping the follower's straight top edge 24px under the
-      // lowest point of the liquid edge so it never cuts across uncovered video.
-      const overlap = Math.round(0.85 * vh);
-      const valley = level - 0.4375 * amp;
-      const lift = Math.min(overlap, Math.max(0, valley - 24));
-      follower.style.marginTop = `${-overlap}px`;
-      follower.style.transform = lift < overlap ? `translateY(${overlap - lift}px)` : '';
-    }
+    // The canvas already covers the seam. Keep the following content in normal
+    // document flow: translating its ancestor also translates every sticky section.
     gl.uniform1f(uLevel, level * dpr);
     gl.uniform1f(uAmp, amp * dpr);
     gl.uniform1f(uScale, (vh / 7) * dpr);

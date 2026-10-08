@@ -44,7 +44,7 @@ function mount({ stage, svg, read, onPick }, value) {
   const arms = [];
   for (let i = 0; i < N; i++) {
     const x = XS(i), n = i + 1;
-    const a = { x, n, d: tween(REST_D[i]), l: tween(REST_L[i]), key: "" };
+    const a = { x, n, d: tween(REST_D[i], 1200), l: tween(REST_L[i], 1400), key: "" };
     a.tl = solid(g); a.part = solid(g);
     a.dots = [];
     for (let k = 0; k < n; k++) a.dots.push(mk("circle", { r: 0.95, class: "dot m" }, g));
@@ -96,7 +96,7 @@ function mount({ stage, svg, read, onPick }, value) {
       const delay = Math.abs(i - from) * stag;
       const d = a < 0 ? REST_D[i] : i === a ? GRIP : REST_D[i] * clamp(0.35 * Math.abs(i - a), 0, 1);
       tset(m.d, d, now, delay);
-      tset(m.l, a < 0 ? REST_L[i] : i === a ? LIFT : 0, now, delay);
+      tset(m.l, a < 0 ? REST_L[i] : i === a ? LIFT : 0, now, delay + (i === a ? 300 : 0));
       const on = i === (a < 0 ? REST_A : a);
       for (const s of [m.tl, m.tr, m.bar, m.rod]) s.sil.classList.toggle("hi", on);
       m.dots.forEach((el) => el.setAttribute("class", "dot" + (on ? "" : " m")));
@@ -126,5 +126,5 @@ function mount({ stage, svg, read, onPick }, value) {
 export function mountArmline(stage, { onPick } = {}) {
   stage.dataset.hairline = 'armline';
   const svg = mk('svg', { viewBox: '0 0 400 320', 'aria-hidden': 'true' }, stage);
-  return mount({ stage, svg, read: { textContent: '' }, onPick }, 40);
+  return mount({ stage, svg, read: { textContent: '' }, onPick }, 90);
 }

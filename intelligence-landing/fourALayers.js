@@ -74,6 +74,7 @@ function run(ring, keep) {
 
 // Single-stroke capitals on a 4 × 6 grid, strokes split by ";".
 const FONT = {
+  D: '0,0 0,6 2,6 4,4.5 4,1.5 2,0 0,0', X: '0,0 4,6;4,0 0,6',
   A: '0,6 2,0 4,6;.9,3.6 3.1,3.6', C: '4,1 3,0 1,0 0,1 0,5 1,6 3,6 4,5', E: '4,0 0,0 0,6 4,6;0,3 3,3',
   F: '4,0 0,0 0,6;0,3 3,3', G: '4,1 3,0 1,0 0,1 0,5 1,6 3,6 4,5 4,3 2,3', I: '0,0 4,0;2,0 2,6;0,6 4,6',
   L: '0,0 0,6 4,6', M: '0,6 0,0 2,3 4,0 4,6', N: '0,6 0,0 4,6 4,0', O: '1,0 3,0 4,1 4,5 3,6 1,6 0,5 0,1 1,0',
@@ -103,7 +104,7 @@ function spell(name) {
 }
 
 // names are in stage order; stage 0 is drawn as the top slab. onPick(stage) is called on a click.
-export function mountLayers(host, names, { onPick } = {}) {
+export function mountLayers(host, names, { onPick, hoverEnabled = true } = {}) {
   const svg = mk('svg', { viewBox: '0 0 400 320', 'aria-hidden': 'true' }, host);
   const C = camera(45, 0.5, 1.5);
   const top = zr(N - 1) + SPREAD + TH;
@@ -183,6 +184,7 @@ export function mountLayers(host, names, { onPick } = {}) {
   };
   const onMove = (event) => {
     if (event.pointerType !== 'mouse') return;
+    if (!hoverEnabled) { host.style.cursor = 'pointer'; return; }
     const i = at(event);
     host.style.cursor = i >= 0 ? 'pointer' : '';
     if (i !== hover) { hover = i; refresh(); }

@@ -28,6 +28,9 @@ export function initDotSpotlight() {
       follow.x += (pointer.x - follow.x) * drag;
       follow.y += (pointer.y - follow.y) * drag;
     }
+    const textBounds = [...document.querySelectorAll('h1, h2, h3, h4, p, .kicker, blockquote, figcaption, a, button, li')]
+      .map((element) => element.getBoundingClientRect())
+      .filter((bounds) => bounds.width && bounds.height && bounds.bottom > 0 && bounds.top < innerHeight);
     let active = false;
     surfaces.forEach(({ surface, layer, context, energy }) => {
       const rect = surface.getBoundingClientRect();
@@ -86,6 +89,10 @@ export function initDotSpotlight() {
           context.arc(x + state.dx, y - top + state.dy, 1 + value * 1.3, 0, Math.PI * 2);
           context.fill();
         }
+      }
+      // Clear every text region after drawing so overlapping exclusions stay empty.
+      for (const bounds of textBounds) {
+        context.clearRect(bounds.left - rect.left - 8, bounds.top - rect.top - top - 8, bounds.width + 16, bounds.height + 16);
       }
     });
     if (active || pointer) frame = requestAnimationFrame(paint);

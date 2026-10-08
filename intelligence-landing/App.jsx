@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { mountArmline } from './fourAArmline.js';
+import { mountLayers } from './fourALayers.js';
 import { initVideoDissolve } from './videoDissolve.js';
 import usePageEffects from './usePageEffects.js';
 import Implementation from './Implementation.jsx';
@@ -15,6 +16,7 @@ import openaiPartnerBadge from './assets/openai-select-partner.png';
 import featherMark from './assets/ainativ-feather.svg';
 import cinematicVideo from './assets/bg-cinematic-blue.mp4';
 import './styles.css';
+import HomeLearn from './HomeLearn.jsx';
 
 // Every panel entry is a real destination: [label, href].
 const navigationMenus = [
@@ -207,6 +209,8 @@ function Hero() {
   </div>;
 }
 
+const ascentPlateNames = ['Context', 'Evidence', 'Decide', 'Deliver', 'Proof'];
+
 // The 4A stages, A0 to A4. Timings follow the published engagements; prices are never shown.
 const fourA = [
   { code: 'A0', name: 'Awareness', focus: 'Executive fluency', lede: 'Leadership builds clarity and a shared language for AI before anything is committed.',
@@ -229,7 +233,7 @@ const fourA = [
 // Pinned while its track scrolls past, one stage per 60% of a screen. Scrolling is always
 // native; when it stops between two stages, the section glides on to the next one in the
 // direction of travel.
-function Framework() {
+function Framework({ ascent = false }) {
   const trackRef = useRef(null);
   const figureRef = useRef(null);
   const [active, setActive] = useState(0);
@@ -237,6 +241,7 @@ function Framework() {
   const layersRef = useRef(null);
   // While a glide is under way, the stage it is heading to; the stages it passes are not shown.
   const glideRef = useRef(null);
+  const waveRef = useRef({ running: false, timers: [] });
 
   // The track's scroll range, and the distance between two stages.
   const metrics = () => {
@@ -253,13 +258,132 @@ function Framework() {
     window.scrollTo({ top: top + step * index, behavior: 'smooth' });
   };
 
+  const playWave = () => {
+    if (waveRef.current.running) return;
+    waveRef.current.running = true;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const interval = reduced ? 0 : 240;
+    fourA.forEach((_, index) => {
+      waveRef.current.timers.push(setTimeout(() => {
+        setActive(index);
+        layersRef.current?.setActive(index);
+      }, index * interval));
+    });
+    const next = document.querySelector('#framework');
+    if (next) {
+      const scroll = { y: window.scrollY };
+      waveRef.current.tween = gsap.to(scroll, {
+        y: next.getBoundingClientRect().top + window.scrollY,
+        duration: reduced ? 0 : 1.4,
+        ease: 'power2.inOut',
+        onUpdate: () => window.scrollTo({ top: scroll.y, behavior: 'instant' }),
+        onComplete: () => { waveRef.current.running = false; },
+      });
+    }
+  };
+
+  // A visual-only sweep while Ascent is settled; it never moves the page.
   useEffect(() => {
-    const figure = mountArmline(figureRef.current, { onPick: goTo });
+    if (!ascent) return;
+    let index = 0, nextAt = 0;
+    const tick = setInterval(() => {
+      if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches || waveRef.current.running) return;
+      const track = trackRef.current.getBoundingClientRect();
+      const pinned = trackRef.current.querySelector('.fw-sticky').getBoundingClientRect();
+      const visible = track.top <= innerHeight * .2 && track.bottom >= innerHeight * .8 && pinned.top >= -80 && pinned.top <= 88;
+      if (!visible) { index = 0; nextAt = 0; return; }
+      if (performance.now() < nextAt) return;
+      setActive(index);
+      layersRef.current?.setActive(index);
+      nextAt = performance.now() + (index === last ? 1200 : 600);
+      index = (index + 1) % fourA.length;
+    }, 80);
+    return () => clearInterval(tick);
+  }, [ascent]);
+
+  useEffect(() => {
+    const figure = ascent
+      ? mountLayers(figureRef.current, ascentPlateNames.map((name) => name.toUpperCase()), { onPick: (index) => { setActive(index); layersRef.current?.setActive(index); }, hoverEnabled: false })
+      : mountArmline(figureRef.current, { onPick: goTo });
     layersRef.current = figure;
+    if (ascent) {
+      figure.setActive(0);
+      let phase = 'before', lastWheelAt = 0, touchY = null;
+      const top = () => trackRef.current.getBoundingClientRect().top + window.scrollY;
+      const snapToAscent = () => {
+        phase = 'snapping';
+        setActive(0);
+        figure.setActive(0);
+        const scroll = { y: window.scrollY };
+        waveRef.current.tween = gsap.to(scroll, {
+          y: top(), duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : .45,
+          ease: 'power2.out',
+          onUpdate: () => window.scrollTo({ top: scroll.y, behavior: 'instant' }),
+          onComplete: () => { phase = 'ready'; lastWheelAt = performance.now(); },
+        });
+      };
+      const updateAscent = () => {
+        const offset = window.scrollY - top();
+        if (phase === 'snapping' || waveRef.current.running) return;
+        if (phase === 'leaving' && offset < -innerHeight * .6) phase = 'before';
+        if (phase === 'leaving') return;
+        if (offset < -window.innerHeight * .6 || offset > trackRef.current.offsetHeight) phase = 'before';
+        if (phase === 'before' && offset >= -window.innerHeight * .35 && offset < window.innerHeight * .6) snapToAscent();
+      };
+      const advance = (event) => {
+        const now = performance.now();
+        const newGesture = event.type !== 'wheel' || now - lastWheelAt > 220;
+        if (event.type === 'wheel') lastWheelAt = now;
+        const distance = event.type === 'wheel' ? event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1) : innerHeight * .5;
+        const forward = event.type === 'wheel' ? distance > 0 : ['ArrowDown', 'PageDown', ' '].includes(event.key);
+        if (phase === 'snapping' || waveRef.current.running) {
+          if (event.type === 'wheel' || forward) event.preventDefault();
+          return;
+        }
+        const offset = window.scrollY - top();
+        if (phase === 'before' && forward && offset < 0 && offset + distance >= -innerHeight * .35) {
+          event.preventDefault();
+          snapToAscent();
+          return;
+        }
+        if (phase !== 'ready' || Math.abs(offset) > 8) return;
+        if (!forward) { phase = 'before'; return; }
+        event.preventDefault();
+        if (!newGesture) return;
+        phase = 'leaving';
+        playWave();
+      };
+      const touchStart = (event) => { touchY = event.touches[0]?.clientY ?? null; };
+      const touchMove = (event) => {
+        const y = event.touches[0]?.clientY;
+        if (touchY === null || y === undefined) return;
+        const delta = touchY - y;
+        if (delta < 12) return;
+        if (phase === 'snapping' || waveRef.current.running) { event.preventDefault(); return; }
+        if (phase === 'ready') { event.preventDefault(); phase = 'leaving'; touchY = null; playWave(); }
+      };
+      window.addEventListener('scroll', updateAscent, { passive: true });
+      window.addEventListener('wheel', advance, { passive: false });
+      window.addEventListener('keydown', advance);
+      window.addEventListener('touchstart', touchStart, { passive: true });
+      window.addEventListener('touchmove', touchMove, { passive: false });
+      updateAscent();
+      return () => {
+        waveRef.current.tween?.kill();
+        window.removeEventListener('scroll', updateAscent);
+        window.removeEventListener('wheel', advance);
+        window.removeEventListener('keydown', advance);
+        window.removeEventListener('touchstart', touchStart);
+        window.removeEventListener('touchmove', touchMove);
+        waveRef.current.timers.forEach(clearTimeout);
+        waveRef.current = { running: false, timers: [] };
+        figure.destroy();
+      };
+    }
     // Taking over the scroll mid-glide hands control back to the scroll position.
-    const release = () => { clearTimeout(glideRef.current?.timer); glideRef.current = null; };
+    const release = () => { clearTimeout(autoAdvance); clearTimeout(glideRef.current?.timer); glideRef.current = null; };
     const position = () => { const { top, step } = metrics(); return (window.scrollY - top) / step; };
-    let lastY = window.scrollY, direction = 0, settle = 0;
+    let lastY = window.scrollY, direction = 0, settle = 0, autoAdvance = 0;
 
     const update = () => {
       const y = window.scrollY;
@@ -267,6 +391,7 @@ function Framework() {
       lastY = y;
       const pos = position();
       clearTimeout(settle);
+      clearTimeout(autoAdvance);
       const glide = glideRef.current;
       if (glide) {
         if (Math.abs(pos - glide.index) > 0.01) return;
@@ -275,6 +400,13 @@ function Framework() {
       const index = Math.min(last, Math.max(0, Math.round(pos)));
       setActive(index);
       figure.setActive(index);
+      // Only advance a fully settled, visible stage. Manual input restarts its dwell.
+      if (pos >= -.01 && pos <= last + .01 && Math.abs(pos - index) < .01) {
+        autoAdvance = setTimeout(() => {
+          if (document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (Math.abs(position() - index) < .01) goTo((index + 1) % fourA.length);
+        }, 4000);
+      }
       settle = setTimeout(() => {
         const at = position();
         if (at <= 0.01 || at >= last - 0.01) return;
@@ -305,29 +437,19 @@ function Framework() {
   }, []);
 
   const stage = fourA[active];
-  return <section className="fw" id="framework" aria-labelledby="fw-title">
-    <div className="fw-track" ref={trackRef}>
+  return <section className="fw" id={ascent ? 'product' : 'framework'} aria-labelledby={ascent ? 'ascent-title' : 'fw-title'}>
+    <div className={`fw-track${ascent ? ' ascent-wave-track' : ''}`} ref={trackRef}>
       <div className="fw-sticky">
         <div className="fw-copy">
-          <p className="fw-label">The 4A framework</p>
-          <h2 className="fw-title" id="fw-title">One path. Five stages.</h2>
-          <ol className="fw-steps" aria-label="The five stages of the 4A framework">
-            {fourA.map((item, index) => <li key={item.code}>
-              <button type="button" aria-current={index === active ? 'step' : undefined} onClick={() => goTo(index)}><span>{item.code}</span>{item.name}</button>
-            </li>)}
-          </ol>
-          <div className="fw-panel" key={stage.code} aria-live="polite">
-            <p className="fw-panel-meta"><span>{stage.code} / {stage.focus}</span><span>{stage.when}</span></p>
+          <h2 className="fw-title" id={ascent ? 'ascent-title' : 'fw-title'}>{ascent ? 'Ascent' : '4A framework'}</h2>
+          {ascent ? <div className="fw-panel"><p className="fw-panel-lede">Ascent turns business context, potential use cases and available evidence into a prioritised portfolio. Review the assumptions, economics, readiness and ownership behind each next move.</p></div> : <div className="fw-panel" key={stage.code} aria-live="polite">
             <h3>{stage.name}</h3>
             <p className="fw-panel-lede">{stage.lede}</p>
             <ul>{stage.points.map((point) => <li key={point}>{point}</li>)}</ul>
-          </div>
-          <p className="fw-assurance"><span>Assurance</span>AI governance and ISO/IEC 42001 readiness run across every stage.</p>
+          </div>}
         </div>
         <div className="fw-figure">
-          <span className="fw-tag">4A / workflow</span>
-          <span className="fw-tag fw-tag-read">{stage.code.toLowerCase()} {stage.name.toLowerCase()}</span>
-          <div className="fw-stage" ref={figureRef} role="img" aria-label={`The 4A framework as five arms over a workflow, from A0 Awareness to A4 Amplification. ${stage.name} is selected.`}></div>
+          <div className="fw-stage" ref={figureRef} role="img" aria-label={ascent ? `Ascent layers: Context, Evidence, Decide, Deliver and Proof. ${ascentPlateNames[active]} is selected.` : `The 4A framework as five arms over a workflow, from A0 Awareness to A4 Amplification. ${stage.name} is selected.`}></div>
         </div>
       </div>
     </div>
@@ -355,14 +477,14 @@ const footerColumns = [
 ];
 
 const STANDARDS = [
-  { code: 'SOC 2', ring: 'SERVICE ORGANISATION CONTROLS · TYPE II · ', label: 'Security & availability', hue: '#1257ff' },
-  { code: 'GDPR', ring: 'GENERAL DATA PROTECTION REGULATION · EU · ', label: 'Data protection', hue: '#2447b8', stars: true },
-  { code: 'ISO', sub: '27001', ring: 'INFORMATION SECURITY MANAGEMENT · ', label: 'Information security', hue: '#075b4c' },
-  { code: 'ISO', sub: '42001', ring: 'ARTIFICIAL INTELLIGENCE MANAGEMENT · ', label: 'AI management systems', hue: '#1257ff' },
-  { code: 'DPDP', sub: '2023', ring: 'DIGITAL PERSONAL DATA PROTECTION · INDIA · ', label: 'India data protection', hue: '#c2571a' },
-  { code: 'NIST', sub: 'AI RMF', ring: 'AI RISK MANAGEMENT FRAMEWORK · ', label: 'AI risk management', hue: '#075b4c' },
-  { code: 'ISO', sub: '27701', ring: 'PRIVACY INFORMATION MANAGEMENT · ', label: 'Privacy information', hue: '#2447b8' },
-  { code: 'EU', sub: 'AI ACT', ring: 'ARTIFICIAL INTELLIGENCE ACT · EUROPEAN UNION · ', label: 'AI regulation', hue: '#1257ff', stars: true },
+  { code: 'SOC 2', status: 'Examination in progress', ring: 'SERVICE ORGANISATION CONTROLS · TYPE II · ', label: 'Security & availability', hue: '#1257ff' },
+  { code: 'GDPR', status: 'Compliance readiness underway', ring: 'GENERAL DATA PROTECTION REGULATION · EU · ', label: 'Data protection', hue: '#2447b8', stars: true },
+  { code: 'ISO', status: 'Certification in progress', sub: '27001', ring: 'INFORMATION SECURITY MANAGEMENT · ', label: 'Information security', hue: '#075b4c' },
+  { code: 'ISO', status: 'Certification in progress', sub: '42001', ring: 'ARTIFICIAL INTELLIGENCE MANAGEMENT · ', label: 'AI management systems', hue: '#1257ff' },
+  { code: 'DPDP', status: 'Compliance readiness underway', sub: '2023', ring: 'DIGITAL PERSONAL DATA PROTECTION · INDIA · ', label: 'India data protection', hue: '#c2571a' },
+  { code: 'NIST', status: 'Framework alignment underway', sub: 'AI RMF', ring: 'AI RISK MANAGEMENT FRAMEWORK · ', label: 'AI risk management', hue: '#075b4c' },
+  { code: 'ISO', status: 'Certification in progress', sub: '27701', ring: 'PRIVACY INFORMATION MANAGEMENT · ', label: 'Privacy information', hue: '#2447b8' },
+  { code: 'EU', status: 'Compliance readiness underway', sub: 'AI ACT', ring: 'ARTIFICIAL INTELLIGENCE ACT · EUROPEAN UNION · ', label: 'AI regulation', hue: '#1257ff', stars: true },
 ];
 
 const VOICES = [
@@ -396,7 +518,7 @@ function HomeTrust() {
   const initials = (name) => name.split(' ').map((w) => w[0]).join('');
 
   return <section className="section home-trust" id="about" aria-labelledby="home-trust-title"><div className="container">
-    <div className="section-head center reveal"><span className="kicker">Governance &amp; customer voices</span><h2 className="section-title" id="home-trust-title">Confidence needs more than a recommendation.</h2><p className="section-lede">Clear accountability, visible evidence and the perspectives of the people doing the work.</p></div>
+    <div className="section-head center reveal"><h2 className="section-title" id="home-trust-title">governance and customer's voice</h2><p className="section-lede">Clear accountability, visible evidence and the perspectives of the people doing the work.</p></div>
 
     <div className="trust-band reveal">
       <div className="trust-band-intro">
@@ -404,24 +526,25 @@ function HomeTrust() {
         <p>Every engagement is scoped against the standards your security, legal and risk teams already work to.</p>
         <a className="trust-link" href="/governance">Explore our approach <span aria-hidden="true">→</span></a>
       </div>
-      <div className="trust-marquee" role="list" aria-label="Reference standards">
+      <div className="trust-marquee" role="list" aria-label="Governance standards — work in progress">
         <div className="trust-marquee-track">
-          {[0, 1].map((copy) => STANDARDS.map((item, i) => <div className="trust-seal" role={copy ? undefined : 'listitem'} aria-hidden={copy ? 'true' : undefined} key={`${copy}-${i}`} style={{ '--seal-hue': item.hue }}>
+          {[0, 1].map((copy) => STANDARDS.map((item, i) => <div className="trust-seal" role={copy ? undefined : 'listitem'} aria-hidden={copy ? 'true' : undefined} tabIndex={copy ? -1 : 0} aria-describedby={copy ? undefined : `seal-status-${i}`} key={`${copy}-${i}`} style={{ '--seal-hue': item.hue }}>
             <StandardSeal item={item} id={`seal-ring-${copy}-${i}`} />
             <span className="trust-seal-name">{item.code}{item.sub ? ` ${item.sub}` : ''}</span>
             <span className="trust-seal-label">{item.label}</span>
+            <span className="trust-seal-status">In progress</span>
+            <span className="trust-seal-detail" id={copy ? undefined : `seal-status-${i}`}>{item.status}</span>
           </div>))}
         </div>
       </div>
-      <p className="trust-band-note">Reference standards for scoping and readiness discussions. These marks do not indicate AI natiV certification.</p>
+      <p className="trust-band-note">Our certification, assurance and regulatory readiness work is in progress. These marks do not represent certifications or attestations currently held by AI natiV.</p>
     </div>
 
     <div className="voices reveal" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <div className="voices-head"><span className="kicker">Customer perspectives</span><span className="voices-tag">Illustrative · Sample testimonials</span></div>
       <figure className="voices-stage" aria-live="polite">
         <blockquote key={active}>{(() => { const [before, after] = voice.quote.split(voice.highlight); return <>“{before}<mark>{voice.highlight}</mark>{after}”</>; })()}</blockquote>
-        <figcaption key={`c${active}`}><strong>{voice.name}</strong><span>{voice.role} · {voice.company}</span></figcaption>
-      </figure>
+        <figcaption className="voices-footer">
+          <div className="voices-attribution" key={`c${active}`}><strong>{voice.name}</strong><span>{voice.role} · {voice.company}</span></div>
       <div className="voices-nav">
         <button type="button" className="voices-arrow" aria-label="Previous testimonial" onClick={() => setActive((active + VOICES.length - 1) % VOICES.length)}>←</button>
         <div className="voices-people" role="tablist" aria-label="Choose a testimonial">
@@ -432,6 +555,8 @@ function HomeTrust() {
         </div>
         <button type="button" className="voices-arrow" aria-label="Next testimonial" onClick={() => setActive((active + 1) % VOICES.length)}>→</button>
       </div>
+        </figcaption>
+      </figure>
     </div>
   </div></section>;
 }
@@ -477,18 +602,9 @@ export default function App() {
     <main>
       <Hero />
       <div className="light">
-        <section className="section" id="product"><div className="container">
-          <div className="section-head reveal"><span className="kicker">Ascent</span><h2 className="section-title">More AI ideas are not the answer. Better decisions are.</h2><p className="section-lede">Ascent turns business context, potential use cases and available evidence into a prioritised portfolio. Review the assumptions, economics, readiness and ownership behind each next move.</p></div>
-        </div></section>
+        <Framework ascent />
         <Framework />
-        <section className="section" id="delivery"><div className="container split">
-          <div className="reveal"><span className="kicker">Implementation</span><h2 className="section-title">Take selected use cases into delivery.</h2><p className="section-lede">Align a business owner, define the baseline and test the workflow. Make the production decision with adoption, oversight and value measurement built into the plan.</p><ol className="steps"><li><span className="step-num">01</span><div><h3>Scope</h3><p>Agree owner, inputs and success measures.</p></div></li><li><span className="step-num">02</span><div><h3>Prototype &amp; evaluate</h3><p>Test the assisted step and human review.</p></div></li><li><span className="step-num">03</span><div><h3>Integrate &amp; govern</h3><p>Make boundaries, access and exceptions explicit.</p></div></li><li><span className="step-num">04</span><div><h3>Adopt &amp; measure</h3><p>Compare observed outcomes to the original case.</p></div></li></ol></div>
-          <div className="code reveal" aria-label="Example workflow assessment"><div className="code-bar"><span></span><span></span><span></span><em>Typical workflow</em></div><pre><span className="c-c">// A decision before a deployment</span>{'\n'}<span className="c-k">Current work</span>{'     \u2192 Map the baseline\n'}<span className="c-k">AI-supported step</span>{' \u2192 Test the intervention\n'}<span className="c-k">Human review</span>{'     \u2192 Assign decision rights\n'}<span className="c-k">Evidence</span>{'         \u2192 Measure what changed\n\n'}<span className="c-s">Next move:</span> Pursue / Validate / Hold</pre></div>
-        </div></section>
-        <section className="section section-alt" id="cases"><div className="container">
-          <div className="section-head section-head-row reveal"><div><span className="kicker">Learn</span><h2 className="section-title">Start with the work that matters.</h2><p className="section-lede">These opportunity patterns highlight common workflow questions rather than client outcomes. Use them to explore potential opportunities, then validate the evidence, ownership and business case in your organisation.</p></div></div>
-          <div className="cases"><article className="case reveal"><span className="case-tag">Opportunity pattern / Financial services</span><h3 className="case-metric">Document review</h3><p className="case-label">Where does reviewer effort go?</p><p className="case-body">Examine source quality, exception handling, human sign-off and the baseline required to test the case.</p></article><article className="case reveal"><span className="case-tag">Opportunity pattern / Operations</span><h3 className="case-metric">Finance exceptions</h3><p className="case-label">Where does triage slow down?</p><p className="case-body">Explore classification, supporting records, data access and human decision rights before a pilot.</p></article><article className="case reveal"><span className="case-tag">Opportunity pattern / Service</span><h3 className="case-metric">Knowledge retrieval</h3><p className="case-label">Can teams find the right answer?</p><p className="case-body">Review knowledge quality, source references, escalation and the measure of value.</p></article></div>
-        </div></section>
+        <HomeLearn />
         <HomeTrust />
         <div className="closing-sequence"><section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></div></section><Footer rising /></div>
       </div>
