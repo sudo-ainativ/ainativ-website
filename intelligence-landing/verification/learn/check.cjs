@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const base = process.env.LEARN_VERIFY_URL || 'http://100.99.49.120:4105';
+const base = process.env.LEARN_VERIFY_URL || 'http://100.99.49.120:4206';
 const variants = ['text-editorial','text-chapters','images-inline','images-split'];
 const root = __dirname;
 (async()=>{

@@ -1472,6 +1472,12 @@
 .learn-page .case-card.revealed {
   animation: none;
 }
+@media (min-width: 1201px) and (max-width: 1340px) {
+  .learn-page .article-metadata {
+    left: calc(100% + 40px);
+    width: 150px;
+  }
+}
 @media (max-width: 1200px) {
   .learn-page .article-metadata {
     left: calc(100% + 40px);
