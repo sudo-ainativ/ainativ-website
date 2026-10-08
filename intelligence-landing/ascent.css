@@ -63,7 +63,7 @@
 .ascent-page .ap-tl-out { margin-top: 16px; padding: 14px 16px; max-width: 540px; border-left: 3px solid var(--green); background: #ebefe9; color: #1d3b34; font-size: 15px; }
 .ascent-page .ap-tl-out b { display: block; margin-bottom: 4px; font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
 .ascent-page .ap-tl-out span { display: block; }
-@media (min-width: 1200px) and (min-height: 800px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 861px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
 .ascent-page .ap-tl.ap-tl-js { height: 520vh; }
 .ascent-page .ap-tl-js .ap-tl-pin { position: sticky; top: var(--header); height: calc(100vh - var(--header)); overflow: hidden; }
 .ascent-page .ap-tl-js .ap-tl-track { position: absolute; left: 0; top: 0; width: max-content; height: 100%; margin: 0; padding: 0 0 0 max(32px, calc((100vw - 1280px) / 2)); display: flex; align-items: stretch; will-change: transform; }
@@ -144,7 +144,7 @@
 @media (min-width: 861px) {
 .ascent-page .ap-dc-item { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
 }
-@media (min-width: 1200px) and (min-height: 800px) and (prefers-reduced-motion: no-preference) {
+@media (min-width: 861px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
 .ascent-page .ap-dc.ap-dc-js { height: 300vh; }
 .ascent-page .ap-dc-js .ap-dc-pin { position: sticky; top: var(--header); height: calc(100vh - var(--header)); overflow: hidden; }
 .ascent-page .ap-dc-js .ap-dc-inner { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding-bottom: 36px; }
@@ -220,3 +220,23 @@
 .ascent-page .ap-ex-head { flex-wrap: wrap; gap: 8px; }
 .ascent-page .ap-ex-head .ap-illustration-note { padding: 0; }
 @media (max-width: 900px) { .ascent-page { --header: 84px; } }
+
+/* Keep the scroll-driven cards within shorter and narrower desktop viewports. */
+@media (min-width: 861px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
+  @media (max-width: 1199px), (max-height: 799px) {
+    .ascent-page .ap-dc-js .ap-dc-inner { gap: 16px; padding-bottom: 28px; }
+    .ascent-page .ap-dc-js .ap-dc-text { padding-top: 16px; gap: 12px; }
+    .ascent-page .ap-dc-js .ap-dc-text h3 { font-size: clamp(30px, 3.5vw, 44px); }
+    .ascent-page .ap-dc-js .ap-dc-text > p { font-size: 16px; }
+    .ascent-page .ap-dc-js .ap-ex-head { padding: 10px 16px; }
+    .ascent-page .ap-dc-js .ap-ex-main { padding: 16px 16px 10px; }
+    .ascent-page .ap-dc-js .ap-ex-main strong { font-size: 26px; }
+    .ascent-page .ap-dc-js .ap-score b { font-size: 50px; }
+    .ascent-page .ap-dc-js .ap-ex-bar { margin-inline: 16px; }
+    .ascent-page .ap-dc-js .ap-ex-sig { padding: 4px 16px 0; }
+    .ascent-page .ap-dc-js .ap-ex-sig > div { grid-template-columns: 76px 1fr auto; gap: 8px; padding-block: 8px; }
+    .ascent-page .ap-dc-js .ap-ex-sig dd { font-size: 14px; }
+    .ascent-page .ap-dc-js .ap-ex-why { padding: 12px 16px; }
+    .ascent-page .ap-dc-js .ap-ex-why p { font-size: 13px; line-height: 1.45; }
+  }
+}

@@ -6,7 +6,7 @@ import './ascent.css';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-const PINNED = '(min-width: 1200px) and (min-height: 800px) and (prefers-reduced-motion: no-preference)';
+const PINNED = '(min-width: 861px) and (min-height: 740px) and (prefers-reduced-motion: no-preference)';
 const headerHeight = () => document.querySelector('.header')?.offsetHeight || 88;
 const METRICS = {
   cost: { now: 'Baseline', ai: 'Measured', unit: 'annual run cost' },
