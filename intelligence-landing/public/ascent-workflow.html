@@ -207,4 +207,11 @@ function frame(now) {
 }
 if (!document.hidden) requestAnimationFrame(frame);
 
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !reducedMotion) { t0 = performance.now(); i = 0; reset(); requestAnimationFrame(frame); } });</script></body></html>
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = performance.now(); return; }
+  if (hiddenAt) t0 += performance.now() - hiddenAt;
+  hiddenAt = 0;
+  lastFrame = performance.now();
+  if (!reducedMotion && !finished) requestAnimationFrame(frame);
+});</script></body></html>
