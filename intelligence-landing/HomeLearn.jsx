@@ -7,11 +7,12 @@ const workflows = [
   { href: '/learn/case-studies', title: 'Case studies', category: 'Workflows', question: 'Explore AI in the context of real work.', body: 'Review illustrative workflow patterns and the questions to ask before moving forward.', image: finance },
 ];
 
-export default function HomeLearn() {
+export default function HomeLearn({ overview = false }) {
+  const Heading = overview ? 'h1' : 'h2';
   return <section className="section home-learn" id="cases" aria-labelledby="home-learn-title">
     <div className="container">
       <div className="home-learn-heading reveal">
-        <h2 id="home-learn-title">learn more</h2>
+        <Heading id="home-learn-title">learn more</Heading>
       </div>
       <div className="home-learn-grid">{workflows.map((item) => <article className="home-learn-card reveal" key={item.href}>
         <a className="home-learn-image" href={item.href} aria-label={`Explore ${item.title}`}>

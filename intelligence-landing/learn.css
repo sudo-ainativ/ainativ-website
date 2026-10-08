@@ -1,5 +1,5 @@
 /* Approved Learn surfaces: scoped so the real site shell stays unchanged. */
-.learn-page{padding-top:68px;--header-offset:68px;color:var(--brand-charcoal);background:var(--brand-white);overflow:visible}
+.learn-page{padding-top:88px;--header-offset:88px;color:var(--brand-charcoal);background:var(--brand-white);overflow:visible}
 .learn-page h1,.learn-page h2,.learn-page h3,.learn-page p,.learn-page ul,.learn-page ol,.learn-page blockquote{margin:revert}
 .learn-page ul,.learn-page ol{padding:revert}
 .learn-page {
@@ -1795,7 +1795,11 @@
 .learn-page .learn-not-found{max-width:1000px;margin:auto;padding:100px 34px}
 .learn-page .learn-not-found h1{font-family:var(--serif);font-size:52px}
 .learn-page .learn-not-found a{color:var(--blue);text-decoration:underline}
-@media(max-width:800px){.learn-page{padding-top:60px;--header-offset:60px}.learn-page .subnav{top:60px}.learn-page .chapter-rail{position:static}.learn-page .blog-sidebar{position:static}}
-@media(max-width:1100px){.learn-page{padding-top:60px;--header-offset:60px}.learn-page .subnav{top:60px}}
+@media(max-width:800px){.learn-page .chapter-rail{position:static}.learn-page .blog-sidebar{position:static}}
+@media(max-width:900px){.learn-page{padding-top:84px;--header-offset:84px}}
 
-.learn-page.site-surface .subnav{top:var(--header-offset)}
+.learn-page.site-surface .subnav{top:var(--header-offset);z-index:9}
+
+/* Keep the final blog spacing inside the light surface, without margin collapse. */
+.learn-page.blog-surface .detail-preview{padding-bottom:clamp(64px,7vw,96px)}
+.learn-page.blog-surface .related{margin-bottom:0}

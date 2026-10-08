@@ -140,11 +140,13 @@ function Header() {
     };
   }, [active]);
 
-  // Past the hero video, hide the bar while scrolling down; show it on any scroll up.
+  // Learn keeps the primary bar visible above its sticky module navigation.
+  // Elsewhere, hide on downward scrolling past the hero and show on scroll up.
   const [hidden, setHidden] = useState(false);
   const activeRef = useRef(active);
   activeRef.current = active;
   useEffect(() => {
+    if (/^\/learn(?:\/|$)/.test(window.location.pathname)) return;
     let lastY = window.scrollY;
     let frame = 0;
     const update = () => {
