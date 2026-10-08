@@ -40,15 +40,41 @@ export function initDotSpotlight() {
           const x = col * 22 + 11, y = row * 22 + 11, key = `${col}:${row}`;
           const distance = Math.hypot(x - x0, y - y0);
           const target = inside ? Math.exp(-(distance * distance) / (2 * 95 * 95)) : 0;
-          const previous = energy.get(key) || 0;
+          const state = energy.get(key) || { glow: 0, dx: 0, dy: 0, vx: 0, vy: 0 };
+          const previous = state.glow;
           const value = previous + (target - previous) * (motion.matches ? 1 : 1 - Math.exp(-dt / (target > previous ? 380 : 1100)));
-          if (value < 0.003) { energy.delete(key); continue; }
-          energy.set(key, value); active = true;
+          const pull = motion.matches ? 0 : target * 0.085;
+          const targetX = Math.max(-9, Math.min(9, (x0 - x) * pull));
+          const targetY = Math.max(-9, Math.min(9, (y0 - y) * pull));
+          // A damped spring gives each dot its own inertia and gentle return.
+          const seconds = dt / 1000;
+          const steps = Math.max(1, Math.ceil(dt / 16));
+          for (let step = 0; step < steps; step++) {
+            const h = seconds / steps;
+            state.vx += ((targetX - state.dx) * 42 - state.vx * 10) * h;
+            state.vy += ((targetY - state.dy) * 42 - state.vy * 10) * h;
+            state.dx += state.vx * h;
+            state.dy += state.vy * h;
+          }
+          if (motion.matches) state.dx = state.dy = state.vx = state.vy = 0;
+          if (value < 0.003 && Math.hypot(state.dx, state.dy, state.vx, state.vy) < 0.03) { energy.delete(key); continue; }
+          state.glow = value;
+          energy.set(key, state); active = true;
+          // Cover the stationary grid dot before painting its moving counterpart.
+          context.shadowBlur = 0;
+          context.beginPath();
+          context.fillStyle = '#f5f4f0';
+          context.arc(x, y - top, 2.3, 0, Math.PI * 2);
+          context.fill();
+          context.beginPath();
+          context.fillStyle = '#d3dad6';
+          context.arc(x + state.dx, y - top + state.dy, 1, 0, Math.PI * 2);
+          context.fill();
           context.beginPath();
           context.fillStyle = `rgba(66, 131, 211, ${value * 0.7})`;
           context.shadowColor = `rgba(76, 146, 237, ${value * 0.45})`;
           context.shadowBlur = value * 9;
-          context.arc(x, y - top, 1 + value * 1.3, 0, Math.PI * 2);
+          context.arc(x + state.dx, y - top + state.dy, 1 + value * 1.3, 0, Math.PI * 2);
           context.fill();
         }
       }
