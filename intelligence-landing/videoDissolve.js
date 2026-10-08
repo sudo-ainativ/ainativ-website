@@ -84,6 +84,14 @@ export function initVideoDissolve(canvas, section, follower) {
   let frame = 0;
   let visible = false;
   const start = performance.now();
+  const workflow = section.querySelector('.aw-animation');
+  let finishing = false, finishedAt = 0;
+  const onWorkflowMessage = (event) => {
+    if (event.origin !== location.origin || event.source !== workflow?.contentWindow || event.data?.type !== 'ascent-finished') return;
+    finishedAt = performance.now();
+    schedule();
+  };
+  window.addEventListener('message', onWorkflowMessage);
 
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -103,7 +111,18 @@ export function initVideoDissolve(canvas, section, follower) {
     const below = rect.bottom - vh;
     const grown = Math.max(0, (0.35 * vh - below) * 1.6);
     // Edge heights are measured up from the section's bottom, so the screen's bottom sits at `below`.
-    const level = below + grown - 0.4375 * amp;
+    let level = below + grown - 0.4375 * amp;
+    if (workflow && !motion.matches) {
+      const extraScroll = Math.max(0, -rect.top - 80);
+      if (extraScroll > 0 && !finishedAt) {
+        finishing = true;
+        workflow.contentWindow?.postMessage({type:'ascent-finish', speed: Math.min(6, 3 + extraScroll / 150)}, location.origin);
+      }
+      if (finishing) {
+        const release = finishedAt ? Math.min(1, (performance.now() - finishedAt) / 900) : 0;
+        level = -vh + (level + vh) * release;
+      }
+    }
     if (follower) {
       // Overlap up to `overlap`, keeping the follower's straight top edge 24px under the
       // lowest point of the liquid edge so it never cuts across uncovered video.
@@ -139,6 +158,7 @@ export function initVideoDissolve(canvas, section, follower) {
 
   return () => {
     observer.disconnect();
+    window.removeEventListener('message', onWorkflowMessage);
     window.removeEventListener('resize', onResize);
     window.removeEventListener('scroll', schedule);
     cancelAnimationFrame(frame);

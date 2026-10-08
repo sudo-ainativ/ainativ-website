@@ -159,8 +159,20 @@ function reset() {
 }
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let t0 = performance.now() - (reducedMotion ? 11500 : 0), i = 0;
+let playbackSpeed = 1, lastFrame = performance.now(), finishing = false, finished = false;
+addEventListener('message', (event) => {
+  if (event.source !== parent || event.origin !== location.origin || event.data?.type !== 'ascent-finish') return;
+  finishing = true;
+  playbackSpeed = Math.max(playbackSpeed, Math.min(6, event.data.speed || 4));
+});
 function frame(now) {
+  t0 -= Math.max(0, now - lastFrame) * (playbackSpeed - 1);
+  lastFrame = now;
   let t = reducedMotion ? 11500 : now - t0;
+  if (finishing && t >= 11500) {
+    t = 11500;
+    if (!finished) { finished = true; parent.postMessage({type:'ascent-finished'}, location.origin); }
+  }
   if (t > LOOP) { reset(); t0 = now; t = 0; i = 0; }
   while (i < steps.length && steps[i][0] <= t) steps[i++][1]();
   // tiles: scattered, drifting, then snapping home between 1.0s and 2.8s
@@ -185,7 +197,7 @@ function frame(now) {
     else { p.el.setAttribute("cx", q.x); p.el.setAttribute("cy", q.y); }
     p.el.style.opacity = 1;
   });
-  if (!document.hidden && !reducedMotion) requestAnimationFrame(frame);
+  if (!document.hidden && !reducedMotion && !finished) requestAnimationFrame(frame);
 }
 if (!document.hidden) requestAnimationFrame(frame);
 
