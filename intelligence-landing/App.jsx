@@ -64,9 +64,8 @@ const navigationMenus = [
   { label: 'About', description: 'Get to know AInatiV and our approach.', groups: [
     ['About', [
       ['Overview', '/about'],
-      ['Our thesis', '/about#about-contrast-title'],
-      ['Operating principles', '/about#about-principles'],
-      ['People and expertise', '/about#about-people'],
+      ['Our approach', '/about#about-story-title'],
+      ['The team', '/about#about-team-title'],
     ]],
   ] },
   { label: 'Contact', description: 'Start with the decision you need to make.', groups: [
