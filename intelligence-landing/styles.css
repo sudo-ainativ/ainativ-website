@@ -1928,3 +1928,15 @@ body.on-light.mockup-logo-glow .header::before {
   .workflow-reveal .aw-mobile { display: none; }
   .workflow-reveal .aw-note { font-size: 9px; bottom: 5px; right: 8px; }
 }
+
+/* Armline shares the reference's warm paper and quiet hairline palette. */
+.fw-figure { background-color: #f5f4f0; background-image: radial-gradient(circle, #d3dbd8 1px, transparent 1px); background-size: 22px 22px; }
+.fw-stage { --hl-plate: #f5f4f0; }
+.fw-stage .dot { stroke: none; fill: var(--hl-hi); }
+.fw-stage .dot.m { fill: var(--hl-edge); }
+.fw-stage .ghost path { fill: none; stroke: var(--hl-mid); }
+
+/* Give the workflow more viewing time before the liquid transition begins. */
+.workflow-reveal {
+  padding-bottom: clamp(360px, 65svh, 760px);
+}
