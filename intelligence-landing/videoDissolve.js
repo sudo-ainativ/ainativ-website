@@ -130,7 +130,12 @@ export function initVideoDissolve(canvas, section, follower) {
         level = Math.min(level, Math.max(0, below - amp));
       }
     }
-    if (workflow) section.style.setProperty('--workflow-dissolve-height', `${Math.max(0, level + amp * 0.4)}px`);
+    if (workflow) {
+      section.style.setProperty('--workflow-dissolve-height', `${Math.max(0, level + amp * 0.4)}px`);
+      const transitionProgress = Math.min(1, Math.max(0, grown / (vh * 1.4)));
+      const blurProgress = transitionProgress * transitionProgress * (3 - 2 * transitionProgress);
+      section.style.setProperty('--workflow-blur', `${motion.matches ? 0 : blurProgress * 12}px`);
+    }
     if (follower) {
       // Overlap up to `overlap`, keeping the follower's straight top edge 24px under the
       // lowest point of the liquid edge so it never cuts across uncovered video.
@@ -170,6 +175,8 @@ export function initVideoDissolve(canvas, section, follower) {
     window.removeEventListener('resize', onResize);
     window.removeEventListener('scroll', schedule);
     cancelAnimationFrame(frame);
+    section.style.removeProperty('--workflow-blur');
+    section.style.removeProperty('--workflow-dissolve-height');
     if (follower) { follower.style.marginTop = ''; follower.style.transform = ''; }
     gl.deleteBuffer(buffer);
     gl.deleteProgram(program);

@@ -1990,3 +1990,6 @@ body.on-light.mockup-logo-glow .header::before {
   .closing-track { height: 100svh; }
   .closing-sticky .cta-band { clip-path: none; }
 }
+
+/* Soften the departing workflow as the paper transition moves over it. */
+.workflow-reveal .ascent-workflow { filter: blur(var(--workflow-blur, 0px)); }
