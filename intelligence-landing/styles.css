@@ -1956,3 +1956,10 @@ body.on-light.mockup-logo-glow .header::before {
 
 /* Pure white surface for the animated workflow frame. */
 .workflow-reveal .video-reveal-frame { background: #fff; }
+
+/* Keep a visible liquid edge even when the tall WebGL surface is not composited. */
+.workflow-reveal::after {
+  content: ''; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0;
+  height: var(--workflow-dissolve-height, 0px); background: var(--cream); pointer-events: none;
+  clip-path: polygon(0 40px, 5% 28px, 10% 42px, 15% 22px, 20% 30px, 25% 12px, 30% 28px, 35% 18px, 40% 40px, 45% 22px, 50% 34px, 55% 12px, 60% 28px, 65% 18px, 70% 38px, 75% 22px, 80% 32px, 85% 14px, 90% 26px, 95% 18px, 100% 34px, 100% 100%, 0 100%);
+}

@@ -130,6 +130,7 @@ export function initVideoDissolve(canvas, section, follower) {
         level = Math.min(level, Math.max(0, below - amp));
       }
     }
+    if (workflow) section.style.setProperty('--workflow-dissolve-height', `${Math.max(0, level + amp * 0.4)}px`);
     if (follower) {
       // Overlap up to `overlap`, keeping the follower's straight top edge 24px under the
       // lowest point of the liquid edge so it never cuts across uncovered video.
