@@ -2077,3 +2077,8 @@ canvas.dot-spotlight {
   bottom: auto; right: auto; opacity: 1; background: none;
   mask-image: none; -webkit-mask-image: none; transition: none;
 }
+
+/* Carry the paper dots all the way up to the transition edge. */
+.workflow-reveal::after {
+  background: radial-gradient(circle, #d3dad6 1px, transparent 1.3px) 0 0 / 22px 22px, var(--cream);
+}
