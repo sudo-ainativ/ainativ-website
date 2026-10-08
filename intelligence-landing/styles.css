@@ -1963,3 +1963,30 @@ body.on-light.mockup-logo-glow .header::before {
   height: var(--workflow-dissolve-height, 0px); background: var(--cream); pointer-events: none;
   clip-path: polygon(0 40px, 5% 28px, 10% 42px, 15% 22px, 20% 30px, 25% 12px, 30% 28px, 35% 18px, 40% 40px, 45% 22px, 50% 34px, 55% 12px, 60% 28px, 65% 18px, 70% 38px, 75% 22px, 80% 32px, 85% 14px, 90% 26px, 95% 18px, 100% 34px, 100% 100%, 0 100%);
 }
+
+/* The closing card grows within a pinned screen, then scrolls into the footer. */
+.closing-track { --closing-p: 0; position: relative; height: 200svh; }
+.closing-sticky { position: sticky; top: 0; height: 100svh; }
+.closing-sticky .cta-band {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: inset(calc(25svh * (1 - var(--closing-p))) calc(clamp(24px, 14vw, 200px) * (1 - var(--closing-p))) round calc(32px * (1 - var(--closing-p))));
+}
+.closing-copy { width: min(100%, 1100px); padding: 32px; }
+.footer { background: #07111f; color: #f2f6fa; }
+.footer-col h4 { color: #93a5ba; }
+.footer li a { color: #f2f6fa; }
+.footer li a:focus-visible { outline: 2px solid #f2f6fa; outline-offset: 4px; }
+.footer-partner { background: #fff; padding: 10px; border-radius: 8px; }
+@media (max-width: 640px) {
+  .closing-copy { padding: 24px; }
+  .closing-sticky .cta-band { padding: 16px; clip-path: inset(calc(15svh * (1 - var(--closing-p))) calc(20px * (1 - var(--closing-p))) round calc(24px * (1 - var(--closing-p)))); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .closing-track { height: 100svh; }
+  .closing-sticky .cta-band { clip-path: none; }
+}

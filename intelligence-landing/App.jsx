@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { mountLayers } from './fourALayers.js';
+import { mountArmline } from './fourAArmline.js';
 import { initVideoDissolve } from './videoDissolve.js';
 import usePageEffects from './usePageEffects.js';
 import Implementation from './Implementation.jsx';
@@ -9,7 +9,7 @@ import About from './About.jsx';
 import Contact from './Contact.jsx';
 import Governance from './Governance.jsx';
 import navbarLogo from './assets/ainativ-navbar-upload-transparent.png';
-import footerLogo from './assets/ainativ-footer-stacked-charcoal.png';
+import footerLogo from './assets/ainativ-footer-on-dark.png';
 import openaiPartnerBadge from './assets/openai-select-partner.png';
 import featherMark from './assets/ainativ-feather.svg';
 import cinematicVideo from './assets/bg-cinematic-blue.mp4';
@@ -243,7 +243,7 @@ function Framework() {
   };
 
   useEffect(() => {
-    const figure = mountLayers(figureRef.current, fourA.map((stage) => stage.name.toUpperCase()), { onPick: goTo });
+    const figure = mountArmline(figureRef.current, { onPick: goTo });
     layersRef.current = figure;
     // Taking over the scroll mid-glide hands control back to the scroll position.
     const release = () => { clearTimeout(glideRef.current?.timer); glideRef.current = null; };
@@ -314,9 +314,9 @@ function Framework() {
           <p className="fw-assurance"><span>Assurance</span>AI governance and ISO/IEC 42001 readiness run across every stage.</p>
         </div>
         <div className="fw-figure">
-          <span className="fw-tag">4A / layers</span>
+          <span className="fw-tag">4A / workflow</span>
           <span className="fw-tag fw-tag-read">{stage.code.toLowerCase()} {stage.name.toLowerCase()}</span>
-          <div className="fw-stage" ref={figureRef} role="img" aria-label={`The 4A framework as five stacked layers, Awareness on top and Amplification at the base. ${stage.name} is lifted out.`}></div>
+          <div className="fw-stage" ref={figureRef} role="img" aria-label={`The 4A framework as five arms over a workflow, from A0 Awareness to A4 Amplification. ${stage.name} is selected.`}></div>
         </div>
       </div>
     </div>
@@ -396,7 +396,7 @@ export default function App() {
           <div className="cases"><article className="case reveal"><span className="case-tag">Opportunity pattern / Financial services</span><h3 className="case-metric">Document review</h3><p className="case-label">Where does reviewer effort go?</p><p className="case-body">Examine source quality, exception handling, human sign-off and the baseline required to test the case.</p></article><article className="case reveal"><span className="case-tag">Opportunity pattern / Operations</span><h3 className="case-metric">Finance exceptions</h3><p className="case-label">Where does triage slow down?</p><p className="case-body">Explore classification, supporting records, data access and human decision rights before a pilot.</p></article><article className="case reveal"><span className="case-tag">Opportunity pattern / Service</span><h3 className="case-metric">Knowledge retrieval</h3><p className="case-label">Can teams find the right answer?</p><p className="case-body">Review knowledge quality, source references, escalation and the measure of value.</p></article></div>
         </div></section>
         <section className="section" id="about"><div className="container narrow"><div className="section-head center reveal"><span className="kicker">People &amp; oversight</span><h2 className="section-title">Know what supports the recommendation.</h2><p className="section-lede">See the evidence, expose the assumptions and identify who owns the next decision.</p></div><div className="faq reveal"><details><summary>How does governance fit?</summary><p>Assurance crosses every stage of the 4A path. Ownership, evidence and review points should be defined as work progresses. Learn more on the <a href="#framework">4A framework</a>.</p></details></div></div></section>
-        <section className="section" id="contact"><div className="container"><div className="cta-band reveal"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></section>
+        <section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></div></section>
       </div>
     </main>
     <Footer />

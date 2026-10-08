@@ -29,6 +29,7 @@ export default function usePageEffects() {
     const header = document.querySelector('.header');
     const heroScroll = document.querySelector('.hero-scroll');
     const videoReveal = document.querySelector('.video-reveal');
+    const closing = document.querySelector('.closing-track');
     const originalProgress = heroScroll?.style.getPropertyValue('--p');
     const originalVideoProgress = videoReveal?.style.getPropertyValue('--video-progress');
     let observer;
@@ -46,6 +47,11 @@ export default function usePageEffects() {
           const videoProgress = (window.innerHeight * 0.88 - top) / (window.innerHeight * 0.7);
           videoReveal.style.setProperty('--video-progress', Math.max(0, Math.min(1, videoProgress)).toFixed(4));
         }
+      }
+      if (closing) {
+        const distance = closing.offsetHeight - window.innerHeight;
+        const progress = motion.matches ? 1 : Math.max(0, Math.min(1, -closing.getBoundingClientRect().top / Math.max(distance * 0.8, 1)));
+        closing.style.setProperty('--closing-p', progress.toFixed(4));
       }
       document.body.classList.toggle('on-light', heroBottom <= (header?.getBoundingClientRect().bottom ?? 0));
     }
@@ -93,6 +99,7 @@ export default function usePageEffects() {
       window.removeEventListener('resize', scheduleScroll);
       if (frame !== null) cancelAnimationFrame(frame);
       observer?.disconnect();
+      closing?.style.removeProperty('--closing-p');
       video?.pause();
       revealVideo?.pause();
       if (source && params.get('bg') === 'signal') {
