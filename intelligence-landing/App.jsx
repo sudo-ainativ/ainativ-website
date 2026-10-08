@@ -328,66 +328,16 @@ function Framework() {
   </section>;
 }
 
-// Ascent schematic: four evidence sources converge on the feather, three calls leave it,
-// and a return loop carries delivered results back into the evidence.
-const flowSources = ['Leadership intent', 'Interviews', 'Connected systems', 'Documents'];
-const flowCalls = [['FUND', 'fund', 'Ready to build'], ['PROVE', 'prove', 'Close a gap first'], ['Non-fund', 'hold', 'Wait, with a reason']];
-
 function AscentPlatform() {
-  const cx = 500, cy = 200;
-  const srcY = [80, 160, 240, 320];
-  const callY = [110, 200, 290];
-  const inPaths = srcY.map((y) => `M262 ${y} C 350 ${y}, 360 ${cy}, ${cx - 92} ${cy}`);
-  const outPaths = callY.map((y) => `M${cx + 92} ${cy} C 650 ${cy}, 660 ${y}, 742 ${y}`);
-  const loop = 'M850 316 C 850 392, 720 404, 500 404 C 280 404, 150 392, 150 344';
-  return <figure className="ascent-flow reveal" aria-labelledby="ascent-flow-title">
-    <figcaption className="af-caption"><span className="af-label">Fig. 01 / How Ascent works</span><span id="ascent-flow-title">Evidence in. Decisions out. Proof after the build.</span></figcaption>
-    <svg className="af-diagram" viewBox="0 0 1000 430" role="img" aria-label="Leadership intent, interviews, connected systems and documents feed Ascent, which produces FUND, PROVE or Non-fund calls. Delivered results return as evidence.">
-      <defs>
-        <marker id="af-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="currentColor" strokeWidth="1.6" /></marker>
-      </defs>
-
-      {srcY.map((y, i) => <g key={flowSources[i]} className="af-source">
-        <text x="40" y={y + 5} className="af-index">0{i + 1}</text>
-        <text x="72" y={y + 5} className="af-source-name">{flowSources[i]}</text>
-        <line x1="40" x2="254" y1={y + 18} y2={y + 18} className="af-rule" />
-        <rect x="256" y={y - 4} width="8" height="8" className="af-node" />
-      </g>)}
-
-      {inPaths.map((d) => <path key={d} d={d} className="af-wire" />)}
-      {inPaths.map((d, i) => <path key={`s-${d}`} d={d} className="af-signal" pathLength="100" style={{ '--d': `${i * 0.45}s` }} />)}
-      {outPaths.map((d, i) => <path key={d} d={d} className={`af-wire af-wire-${flowCalls[i][1]}`} />)}
-      {outPaths.map((d, i) => <path key={`s-${d}`} d={d} className={`af-signal af-signal-${flowCalls[i][1]}`} pathLength="100" style={{ '--d': `${1.6 + i * 0.5}s` }} />)}
-
-      <g className="af-core">
-        <circle cx={cx} cy={cy} r="128" className="af-ring-outer" />
-        <circle cx={cx} cy={cy} r="110" className="af-ticks" pathLength="360" />
-        <circle cx={cx} cy={cy} r="110" className="af-ticks af-ticks-major" pathLength="360" />
-        <circle cx={cx} cy={cy} r="92" className="af-plate" />
-        <image href={featherMark} x={cx - 50} y={cy - 50} width="100" height="100" className="af-feather" />
-        <text x={cx} y={cy - 140} className="af-ring-label" textAnchor="middle">Discover</text>
-        <text x={cx} y={cy + 150} className="af-ring-label" textAnchor="middle">Decide</text>
-      </g>
-
-      {callY.map((y, i) => { const [name, tone, reason] = flowCalls[i]; return <g key={name} className={`af-call af-call-${tone}`} style={{ '--i': i }}>
-        <rect x="742" y={y - 6} width="12" height="12" className="af-call-mark" />
-        <text x="766" y={y + 5} className="af-call-name">{name}</text>
-        <text x="766" y={y + 26} className="af-call-reason">{reason}</text>
-        <line x1="742" x2="960" y1={y + 40} y2={y + 40} className="af-rule" />
-      </g>; })}
-
-      <path d={loop} className="af-loop" markerEnd="url(#af-arrow)" />
-      <path d={loop} className="af-signal af-signal-loop" pathLength="100" />
-      <rect x="352" y="394" width="296" height="20" className="af-loop-plate" />
-      <text x="500" y="408" className="af-loop-label" textAnchor="middle">Deliver &amp; prove: results return as evidence</text>
-    </svg>
-
-    <ol className="af-mobile" aria-hidden="true">
-      <li className="af-m-group">{flowSources.map((name, i) => <span key={name}><b>0{i + 1}</b>{name}</span>)}</li>
-      <li className="af-m-core"><img src={featherMark} alt="" /></li>
-      <li className="af-m-group">{flowCalls.map(([name, tone, reason]) => <span key={name} className={`af-m-${tone}`}><b>{name}</b>{reason}</span>)}</li>
-      <li className="af-m-loop">Deliver &amp; prove: results return as evidence</li>
-    </ol>
+  return <figure className="ascent-workflow reveal" aria-labelledby="ascent-workflow-title">
+    <iframe className="aw-animation" src="/ascent-workflow.html" title="Illustrative Ascent workflow: connected systems feed a prioritised opportunity portfolio and VERTEX assessment" loading="lazy" />
+    <div className="aw-mobile">
+      <div className="aw-systems"><span>CRM</span><span>ERP &amp; Finance</span><span>HR</span><span>Collaboration</span></div>
+      <div className="aw-hub"><img src={featherMark} alt="" /><span>AI natiV · Ascent</span></div>
+      <div className="aw-opportunities">{[['Invoice exceptions', '88', 'Fund'], ['Ticket triage', '74', 'Prove'], ['Customer assistant', '41', 'Non-fund'], ['Sales handovers', '66', 'Prove']].map(([name, score, call]) => <div className="aw-opportunity" key={name}><span>{name}</span><span className="aw-score">{score}</span><b data-call={call}>{call}</b></div>)}</div>
+      <div className="aw-vertex"><b>VERTEX</b><span>Readiness · Feasibility gates</span><span>Economics · Full cost &amp; value</span><span>Evidence · Assumptions &amp; gaps</span></div>
+    </div>
+    <figcaption className="aw-note" id="ascent-workflow-title">Illustrative Ascent output</figcaption>
   </figure>;
 }
 
@@ -441,12 +391,6 @@ export default function App() {
         <section className="section" id="product"><div className="container">
           <div className="section-head reveal"><span className="kicker">Ascent</span><h2 className="section-title">More AI ideas are not the answer. Better decisions are.</h2><p className="section-lede">Ascent turns business context, potential use cases and available evidence into a prioritised portfolio. Review the assumptions, economics, readiness and ownership behind each next move.</p></div>
           <AscentPlatform />
-          <div className="features">
-            <article className="feature reveal"><span className="feature-glyph">01</span><h3>Opportunity portfolio</h3><p>See the candidate opportunities and the decision each needs.</p></article>
-            <article className="feature reveal"><span className="feature-glyph">02</span><h3>Evidence panel</h3><p>Make sources, assumptions and validation gaps visible.</p></article>
-            <article className="feature reveal"><span className="feature-glyph">03</span><h3>Economics view</h3><p>Examine baseline, benefit hypothesis and delivery cost.</p></article>
-            <article className="feature reveal"><span className="feature-glyph">04</span><h3>Decision roadmap</h3><p>Agree what to pursue, validate next or hold.</p></article>
-          </div>
         </div></section>
         <Framework />
         <section className="section" id="delivery"><div className="container split">

@@ -1880,3 +1880,37 @@ body.on-light.mockup-logo-glow .header::before {
   }
 
 }
+
+/* Attached Ascent workflow, isolated from the site's global styles. */
+.ascent-workflow { margin: 0; border: 1px solid #d6dfe5; border-radius: 6px; overflow: hidden; background: #f5f6f3; }
+.aw-caption { display:flex; justify-content:space-between; gap:20px; padding:24px 32px; background:#fff; color:#536172; font-size:13px; }
+.aw-caption span:first-child { font-family:monospace; text-transform:uppercase; letter-spacing:.08em; color:#182233; }
+.aw-animation { display:block; width:100%; aspect-ratio:16/9; border:0; }
+.aw-mobile { display:none; }
+@media(max-width:700px) {
+  .aw-caption {padding:20px; flex-direction:column; gap:8px;}
+  .aw-animation {display:none;}
+  .aw-mobile {display:grid; gap:24px; padding:28px 20px; background:radial-gradient(circle,#d3dad6 1px,transparent 1.3px) 0 0/22px 22px,#f5f6f3;}
+  .aw-systems {display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .aw-systems span {padding:16px 8px; text-align:center; border:1px solid #b9cbff; background:#edf2ff; border-radius:10px; font-size:13px; color:#1257ff;}
+  .aw-hub {display:grid; justify-items:center; gap:12px; font-size:12px; letter-spacing:.1em; color:#536172;}
+  .aw-hub img {width:96px; height:96px; padding:20px; border-radius:24px; background:#fff; border:1px solid #b9cbff; filter:none;}
+  .aw-opportunities {display:grid; gap:10px;}
+  .aw-opportunity {display:flex; align-items:center; gap:10px; padding:16px 12px; background:white; border-radius:12px; font-size:13px; box-shadow:0 4px 12px #07111f08;}
+  .aw-opportunity>span:first-child {flex:1;}
+  .aw-score {color:#536172;}
+  .aw-opportunity b {font-size:10px; font-weight:500; padding:7px 9px; border-radius:30px; color:#1257ff; background:#edf2ff;}
+  .aw-opportunity b[data-call="Fund"] {color:#075b4c; background:#e9f3ee;}
+  .aw-opportunity b[data-call="Non-fund"] {color:#536172; background:#edf0f2;}
+  .aw-vertex {display:grid; gap:12px; padding:20px; background:white; border:1px solid #a9d3c4; border-radius:14px; font-size:13px;}
+  .aw-vertex b {color:#075b4c; letter-spacing:.14em; font-size:11px;}
+}
+
+/* A continuous evidence-paper texture through the light homepage sections. */
+.light, .footer {
+  background: radial-gradient(circle, #d3dad6 1px, transparent 1.3px) 0 0 / 22px 22px, var(--cream);
+}
+.light .section-alt { background: transparent; }
+.ascent-workflow { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.aw-note { margin-top: 12px; text-align: right; color: #536172; font-size: 12px; }
+.aw-mobile { background: transparent; }
