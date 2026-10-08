@@ -343,8 +343,8 @@ const footerColumns = [
   ['Connect', [['Discuss a priority', '/contact'], ['Discuss governance', '/contact?intent=governance'], ['Procurement questions', '/contact?intent=procurement']]],
 ];
 
-function Footer() {
-  return <footer className="footer"><div className="footer-inner">
+function Footer({ rising = false }) {
+  return <footer className={`footer${rising ? ' footer-rising' : ''}`}><div className="footer-inner">
     <a className="footer-brand" href="/#top" aria-label="AInatiV home"><img src={footerLogo} alt="AInatiV" /></a>
     {footerColumns.map(([label, links]) => <nav className="footer-col" key={label} aria-label={label}>
       <h4>{label}</h4>
@@ -399,6 +399,6 @@ export default function App() {
         <section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></div></section>
       </div>
     </main>
-    <Footer />
+    <Footer rising />
   </>;
 }

@@ -50,8 +50,10 @@ export default function usePageEffects() {
       }
       if (closing) {
         const distance = closing.offsetHeight - window.innerHeight;
-        const progress = motion.matches ? 1 : Math.max(0, Math.min(1, -closing.getBoundingClientRect().top / Math.max(distance * 0.8, 1)));
+        const progress = motion.matches ? 1 : Math.max(0, Math.min(1, -closing.getBoundingClientRect().top / Math.max(distance * 0.55, 1)));
         closing.style.setProperty('--closing-p', progress.toFixed(4));
+        const lift = motion.matches ? 0 : Math.max(0, Math.min(1, (-closing.getBoundingClientRect().top / Math.max(distance, 1) - 0.55) / 0.45));
+        closing.style.setProperty('--closing-lift', lift.toFixed(4));
       }
       document.body.classList.toggle('on-light', heroBottom <= (header?.getBoundingClientRect().bottom ?? 0));
     }
@@ -100,6 +102,7 @@ export default function usePageEffects() {
       if (frame !== null) cancelAnimationFrame(frame);
       observer?.disconnect();
       closing?.style.removeProperty('--closing-p');
+      closing?.style.removeProperty('--closing-lift');
       video?.pause();
       revealVideo?.pause();
       if (source && params.get('bg') === 'signal') {
