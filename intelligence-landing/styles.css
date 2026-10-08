@@ -2088,3 +2088,7 @@ canvas.dot-spotlight {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
   height: var(--workflow-dissolve-height, 0px); pointer-events: none;
 }
+
+/* Clip the overlapping closing track at the footer's actual bottom. */
+.closing-sequence { overflow: clip; }
+html, body { background-color: var(--brand-navy); }
