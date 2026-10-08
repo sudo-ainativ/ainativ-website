@@ -2005,3 +2005,29 @@ body.on-light.mockup-logo-glow .header::before {
   .closing-copy { transform: none; will-change: auto; }
   .footer-rising { margin-top: 0; }
 }
+
+/* A shared gradient, with individual words revealing upward through masks. */
+.closing-sequence { position: relative; isolation: isolate; }
+.closing-sequence::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(18,87,255,.48), transparent 60%), linear-gradient(160deg, var(--brand-green), var(--brand-navy) 75%);
+  background-attachment: fixed;
+  opacity: clamp(0, calc((var(--surface-progress, 0) - .9) * 10), 1);
+}
+.closing-sticky .cta-band { background-attachment: fixed; }
+.footer-rising { background: transparent; }
+.footer-word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; }
+.footer-word {
+  display: inline-block;
+  transform: translateY(calc(115% * (1 - clamp(0, calc(var(--text-reveal, 0) * 1.4 - var(--word) * .12), 1))));
+  opacity: clamp(0, calc(var(--text-reveal, 0) * 1.4 - var(--word) * .12), 1);
+}
+.footer-rising .footer-brand, .footer-rising .footer-partner {
+  opacity: var(--text-reveal, 0);
+  transform: translateY(calc(32px * (1 - var(--text-reveal, 0))));
+}
+@media (prefers-reduced-motion: reduce) {
+  .closing-sequence::before { opacity: 1; }
+  .footer-word, .footer-rising .footer-brand, .footer-rising .footer-partner { transform: none; opacity: 1; }
+}
+.footer-word-mask:not(:last-child) { margin-right: .25em; }

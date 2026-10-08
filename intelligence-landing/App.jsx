@@ -344,11 +344,12 @@ const footerColumns = [
 ];
 
 function Footer({ rising = false }) {
+  const words = (text) => rising ? text.split(' ').map((word, index) => <span className="footer-word-mask" key={index}><span className="footer-word" style={{ '--word': index }}>{word}</span>{' '}</span>) : text;
   return <footer className={`footer${rising ? ' footer-rising' : ''}`}><div className="footer-inner">
     <a className="footer-brand" href="/#top" aria-label="AInatiV home"><img src={footerLogo} alt="AInatiV" /></a>
     {footerColumns.map(([label, links]) => <nav className="footer-col" key={label} aria-label={label}>
-      <h4>{label}</h4>
-      <ul>{links.map(([text, href]) => <li key={href}><a href={href}>{text}</a></li>)}</ul>
+      <h4>{words(label)}</h4>
+      <ul>{links.map(([text, href]) => <li key={href}><a href={href}>{words(text)}</a></li>)}</ul>
     </nav>)}
     <img className="footer-partner" src={openaiPartnerBadge} alt="OpenAI Select Partner" width="150" height="71" />
     <ul className="footer-legal">
@@ -396,9 +397,8 @@ export default function App() {
           <div className="cases"><article className="case reveal"><span className="case-tag">Opportunity pattern / Financial services</span><h3 className="case-metric">Document review</h3><p className="case-label">Where does reviewer effort go?</p><p className="case-body">Examine source quality, exception handling, human sign-off and the baseline required to test the case.</p></article><article className="case reveal"><span className="case-tag">Opportunity pattern / Operations</span><h3 className="case-metric">Finance exceptions</h3><p className="case-label">Where does triage slow down?</p><p className="case-body">Explore classification, supporting records, data access and human decision rights before a pilot.</p></article><article className="case reveal"><span className="case-tag">Opportunity pattern / Service</span><h3 className="case-metric">Knowledge retrieval</h3><p className="case-label">Can teams find the right answer?</p><p className="case-body">Review knowledge quality, source references, escalation and the measure of value.</p></article></div>
         </div></section>
         <section className="section" id="about"><div className="container narrow"><div className="section-head center reveal"><span className="kicker">People &amp; oversight</span><h2 className="section-title">Know what supports the recommendation.</h2><p className="section-lede">See the evidence, expose the assumptions and identify who owns the next decision.</p></div><div className="faq reveal"><details><summary>How does governance fit?</summary><p>Assurance crosses every stage of the 4A path. Ownership, evidence and review points should be defined as work progresses. Learn more on the <a href="#framework">4A framework</a>.</p></details></div></div></section>
-        <section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></div></section>
+        <div className="closing-sequence"><section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></div></section><Footer rising /></div>
       </div>
     </main>
-    <Footer rising />
   </>;
 }

@@ -30,6 +30,8 @@ export default function usePageEffects() {
     const heroScroll = document.querySelector('.hero-scroll');
     const videoReveal = document.querySelector('.video-reveal');
     const closing = document.querySelector('.closing-track');
+    const sequence = document.querySelector('.closing-sequence');
+    const footerItems = [...document.querySelectorAll('.footer-rising .footer-col h4, .footer-rising .footer-col li, .footer-rising .footer-legal li, .footer-rising .footer-brand, .footer-rising .footer-partner')];
     const originalProgress = heroScroll?.style.getPropertyValue('--p');
     const originalVideoProgress = videoReveal?.style.getPropertyValue('--video-progress');
     let observer;
@@ -52,9 +54,14 @@ export default function usePageEffects() {
         const distance = closing.offsetHeight - window.innerHeight;
         const progress = motion.matches ? 1 : Math.max(0, Math.min(1, -closing.getBoundingClientRect().top / Math.max(distance * 0.55, 1)));
         closing.style.setProperty('--closing-p', progress.toFixed(4));
+        sequence?.style.setProperty('--surface-progress', progress.toFixed(4));
         const lift = motion.matches ? 0 : Math.max(0, Math.min(1, (-closing.getBoundingClientRect().top / Math.max(distance, 1) - 0.55) / 0.45));
         closing.style.setProperty('--closing-lift', lift.toFixed(4));
       }
+      footerItems.forEach((item) => {
+        const reveal = motion.matches ? 1 : Math.max(0, Math.min(1, (window.innerHeight * 0.92 - item.getBoundingClientRect().top) / 140));
+        item.style.setProperty('--text-reveal', reveal.toFixed(4));
+      });
       document.body.classList.toggle('on-light', heroBottom <= (header?.getBoundingClientRect().bottom ?? 0));
     }
 
@@ -103,6 +110,8 @@ export default function usePageEffects() {
       observer?.disconnect();
       closing?.style.removeProperty('--closing-p');
       closing?.style.removeProperty('--closing-lift');
+      sequence?.style.removeProperty('--surface-progress');
+      footerItems.forEach((item) => item.style.removeProperty('--text-reveal'));
       video?.pause();
       revealVideo?.pause();
       if (source && params.get('bg') === 'signal') {
