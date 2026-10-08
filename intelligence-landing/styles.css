@@ -1940,3 +1940,16 @@ body.on-light.mockup-logo-glow .header::before {
 .workflow-reveal {
   padding-bottom: clamp(360px, 65svh, 760px);
 }
+
+/* Pin the completed workflow for an extra stretch of scroll before releasing it. */
+@media (prefers-reduced-motion: no-preference) {
+  .workflow-reveal { overflow: clip; padding-bottom: max(65svh, 520px); }
+  .workflow-reveal .video-reveal-frame {
+    position: sticky;
+    top: max(104px, 12svh);
+    width: min(calc(100% - 48px), 1200px, calc((100svh - 160px) * 1.6));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workflow-reveal { min-height: 180svh; padding-bottom: 120px; }
+}
