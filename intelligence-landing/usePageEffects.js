@@ -59,7 +59,8 @@ export default function usePageEffects() {
         closing.style.setProperty('--closing-lift', lift.toFixed(4));
       }
       footerItems.forEach((item) => {
-        const reveal = motion.matches ? 1 : Math.max(0, Math.min(1, (window.innerHeight * 0.92 - item.getBoundingClientRect().top) / 140));
+        const remaining = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+        const reveal = motion.matches ? 1 : Math.max(0, Math.min(1, Math.max((window.innerHeight * 0.92 - item.getBoundingClientRect().top) / 140, 1 - remaining / 140)));
         item.style.setProperty('--text-reveal', reveal.toFixed(4));
       });
       document.body.classList.toggle('on-light', heroBottom <= (header?.getBoundingClientRect().bottom ?? 0));
