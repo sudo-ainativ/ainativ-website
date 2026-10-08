@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
+import { initDotSpotlight } from './dotSpotlight.js';
 import signalVideo from './assets/bg-signal-blue.mp4';
 
 export default function usePageEffects() {
   useEffect(() => {
+    const cleanupDots = initDotSpotlight();
     const params = new URLSearchParams(window.location.search);
     const mockup = params.get('mockup');
     const bodyClasses = ['mockup-logo-glow', 'mockup-logo-dark-text', 'mockup-navbar-white', 'mockup-navbar-navy', 'on-light'];
@@ -104,6 +106,7 @@ export default function usePageEffects() {
     updateMotion();
 
     return () => {
+      cleanupDots();
       motion.removeEventListener('change', updateMotion);
       window.removeEventListener('scroll', scheduleScroll);
       window.removeEventListener('resize', scheduleScroll);

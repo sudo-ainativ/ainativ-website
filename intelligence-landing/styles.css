@@ -2059,3 +2059,15 @@ body.on-light.mockup-logo-glow .header::before {
   .footer-partner { grid-column: 1; grid-row: 4; width: 110px; }
   .footer-legal { grid-column: 2; grid-row: 4; }
 }
+
+/* Nearby paper dots gain weight and a brighter blue signal under the pointer. */
+.light > :not(.dot-spotlight) { position: relative; z-index: 1; }
+.dot-spotlight {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, #6395cf 1.8px, transparent 2.2px) 0 0 / 22px 22px;
+  mask-image: radial-gradient(circle 170px at var(--dot-x, -200px) var(--dot-y, -200px), #000 0%, #0009 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle 170px at var(--dot-x, -200px) var(--dot-y, -200px), #000 0%, #0009 45%, transparent 100%);
+  transition: opacity 180ms ease;
+}
+@media (hover: none) { .dot-spotlight { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dot-spotlight { transition: none; } }
