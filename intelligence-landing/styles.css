@@ -2071,3 +2071,9 @@ body.on-light.mockup-logo-glow .header::before {
 }
 @media (hover: none) { .dot-spotlight { display: none; } }
 @media (prefers-reduced-motion: reduce) { .dot-spotlight { transition: none; } }
+
+/* Individual glowing dots replace the circular mask. */
+canvas.dot-spotlight {
+  bottom: auto; right: auto; opacity: 1; background: none;
+  mask-image: none; -webkit-mask-image: none; transition: none;
+}
