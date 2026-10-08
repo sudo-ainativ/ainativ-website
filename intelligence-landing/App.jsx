@@ -7,6 +7,7 @@ import usePageEffects from './usePageEffects.js';
 import Implementation from './Implementation.jsx';
 import Ascent from './Ascent.jsx';
 import Learn from './Learn.jsx';
+import Footer from './Footer.jsx';
 import About from './About.jsx';
 import Contact from './Contact.jsx';
 import Governance from './Governance.jsx';
@@ -604,7 +605,7 @@ function HomeTrust() {
   </div></section>;
 }
 
-function Footer({ rising = false }) {
+function LandingFooter({ rising = false }) {
   const words = (text) => rising ? text.split(' ').map((word, index) => <span className="footer-word-mask" key={index}><span className="footer-word" style={{ '--word': index }}>{word}</span>{' '}</span>) : text;
   return <footer className={`footer${rising ? ' footer-rising' : ''}`}><div className="footer-inner">
     <a className="footer-brand" href="/#top" aria-label="AInatiV home"><img src={footerLogo} alt="AInatiV" /></a>
@@ -630,6 +631,7 @@ export default function App() {
   const governancePage = window.location.pathname.replace(/\/$/, '') === '/governance';
 
   useEffect(() => {
+    if (learnPage) return;
     document.title = governancePage ? 'Governance & Trust | AInatiV' : implementationPage ? 'Implementation | AInatiV' : ascentPage ? 'Ascent | AInatiV' : learnPage ? 'Learn | AInatiV' : aboutPage ? 'About | AInatiV' : contactPage ? 'Contact | AInatiV' : 'AInatiV | From AI Ideas To Value';
   }, [implementationPage, ascentPage, learnPage, aboutPage, contactPage, governancePage]);
 
@@ -649,7 +651,7 @@ export default function App() {
         <Framework />
         <HomeLearn />
         <HomeTrust />
-        <div className="closing-sequence"><section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></div></section><Footer rising /></div>
+        <div className="closing-sequence"><section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></div></section><LandingFooter rising /></div>
       </div>
     </main>
   </>;

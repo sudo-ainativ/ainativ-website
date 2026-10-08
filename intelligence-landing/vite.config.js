@@ -6,6 +6,6 @@ export default defineConfig({
   // Hairline imports React; keep it on the app's single React instance.
   resolve: { dedupe: ['react', 'react-dom'] },
   optimizeDeps: { include: ['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom/client', '@lucasmarkes/hairline/react'] },
-  server: { host: '0.0.0.0', port: 4523, strictPort: true },
-  preview: { host: '0.0.0.0', port: 4523, strictPort: true },
+  server: { host: '0.0.0.0', port: 4206, strictPort: true },
+  preview: { host: '0.0.0.0', port: 4208, strictPort: true },
 });

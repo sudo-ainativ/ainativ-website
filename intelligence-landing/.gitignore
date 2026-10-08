@@ -1,2 +1,5 @@
 node_modules/
 dist/
+
+# Generated browser evidence stays local; keep checks and JSON receipts.
+verification/**/*.png
