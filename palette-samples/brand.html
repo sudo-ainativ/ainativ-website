@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight — Brand palette</title>
+<style>
+:root {
+  --navy: #07111f;
+  --teal: #075b4c;
+  --blue: #1257ff;
+  --mist: #f2f6fa;
+  --white: #ffffff;
+}
+@property --bg     { syntax: "<color>"; inherits: true; initial-value: #07111f; }
+@property --fg     { syntax: "<color>"; inherits: true; initial-value: #f2f6fa; }
+@property --line   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --muted  { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --faint  { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --card   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #6f9bff; }
+@property --glass  { syntax: "<color>"; inherits: true; initial-value: transparent; }
+body {
+  --bg: #07111f;
+  --fg: #f2f6fa;
+  --line: rgba(242, 246, 250, .12);
+  --muted: rgba(242, 246, 250, .66);
+  --faint: rgba(242, 246, 250, .42);
+  --card: rgba(7, 17, 31, .55);
+  --accent: #8fd3c1;
+  --glass: rgba(7, 17, 31, .6);
+  transition: --bg .7s ease, --fg .7s ease, --line .7s ease, --muted .7s ease,
+              --faint .7s ease, --card .7s ease, --accent .7s ease, --glass .7s ease;
+}
+body.light {
+  --bg: #f2f6fa;
+  --fg: #07111f;
+  --line: rgba(7, 17, 31, .10);
+  --muted: rgba(7, 17, 31, .62);
+  --faint: rgba(7, 17, 31, .38);
+  --card: rgba(255, 255, 255, .82);
+  --accent: #075b4c;
+  --glass: rgba(242, 246, 250, .82);
+}
+/* Everything after the hero sits on the light tide */
+.logos, main > section, footer {
+  --fg: #07111f;
+  --line: rgba(7, 17, 31, .10);
+  --muted: rgba(7, 17, 31, .62);
+  --faint: rgba(7, 17, 31, .38);
+  --card: rgba(255, 255, 255, .82);
+  --accent: #075b4c;
+  color: var(--fg);
+}
+.tide { height: 36vh; }
+/* Always-dark islands */
+.hero, .final, .switcher {
+  --fg: #f2f6fa;
+  --line: rgba(242, 246, 250, .12);
+  --muted: rgba(242, 246, 250, .66);
+  --accent: #8fd3c1;
+  color: var(--fg);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+.wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+main, footer { position: relative; z-index: 1; }
+
+/* ---------- Nav ---------- */
+nav {
+  position: fixed; inset: 0 0 auto; z-index: 20; padding: 18px 0;
+  color: #f2f6fa; border-bottom: 1px solid transparent;
+  transition: background .3s, border-color .3s, color .5s;
+}
+nav.scrolled { background: var(--glass); backdrop-filter: blur(14px); border-color: var(--line); color: var(--fg); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.01em; font-size: 17px; }
+.logo i { width: 22px; height: 22px; border-radius: 6px; background: var(--blue); }
+.links { display: flex; gap: 30px; font-size: 14px; opacity: .7; }
+.links a:hover { opacity: 1; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 550;
+  transition: transform .2s, background .2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--blue); color: var(--white); }
+.btn-primary:hover { background: #2a68ff; }
+.btn-ghost { border: 1px solid rgba(242, 246, 250, .28); color: var(--mist); }
+.btn-ghost:hover { background: rgba(242, 246, 250, .08); }
+.btn-light { background: var(--white); color: var(--navy); }
+
+/* ---------- Hero ---------- */
+.hero { min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; }
+.hero-content { padding: 0 0 40px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
+  padding: 6px 12px 6px 8px; border-radius: 999px;
+  background: rgba(7, 17, 31, .5); border: 1px solid var(--line); backdrop-filter: blur(8px);
+}
+.eyebrow b { background: var(--teal); color: var(--white); font-weight: 600; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+h1 {
+  font-size: clamp(46px, 7.6vw, 104px); line-height: .96; letter-spacing: -.05em; font-weight: 520;
+  margin: 26px 0 24px; max-width: 12ch;
+}
+/* Tonal ramp: first line brightest white, each following line a touch dimmer,
+   but every line stays light. Works for any number of wrapped lines. */
+.hero h1 {
+  background: linear-gradient(180deg, #ffffff 0%, #f2f6fa 45%, #b7d2cc 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+  padding-bottom: .08em; margin-bottom: calc(24px - .08em);   /* room for descenders */
+}
+h1 em { font-style: normal; }
+.hero-content { width: 100%; }
+.hero-meta {
+  display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line);
+  font: 500 11px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .16em; text-transform: uppercase;
+  color: rgba(242, 246, 250, .45);
+}
+.hero-meta .scroll { display: inline-flex; align-items: center; gap: 10px; }
+.hero-meta .scroll i { width: 1px; height: 26px; background: rgba(242,246,250,.35); position: relative; overflow: hidden; }
+.hero-meta .scroll i::after {
+  content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: #f2f6fa;
+  animation: drip 2.2s cubic-bezier(.6,0,.3,1) infinite;
+}
+@keyframes drip { to { top: 100%; } }
+.label { letter-spacing: .2em !important; font-size: 12px !important; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-weight: 500 !important; }
+h2 { font-weight: 540 !important; letter-spacing: -.04em !important; }
+.btn { letter-spacing: -.005em; }
+.btn-primary { background: var(--blue); color: var(--white); }
+.btn-primary:hover { background: #2a68ff; }
+body.light .btn-ghost-auto { border-color: rgba(7, 17, 31, .2); color: var(--navy); }
+.switcher .sep { width: 1px; height: 18px; background: rgba(242,246,250,.16); margin: 0 4px; }
+.switcher .toggle { color: var(--muted); }
+.switcher .toggle[aria-pressed="true"] { color: #f2f6fa; }
+.switcher .toggle[aria-pressed="true"]::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: #8fd3c1; margin-right: 7px; vertical-align: 1px;
+}
+.lede { font-size: clamp(17px, 1.6vw, 20px); color: var(--muted); max-width: 52ch; }
+.cta-row { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+/* centered hero: headline block sits in the middle, meta row pinned to the bottom */
+.hero { align-items: stretch; }
+.hero-content { display: flex; flex-direction: column; padding-top: 96px; }
+.hero-center {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+}
+.hero-center h1 { margin-inline: auto; }
+.hero-center .lede { margin-inline: auto; }
+.hero-center .cta-row { justify-content: center; }
+.hero-meta { margin-top: 0; }
+
+/* ---------- Switcher ---------- */
+.switcher {
+  position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 2px; padding: 5px;
+  background: rgba(7, 17, 31, .82); border: 1px solid rgba(242, 246, 250, .16);
+  border-radius: 999px; backdrop-filter: blur(16px);
+  box-shadow: 0 20px 50px -12px rgba(7, 17, 31, .5);
+}
+.switcher span { font-size: 12px; color: var(--muted); padding: 0 8px 0 12px; white-space: nowrap; }
+.switcher button {
+  position: relative; z-index: 1; border: 0; background: none; color: var(--muted); cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 550; padding: 9px 15px; border-radius: 999px;
+  transition: color .25s; white-space: nowrap;
+}
+.switcher button[aria-pressed="true"] { color: var(--white); }
+.switcher .pill {
+  position: absolute; z-index: 0; top: 5px; bottom: 5px; border-radius: 999px; background: rgba(242, 246, 250, .14);
+  transition: left .35s cubic-bezier(.3,.7,.2,1), width .35s cubic-bezier(.3,.7,.2,1);
+}
+.switcher kbd { font: 11px ui-monospace, monospace; opacity: .5; margin-left: 6px; }
+
+/* ---------- Sections ---------- */
+section { padding: 120px 0; }
+.label { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h2 { font-size: clamp(32px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -.035em; font-weight: 640; margin: 14px 0 18px; max-width: 18ch; }
+.sub { color: var(--muted); max-width: 56ch; font-size: 18px; }
+
+.logos { padding: 44px 0; border-block: 1px solid var(--line); }
+.logos .wrap { display: flex; justify-content: space-between; align-items: center; gap: 30px; flex-wrap: wrap; color: var(--faint); font-weight: 650; letter-spacing: -.02em; font-size: 20px; }
+
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
+.card {
+  padding: 30px; border-radius: 18px; border: 1px solid var(--line);
+  background: var(--card); backdrop-filter: blur(10px);
+  transition: border-color .25s, transform .25s;
+}
+.card:hover { border-color: rgba(18, 87, 255, .5); transform: translateY(-3px); }
+.card .ico {
+  width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 22px;
+  background: var(--teal); color: var(--white);
+}
+.card:nth-child(2) .ico { background: var(--blue); }
+.card:nth-child(3) .ico { background: var(--navy); }
+body:not(.light) .card:nth-child(3) .ico { background: rgba(242, 246, 250, .1); }
+.card h3 { font-size: 19px; letter-spacing: -.015em; font-weight: 620; margin-bottom: 8px; }
+.card p { color: var(--muted); font-size: 15px; }
+
+.split { display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center; }
+.mock {
+  border-radius: 20px; border: 1px solid var(--line); background: var(--card); backdrop-filter: blur(12px);
+  padding: 18px; box-shadow: 0 30px 80px -40px rgba(7, 17, 31, .45);
+}
+.mock-bar { display: flex; gap: 6px; margin-bottom: 18px; }
+.mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.mock-row { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); margin-top: 10px; font-size: 14px; }
+.mock-row .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); flex: none; }
+.mock-row .dot.o { background: transparent; border: 2px solid var(--blue); }
+.mock-row .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.mock-row .bar b { display: block; height: 100%; background: var(--blue); border-radius: 3px; }
+.mock-row:nth-child(-n+3) .bar b { background: var(--teal); }
+.mock-row small { color: var(--muted); font-size: 12px; width: 34px; text-align: right; }
+
+.checks { list-style: none; margin-top: 28px; display: grid; gap: 14px; }
+.checks li { display: flex; gap: 12px; }
+.checks li::before {
+  content: ""; flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%;
+  background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10.5l2.5 2.5L14 7.5'/%3E%3C/svg%3E") center/100% no-repeat;
+}
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--card); backdrop-filter: blur(10px); }
+.stat { padding: 36px 30px; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+.stat b { display: block; font-size: clamp(34px, 4vw, 48px); letter-spacing: -.04em; font-weight: 650; line-height: 1; }
+.stat span { display: block; color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+.final {
+  border-radius: 28px; padding: 96px 48px; text-align: center;
+  background: var(--blue); border: 0;
+  --muted: rgba(255, 255, 255, .78); --accent: #ffffff; --line: rgba(255, 255, 255, .3);
+}
+.final .btn-ghost { border-color: rgba(255, 255, 255, .45); color: var(--white); }
+.final .btn-ghost:hover { background: rgba(255, 255, 255, .12); }
+
+/* ---------- Palette ---------- */
+.palette { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr; gap: 12px; margin-top: 48px; }
+.sw {
+  border-radius: 18px; min-height: 260px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+  border: 1px solid var(--line); cursor: pointer; transition: transform .25s;
+}
+.sw:hover { transform: translateY(-3px); }
+.sw b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.sw code { font: 500 12px/1.6 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .06em; opacity: .75; display: block; }
+.sw.dark { color: #f2f6fa; border-color: transparent; }
+.sw.lite { color: #07111f; }
+.sw .role { font: 500 11px/1 ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; opacity: .6; }
+@media (max-width: 900px) { .palette { grid-template-columns: 1fr 1fr; } .sw:first-child { grid-column: 1 / -1; } .sw { min-height: 160px; } }
+.final h2 { margin-inline: auto; }
+.final .sub { margin-inline: auto; }
+.final .cta-row { justify-content: center; }
+
+footer { padding: 48px 0 120px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .links { display: none; }
+  .features { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; gap: 40px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  section { padding: 84px 0; }
+  .final { padding: 64px 24px; }
+  .switcher span, .switcher kbd { display: none; }
+  .switcher button { padding: 9px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<nav id="nav">
+  <div class="wrap">
+    <a href="#" class="logo"><i></i>Midnight</a>
+    <div class="links">
+      <a href="#features">Product</a>
+      <a href="#how">How it works</a>
+      <a href="#palette">Palette</a>
+      <a href="#start">Pricing</a>
+    </div>
+    <a href="#start" class="btn btn-primary">Get started</a>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="wrap hero-content">
+    <div class="hero-center">
+    <span class="eyebrow reveal"><b>New</b> Version 2.0 is live</span>
+    <h1 class="reveal">Build after dark, <em>ship by morning.</em></h1>
+    <p class="lede reveal">The calm, focused workspace for teams that move fast. Plan, build and launch in one place, without the noise.</p>
+    <div class="cta-row reveal">
+      <a href="#start" class="btn btn-primary">Start free trial &rarr;</a>
+      <a href="#how" class="btn btn-ghost">Watch the demo</a>
+    </div>
+    </div>
+    <div class="hero-meta reveal">
+      <span>Midnight / 2026</span>
+      <span class="scroll"><i></i>Scroll</span>
+      <span id="sceneName">Scene 01 — Layers</span>
+    </div>
+  </div>
+</header>
+
+<div class="tide" aria-hidden="true"></div>
+
+<div class="logos">
+  <div class="wrap"><span>Northwind</span><span>Lumen</span><span>Halcyon</span><span>Orbital</span><span>Fathom</span><span>Keel</span></div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <p class="label reveal">Product</p>
+    <h2 class="reveal">Everything your team needs, nothing it doesn't.</h2>
+    <p class="sub reveal">A focused toolset designed to keep you in flow, from the first idea to the final release.</p>
+    <div class="features">
+      <div class="card reveal">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3>Instant everything</h3>
+        <p>Sub-50ms interactions across the board. Every action feels immediate, even on huge projects.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M21.5 20a6.5 6.5 0 00-4-6"/></svg></div>
+        <h3>Built for teams</h3>
+        <p>Live presence, threaded comments and shared views keep everyone moving in the same direction.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
+        <h3>Secure by default</h3>
+        <p>SSO, granular permissions and end-to-end encryption, all included on every plan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap split">
+    <div class="mock reveal">
+      <div class="mock-bar"><i></i><i></i><i></i></div>
+      <div class="mock-row"><span class="dot"></span>Launch v2.0<span class="bar"><b style="width:92%"></b></span><small>92%</small></div>
+      <div class="mock-row"><span class="dot"></span>New onboarding<span class="bar"><b style="width:64%"></b></span><small>64%</small></div>
+      <div class="mock-row"><span class="dot o"></span>Billing revamp<span class="bar"><b style="width:31%"></b></span><small>31%</small></div>
+      <div class="mock-row"><span class="dot o"></span>Mobile beta<span class="bar"><b style="width:12%"></b></span><small>12%</small></div>
+    </div>
+    <div>
+      <p class="label reveal">How it works</p>
+      <h2 class="reveal">From idea to launch in three quiet steps.</h2>
+      <p class="sub reveal">Set up in minutes. Midnight adapts to how your team already works, so there is nothing new to learn.</p>
+      <ul class="checks reveal">
+        <li>Connect your tools and import existing work in one click.</li>
+        <li>Plan cycles together with live, shared roadmaps.</li>
+        <li>Ship with automated reviews, previews and releases.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="numbers" style="padding-top:0">
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat"><b>12k+</b><span>Teams shipping daily</span></div>
+      <div class="stat"><b>3.4×</b><span>Faster release cycles</span></div>
+      <div class="stat"><b>99.99%</b><span>Uptime over 24 months</span></div>
+      <div class="stat"><b>4.9/5</b><span>Average customer rating</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="palette" style="padding-top:0">
+  <div class="wrap">
+    <p class="label reveal">Brand palette</p>
+    <h2 class="reveal">Five colours. One voice.</h2>
+    <p class="sub reveal">Blue leads, navy and teal give depth, mist and white keep it calm. Click a swatch to copy its hex.</p>
+    <div class="palette reveal">
+      <div class="sw dark" style="background:#1257ff" data-hex="#1257ff"><span class="role">Primary</span><div><b>Signal Blue</b><code>#1257FF · RGB 18 87 255</code></div></div>
+      <div class="sw dark" style="background:#075b4c" data-hex="#075b4c"><span class="role">Secondary</span><div><b>Deep Teal</b><code>#075B4C · RGB 7 91 76</code></div></div>
+      <div class="sw dark" style="background:#07111f" data-hex="#07111f"><span class="role">Base</span><div><b>Midnight</b><code>#07111F · RGB 7 17 31</code></div></div>
+      <div class="sw lite" style="background:#f2f6fa" data-hex="#f2f6fa"><span class="role">Surface</span><div><b>Mist</b><code>#F2F6FA · RGB 242 246 250</code></div></div>
+      <div class="sw lite" style="background:#ffffff" data-hex="#ffffff"><span class="role">Surface</span><div><b>White</b><code>#FFFFFF · RGB 255 255 255</code></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="start" style="padding-top:0">
+  <div class="wrap">
+    <div class="final reveal">
+      <p class="label">Get started</p>
+      <h2>Your best work happens after midnight.</h2>
+      <p class="sub">Free for 14 days. No credit card required.</p>
+      <div class="cta-row">
+        <a href="#" class="btn btn-light">Start free trial</a>
+        <a href="#" class="btn btn-ghost">Talk to sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Midnight Inc.</span>
+    <span>Privacy · Terms · Status</span>
+  </div>
+</footer>
+
+<div class="switcher" role="group" aria-label="Background shader">
+  <div class="pill"></div>
+  <span>Scene</span>
+  <button data-pick="0">Layers<kbd>1</kbd></button>
+  <button data-pick="1">Swell<kbd>2</kbd></button>
+  <i class="sep"></i>
+  <button class="toggle" id="grainBtn" aria-pressed="true" title="Toggle film grain (G)">Grain<kbd>G</kbd></button>
+</div>
+
+<script id="frag" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform vec2  u_res;
+uniform float u_time;
+uniform float u_edge;    // tide line, 0 = bottom of screen .. 1 = top (in viewport heights)
+uniform float u_feather; // height of the soft blend zone (viewport heights)
+uniform float u_type;    // 0 = layers, 1 = swell
+uniform float u_scroll;  // 0..1 eased scroll amount
+uniform float u_dpr;
+uniform float u_grain;
+out vec4 outColor;
+
+// brand palette
+const vec3 NAVY = vec3(7., 17., 31.) / 255.;
+const vec3 TEAL = vec3(7., 91., 76.) / 255.;
+const vec3 BLUE = vec3(18., 87., 255.) / 255.;
+const vec3 MIST = vec3(242., 246., 250.) / 255.;
+const vec3 WHITE = vec3(1.);
+const vec3 DEEP = vec3(2., 6., 13.) / 255.;     // near-black navy, foreground
+
+// dark tone for a layer at depth z (0 far .. 1 near): teal -> blue -> navy
+vec3 darkTone(float z) {
+  vec3 c = mix(TEAL * 0.85, BLUE * 0.48, smoothstep(0.15, 0.6, z));
+  return mix(c, DEEP, smoothstep(0.5, 1.0, z));
+}
+// light tone: pale teal -> pale blue -> soft navy-grey on a mist page
+vec3 lightTone(float z) {
+  vec3 c = mix(mix(MIST, TEAL, 0.10), mix(MIST, BLUE, 0.13), smoothstep(0.15, 0.6, z));
+  return mix(c, mix(MIST, NAVY, 0.16), smoothstep(0.55, 1.0, z));
+}
+// accent used for crest light
+vec3 rimTone(float z) { return mix(TEAL * 1.6, BLUE * 0.8, smoothstep(0.2, 0.7, z)); }
+
+float hash3(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.zyx + 31.32);
+  return fract((p.x + p.y) * p.z);
+}
+
+// Travelling wave: every component moves the same direction (left -> right)
+// at slightly different speeds, plus a slow domain warp so crests stretch,
+// steepen and roll instead of just sliding.
+float wv(float x, float t, float k) {
+  float warp = 0.9 * sin(x * 0.55 - t * 0.35 + k * 2.3);
+  return 0.56 * sin(x * 1.10 - t * 0.95 + k * 1.7 + warp)
+       + 0.27 * sin(x * 2.25 - t * 1.55 + k * 2.9 + warp * 0.6)
+       + 0.11 * sin(x * 4.70 - t * 2.60 + k * 0.6)
+       + 0.06 * sin(x * 8.30 + t * 1.90 + k * 4.1);      // small counter-chop
+}
+
+// ---------- Layers: atmospheric stacked ridges with depth of field ----------
+void layers(vec2 uv, float t, out vec3 dk, out vec3 lt) {
+  float px = fwidth(uv.y);
+  float haze = exp(-abs(uv.y - 0.66) * 5.0);
+  dk = mix(NAVY, TEAL * 0.55, haze * 0.28);
+  lt = mix(WHITE, MIST, 0.6);
+
+  const int N = 7;
+  for (int i = 0; i < N; i++) {
+    float z = float(i) / float(N - 1);
+    float k = float(i) * 1.37 + 0.4;
+    float h = 0.70 - z * 0.56 - u_scroll * (0.05 + 0.16 * z);
+    h += (0.008 + 0.014 * z) * sin(t * (0.55 + 0.25 * z) + k * 1.9);
+    float amp = 0.032 + z * 0.080;
+    float xf = uv.x * (2.1 - z * 1.25) + k * 3.1;
+    float y = h + amp * wv(xf, t * (0.30 + z * 0.55), k);
+    float d = y - uv.y;
+    float w = px * 1.2 + 0.010 * pow(1.0 - z, 2.0) + 0.012 * smoothstep(0.8, 1.0, z);
+    float m = smoothstep(-w, w, d);
+    float rim = exp(-max(d, 0.0) / (0.003 + 0.010 * (1.0 - z))) * m;
+    float body = clamp(d * 4.0, 0.0, 1.0);
+
+    vec3 c = darkTone(z);
+    c *= 1.0 - 0.22 * body;
+    c += rimTone(z) * (0.30 - 0.18 * z) * rim;
+    dk = mix(dk, c, m);
+
+    vec3 g = lightTone(z);
+    g = mix(g, g * 0.985, body);
+    g = mix(g, WHITE, rim * (0.6 - 0.25 * z));
+    lt = mix(lt, g, m);
+  }
+}
+
+// ---------- Swell: teal, blue and navy silk waves under a key light ----------
+void swell(vec2 uv, float t, out vec3 dk, out vec3 lt) {
+  float px = fwidth(uv.y);
+  float haze = exp(-abs(uv.y - 0.55) * 4.0);
+  dk = mix(NAVY, TEAL * 0.5, haze * 0.22);
+  lt = mix(WHITE, MIST, 0.6);
+
+  vec2 L = normalize(vec2(-0.55, 1.0));
+  const int N = 3;
+  for (int i = 0; i < N; i++) {
+    float z = float(i) / float(N - 1);
+    float k = float(i) * 2.1 + 1.0;
+    float h = 0.56 - z * 0.30 - u_scroll * (0.06 + 0.14 * z);
+    h += (0.012 + 0.016 * z) * sin(t * (0.45 + 0.2 * z) + k * 2.2);
+    float amp = 0.095 + z * 0.065;
+    float f = 0.62 - z * 0.12;
+    float tt = t * (0.32 + z * 0.30);
+    float x = uv.x * f + k;
+    float y  = h + amp * wv(x, tt, k);
+    float y2 = h + amp * wv(x + 0.01, tt, k);
+    float slope = (y2 - y) / (0.01 / f);
+    vec2 n = normalize(vec2(-slope, 1.0));
+    float diff = clamp(dot(n, L), 0.0, 1.0);
+
+    float d = y - uv.y;
+    float w = px * 1.2 + 0.014 * (1.0 - z) * (1.0 - z);
+    float m = smoothstep(-w, w, d);
+    float rim = exp(-max(d, 0.0) / (0.004 + 0.008 * (1.0 - z))) * m;
+    float stri = 0.5 + 0.5 * sin((d / amp) * 60.0 + x * 3.0 - tt * 2.4);
+    float body = clamp(d * 3.0, 0.0, 1.0);
+
+    // back = teal, middle = blue, front = navy
+    vec3 base = z < 0.25 ? TEAL * 0.9 : (z < 0.75 ? BLUE * 0.5 : DEEP);
+    vec3 tint = z < 0.25 ? TEAL * 1.5 : BLUE * 0.75;
+    float lit = pow(diff, 6.0);
+    vec3 c = base * (1.0 - 0.35 * body);
+    c += tint * 0.45 * lit * (1.0 - body * 0.8);
+    c += tint * 0.05 * stri * (1.0 - body);
+    c += tint * (0.5 - 0.2 * z) * rim * (0.4 + 0.6 * lit);
+    dk = mix(dk, c, m);
+
+    vec3 g = z < 0.25 ? mix(MIST, TEAL, 0.12) : (z < 0.75 ? mix(MIST, BLUE, 0.15) : mix(MIST, NAVY, 0.16));
+    g = mix(g, g * 0.975, body);
+    g = mix(g, WHITE, lit * 0.45 * (1.0 - body * 0.7));
+    g = mix(g, g * 0.99, stri * (1.0 - body));
+    g = mix(g, WHITE, rim * 0.6);
+    lt = mix(lt, g, m);
+  }
+}
+
+void main() {
+  vec2 frag = gl_FragCoord.xy;
+  vec2 uv = frag / u_res.y;
+  float t = u_time;
+
+  vec3 dk, lt;
+  if (u_type < 0.5) layers(uv, t, dk, lt);
+  else              swell(uv, t, dk, lt);
+
+  // vignette (strong and moody in dark, barely-there in light)
+  vec2 q = frag / u_res - 0.5;
+  q.x *= u_res.x / u_res.y * 0.75;
+  float vig = smoothstep(1.0, 0.2, length(q));
+  dk *= mix(0.58, 1.0, vig);
+  dk = max(dk, DEEP * 0.6);   // keep blacks inky navy, never pure black
+  lt *= mix(0.965, 1.0, vig);
+
+  lt *= 0.982;                 // a hair of headroom so grain reads on white
+
+  // ---- Tide: light rises from below the hero with a soft, wave-shaped edge ----
+  float y01 = frag.y / u_res.y;                         // 0 bottom .. 1 top
+  float xr  = uv.x;
+  float wob = 0.030 * sin(xr * 2.6 - t * 0.55) + 0.014 * sin(xr * 6.1 + t * 0.80)
+            + 0.006 * sin(xr * 13.0 - t * 1.30);
+  float yy  = y01 + wob;
+  float s   = clamp((u_edge + u_feather * 0.5 - yy) / u_feather, 0.0, 1.0);
+  float lm  = s * s * s * (s * (s * 6.0 - 15.0) + 10.0);   // smootherstep
+
+  vec3 col = mix(dk, lt, lm);
+
+  // dawn band: a faint teal <-> blue glow travelling along the tide line
+  float band = exp(-pow((yy - u_edge) / (u_feather * 0.32), 2.0));
+  vec3 glow = mix(TEAL, BLUE, 0.5 + 0.5 * sin(xr * 0.9 + t * 0.25));
+  glow = mix(glow, MIST, 0.55);
+  col = mix(col, glow, band * 0.22 * (1.0 - abs(lm - 0.5) * 1.2));
+
+  // film grain: ~1 css px, re-rolled at 24 fps, two octaves
+  vec2 gp = floor(frag / max(u_dpr, 1.0));
+  float fr = floor(t * 24.0);
+  float g1 = hash3(vec3(gp, fr)) - 0.5;
+  float g2 = hash3(vec3(floor(gp * 0.5), fr + 17.0)) - 0.5;
+  float grain = g1 * 0.7 + g2 * 0.3;
+  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  // stronger in shadows/mids like film, still visible on white
+  float amt = mix(0.075, 0.06, lm) * mix(1.0, 0.75, luma) * u_grain;
+  col += grain * amt;
+
+  outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}
+</script>
+
+<script>
+/* ---------- WebGL background ---------- */
+const canvas = document.getElementById("bg");
+const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: location.search.includes("debug") });
+const state = { type: 0, edge: -1, edgeTarget: -1, grain: 1 };
+const FEATHER = 0.42;   // blend zone = 42% of the viewport height
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (gl) {
+  const vs = `#version 300 es
+  in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src.trim());
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, document.getElementById("frag").textContent));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const U = n => gl.getUniformLocation(prog, n);
+  const uRes = U("u_res"), uTime = U("u_time"), uEdge = U("u_edge"), uFeather = U("u_feather"), uType = U("u_type"), uScroll = U("u_scroll"), uDpr = U("u_dpr"), uGrain = U("u_grain");
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.75);
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  addEventListener("resize", resize);
+  resize();
+
+  let last = performance.now(), time = 12;
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    if (!reduceMotion) time += dt;
+    // tiny bit of inertia so wheel jumps still glide
+    state.edge += (state.edgeTarget - state.edge) * (1 - Math.exp(-dt * 14));
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, time);
+    gl.uniform1f(uEdge, state.edge);
+    gl.uniform1f(uFeather, FEATHER);
+    gl.uniform1f(uType, state.type);
+    // eased 0..1 scroll so the ridges settle lower once you leave the hero
+    gl.uniform1f(uScroll, 1 - Math.exp(-scrollY / innerHeight * 0.9));
+    gl.uniform1f(uDpr, canvas.width / innerWidth);
+    gl.uniform1f(uGrain, state.grain);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Shader switcher ---------- */
+const names = ["layers", "swell"];
+const buttons = [...document.querySelectorAll(".switcher button[data-pick]")];
+const pill = document.querySelector(".switcher .pill");
+const movePill = b => { pill.style.left = b.offsetLeft + "px"; pill.style.width = b.offsetWidth + "px"; };
+
+function pick(i) {
+  state.type = i;
+  buttons.forEach(b => {
+    const on = +b.dataset.pick === i;
+    b.setAttribute("aria-pressed", on);
+    if (on) movePill(b);
+  });
+  history.replaceState(null, "", "#" + names[i]);
+  const sn = document.getElementById("sceneName");
+  if (sn) sn.textContent = "Scene 0" + (i + 1) + " — " + names[i][0].toUpperCase() + names[i].slice(1);
+}
+buttons.forEach(b => b.addEventListener("click", () => pick(+b.dataset.pick)));
+addEventListener("keydown", e => {
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= names.length) pick(n - 1);
+});
+addEventListener("resize", () => movePill(document.querySelector('.switcher [data-pick][aria-pressed="true"]')));
+const grainBtn = document.getElementById("grainBtn");
+function toggleGrain() {
+  state.grain = state.grain ? 0 : 1;
+  grainBtn.setAttribute("aria-pressed", !!state.grain);
+}
+grainBtn.addEventListener("click", toggleGrain);
+addEventListener("keydown", e => { if (e.key === "g" || e.key === "G") toggleGrain(); });
+pick(Math.max(0, names.indexOf(location.hash.slice(1))));
+
+/* ---------- Scroll: nav + light theme ---------- */
+const nav = document.getElementById("nav");
+const hero = document.querySelector(".hero");
+function onScroll() {
+  nav.classList.toggle("scrolled", scrollY > 40);
+  // The tide is pinned just below the hero's bottom edge: fully dark at the hero edge,
+  // fully light one feather-height further down.
+  const heroBottom = hero.getBoundingClientRect().bottom / innerHeight;   // 0 top .. 1 bottom
+  state.edgeTarget = (1 - heroBottom) - FEATHER * 0.5;
+  // nav flips once the middle of the blend has passed behind it
+  const tideTopPx = (1 - state.edgeTarget) * innerHeight;
+  document.body.classList.toggle("light", tideTopPx < nav.offsetHeight + 10);
+}
+addEventListener("scroll", onScroll, { passive: true });
+addEventListener("resize", onScroll);
+onScroll();
+state.edge = state.edgeTarget;
+
+/* ---------- Copy hex from swatches ---------- */
+document.querySelectorAll(".sw[data-hex]").forEach(el => el.addEventListener("click", async () => {
+  const code = el.querySelector("code"), old = code.textContent;
+  try { await navigator.clipboard.writeText(el.dataset.hex.toUpperCase()); code.textContent = "Copied " + el.dataset.hex.toUpperCase(); }
+  catch { code.textContent = el.dataset.hex.toUpperCase(); }
+  setTimeout(() => code.textContent = old, 1400);
+}));
+
+/* ---------- Reveal on scroll ---------- */
+const io = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+}), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach((el, i) => {
+  el.style.transitionDelay = (i % 4) * 70 + "ms";
+  io.observe(el);
+});
+</script>
+</body>
+</html>

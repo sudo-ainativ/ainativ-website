@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07111f">
+<title>Intelligence Designed To Evolve</title>
+<meta name="description" content="Build applications that reason, adapt and collaborate using a modular AI platform designed for production.">
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<link rel="preload" href="../assets/bg.mp4" as="video" type="video/mp4">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body style="background:#07111f;color:#f2f6fa">
+  <div class="bg" aria-hidden="true">
+    <video class="bg-video" autoplay muted loop playsinline preload="auto" poster="../assets/poster.jpg">
+      <source src="../assets/bg.mp4" type="video/mp4">
+    </video>
+    <canvas class="grain"></canvas>
+  </div>
+
+  <div class="page">
+    <header class="header anim-down">
+      <a class="logo" href="#top" aria-label="Home">
+        <img src="../assets/mark.svg" alt="" width="28" height="28">
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#top" class="is-active" aria-current="page">Home</a>
+        <a href="#product">Product</a>
+        <a href="#case-studies">Case Studies</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <a class="sign-in" href="#sign-in">Sign in</a>
+
+      <button class="burger" type="button" aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </header>
+
+    <div class="menu-overlay" hidden></div>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile" hidden>
+      <a href="#top" class="is-active" aria-current="page" style="--i:0">Home</a>
+      <a href="#product" style="--i:1">Product</a>
+      <a href="#case-studies" style="--i:2">Case Studies</a>
+      <a href="#contact" style="--i:3">Contact</a>
+      <a href="#sign-in" class="mobile-sign-in" style="--i:4">Sign in</a>
+    </nav>
+
+    <main class="hero" id="top">
+      <div class="trust anim" style="--d:0.05s">
+        <span class="avatar"><i class="mark-ms" aria-hidden="true"></i></span>
+        <span class="avatar"><i class="mark-ring" aria-hidden="true"></i></span>
+        <span class="avatar"><i class="mark-dot" aria-hidden="true"></i></span>
+        <span class="trust-pill">Trusted by 2000+ Enterprises</span>
+      </div>
+
+      <h1 class="headline">
+        <span style="--d:0.12s">Intelligence</span>
+        <span style="--d:0.3s">Designed To Evolve</span>
+      </h1>
+
+      <p class="sub anim" style="--d:0.28s">
+        Build applications that reason, adapt and collaborate using a modular
+        AI platform designed for production.
+      </p>
+
+      <a class="cta anim anim-pulse" href="#get-started" style="--d:0.4s">Get Started</a>
+    </main>
+
+    <footer class="stats">
+      <div class="stat anim" style="--d:0.5s">
+        <span class="stat-icon" aria-hidden="true">&lt;</span>
+        <span class="stat-value" data-target="120" data-suffix="ms" data-decimals="0">0ms</span>
+        <span class="stat-label">Inference Time</span>
+      </div>
+      <div class="stat anim" style="--d:0.58s">
+        <span class="stat-icon" aria-hidden="true">%</span>
+        <span class="stat-value" data-target="99.99" data-suffix="%" data-decimals="2">0.00%</span>
+        <span class="stat-label">Platform Uptime</span>
+      </div>
+      <div class="stat anim" style="--d:0.66s">
+        <span class="stat-icon" aria-hidden="true">*</span>
+        <span class="stat-value" data-target="24" data-suffix="/7" data-decimals="0">0/7</span>
+        <span class="stat-label">Autonomous Runtime</span>
+      </div>
+      <div class="stat anim" style="--d:0.74s">
+        <span class="stat-icon" aria-hidden="true">#</span>
+        <span class="stat-value" data-target="2.4" data-suffix="M" data-decimals="1">0.0M</span>
+        <span class="stat-label">Context Windows</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+__pycache__/
+ascent-workflow-rive/build/
+ascent-workflow-rive-v2/build/
+
+# Exceeds GitHub's 100 MiB file limit; retain locally until Git LFS is configured.
+palette-samples/styles/example-one_contour.mp4

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette samples</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #07111f; color: #f2f6fa; font: 14px/1.4 system-ui, sans-serif; padding: 24px; }
+h1 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.swatches { display: flex; gap: 8px; margin: 10px 0 24px; flex-wrap: wrap; }
+.sw { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: .85; }
+.sw i { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(255,255,255,.2); }
+h2 { font-size: 14px; font-weight: 600; margin: 22px 0 10px; opacity: .8; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+figure { background: rgba(255,255,255,.04); border-radius: 8px; overflow: hidden; }
+video { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #000; }
+figcaption { padding: 8px 10px; font-size: 12px; display: flex; justify-content: space-between; gap: 8px; }
+figcaption span { opacity: .6; }
+</style>
+</head>
+<body>
+<h1>Palette samples</h1>
+<div class="swatches">
+  <div class="sw"><i style="background:#07111f"></i>#07111f</div>
+  <div class="sw"><i style="background:#075b4c"></i>#075b4c</div>
+  <div class="sw"><i style="background:#1257ff"></i>#1257ff</div>
+  <div class="sw"><i style="background:#f2f6fa"></i>#f2f6fa</div>
+  <div class="sw"><i style="background:#ffffff"></i>#ffffff</div>
+</div>
+<div id="app"></div>
+<script>
+const ramps = [
+  ["midnight-blue", "navy → blue → white"],
+  ["midnight-teal", "navy → teal → mist"],
+  ["full-spectrum", "navy → teal → blue → white"],
+  ["teal-to-blue", "teal → blue → white"],
+];
+const sources = [["example-one", "Example one"], ["example-2", "Example 2"]];
+const app = document.getElementById("app");
+for (const [id, title] of sources) {
+  app.insertAdjacentHTML("beforeend", `<h2>${title}</h2><div class="grid">` +
+    ramps.map(([r, desc]) => `<figure><video src="out/${id}_${r}.mp4" autoplay muted loop playsinline></video>
+      <figcaption>${r}<span>${desc}</span></figcaption></figure>`).join("") + `</div>`);
+}
+</script>
+</body>
+</html>

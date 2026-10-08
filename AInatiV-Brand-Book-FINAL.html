@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AInatiV Brand Book</title>
+<style>
+@font-face{font-family:Manrope;src:url("fonts/manrope-regular.ttf") format("truetype");font-weight:400;font-style:normal}
+@font-face{font-family:Manrope;src:url("fonts/manrope-medium.ttf") format("truetype");font-weight:500;font-style:normal}
+@font-face{font-family:Manrope;src:url("fonts/manrope-semibold.ttf") format("truetype");font-weight:600;font-style:normal}
+@font-face{font-family:Manrope;src:url("fonts/manrope-bold.ttf") format("truetype");font-weight:700;font-style:normal}
+@font-face{font-family:Manrope;src:url("fonts/manrope-extrabold.ttf") format("truetype");font-weight:800;font-style:normal}
+@font-face{font-family:Newsreader;src:url("fonts/Newsreader-Variable.ttf") format("truetype");font-weight:300 800;font-style:normal}
+@font-face{font-family:Newsreader;src:url("fonts/Newsreader-Italic.ttf") format("truetype");font-weight:300 800;font-style:italic}
+@font-face{font-family:DMMono;src:url("fonts/DMMono-Regular.ttf") format("truetype");font-weight:400}
+@font-face{font-family:DMMono;src:url("fonts/DMMono-Medium.ttf") format("truetype");font-weight:500}
+img{max-width:100%;display:block}
+
+:root{
+  --navy:#07111F;
+  --ink:#182233;
+  --blue:#1257FF;
+  --green:#075B4C;
+  --paper:#F2F6FA;
+  --white:#FFFFFF;
+  --muted:#5B6878;
+  --line:#D6DFE8;
+  --gold:#C39542;
+  --rust:#A85A4A;
+  --pale:#E7EEF8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#111;color:var(--ink)}
+@page{size:297mm 210mm;margin:0}
+.spread{
+  width:297mm;height:210mm;position:relative;overflow:hidden;
+  page-break-after:always;break-after:page;
+  font-family:Manrope,sans-serif;background:var(--white);
+}
+.spread.navy{background:var(--navy);color:var(--white)}
+.spread.paper{background:var(--paper)}
+.spread.blue{background:var(--blue);color:var(--white)}
+.spread.green{background:var(--green);color:var(--white)}
+.k{
+  font-family:DMMono,monospace;font-size:8.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--blue);font-weight:500;
+}
+.navy .k,.blue .k,.green .k{color:var(--blue);filter:brightness(1.35)}
+.green .k{color:#9FE8D4}
+.hdr{
+  position:absolute;top:14mm;left:16mm;right:16mm;
+  display:flex;justify-content:space-between;align-items:baseline;
+}
+.hdr .wm-mini{font-weight:800;letter-spacing:-.04em;font-size:13px}
+.ftr{
+  position:absolute;bottom:10mm;left:16mm;right:16mm;
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--line);padding-top:5mm;
+  font-family:DMMono,monospace;font-size:8px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;
+}
+.navy .ftr,.blue .ftr,.green .ftr{border-color:rgba(255,255,255,.14);color:rgba(255,255,255,.55)}
+.h1{font-weight:800;letter-spacing:-.045em;line-height:.92;color:var(--navy)}
+.navy .h1,.blue .h1,.green .h1{color:#fff}
+.serif{font-family:Newsreader,serif;font-style:italic;font-weight:450;letter-spacing:-.02em;line-height:.98}
+.lede{font-size:15px;line-height:1.55;color:var(--muted);max-width:118mm;font-weight:400}
+.navy .lede,.blue .lede{color:rgba(255,255,255,.72)}
+.p{font-size:13.5px;line-height:1.58;color:var(--ink)}
+.navy .p{color:rgba(255,255,255,.78)}
+.wm{display:flex;align-items:center;gap:14px;font-weight:800;letter-spacing:-.055em;line-height:1}
+.wm .ai,.wm .v{color:var(--blue)}
+.wm .nati{color:var(--ink)}
+.navy .wm .nati,.blue .wm .nati,.green .wm .nati{color:#fff}
+.navy .wm .ai,.navy .wm .v{color:#fff}
+.feather{width:28px;height:34px;color:var(--blue);flex:none}
+.navy .feather{color:#fff}
+.feather svg{width:100%;height:100%;display:block}
+.rule{height:1px;background:var(--line);border:0}
+.navy .rule{background:rgba(255,255,255,.14)}
+
+.lock{
+  display:flex;align-items:center;gap:18px;
+}
+.lock .mark{width:42px;height:50px}
+.lock .name{font-weight:800;letter-spacing:-.06em;line-height:.9}
+.lock .ai,.lock .v{color:var(--blue)}
+.lock .nati{color:var(--ink)}
+.lock.light .nati{color:var(--ink)}
+.lock.dark .nati,.lock.dark .ai,.lock.dark .v{color:#fff}
+.lock.dark .mark{color:#fff}
+.lock.web .mark,.lock.web .ai,.lock.web .v{color:var(--blue)}
+.lock.web .nati{color:var(--ink)}
+
+.swatch{position:relative}
+.swatch .hex{font-family:DMMono,monospace;font-size:10px;letter-spacing:.06em}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12mm}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8mm}
+.card{border:1px solid var(--line);padding:8mm}
+.navy .card{border-color:rgba(255,255,255,.16)}
+
+.x{position:relative}
+.x:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent calc(50% - .6px),var(--rust) 50%,transparent calc(50% + .6px)),linear-gradient(to bottom left,transparent calc(50% - .6px),var(--rust) 50%,transparent calc(50% + .6px));opacity:.9}
+
+@media screen{
+  body{padding:24px 0;display:flex;flex-direction:column;align-items:center;gap:18px}
+  .spread{box-shadow:0 18px 60px rgba(0,0,0,.35)}
+}
+@media print{
+  html,body{background:#fff;padding:0}
+  .spread{box-shadow:none;margin:0}
+}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="spread navy">
+  <div style="position:absolute;inset:0;background:
+    radial-gradient(ellipse 80% 70% at 88% 78%, rgba(18,87,255,.28), transparent 60%),
+    linear-gradient(180deg,#07111F 0%,#0A182C 100%)"></div>
+  <div class="k" style="position:absolute;top:16mm;left:18mm;color:#7BA0FF">Brand book  ·  01  ·  2026</div>
+  <div class="k" style="position:absolute;top:16mm;right:18mm;color:#7BA0FF">Internal  ·  pitch edition</div>
+  <img src="assets/ainativ-logo-on-dark.png" alt="AInatiV" style="position:absolute;top:34mm;left:18mm;width:82mm;height:auto" />
+  <h1 class="h1" style="position:absolute;top:78mm;left:18mm;font-size:78px;max-width:170mm">From AI Ideas<br>To Value.</h1>
+  <p class="serif" style="position:absolute;top:142mm;left:18mm;font-size:26px;color:#7BA0FF;max-width:140mm">The identity system for a senior enterprise advisory firm.</p>
+  <p class="lede" style="position:absolute;bottom:22mm;left:18mm;max-width:110mm;font-size:13px">Mark, colour, type, voice, imagery and the rules that keep the brand truthful. Built from the AInatiV brand kit.</p>
+  <div style="position:absolute;right:0;bottom:0;width:118mm;height:118mm">
+    <img src="assets/ainativ-mark-full-color-transparent.png" alt="" style="position:absolute;right:-18mm;bottom:-22mm;width:150mm;height:auto;opacity:.95" />
+  </div>
+</section>
+
+<!-- 01 CONTENTS -->
+<section class="spread paper">
+  <div class="hdr"><span class="k">01  /  Contents</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:32mm;left:16mm;font-size:46px">How to use<br>this book.</h1>
+  <p class="lede" style="position:absolute;top:78mm;left:16mm">This is the source of truth for how AInatiV looks, writes and behaves. Do not invent a second palette, a second spelling, or a second promise.</p>
+  <div style="position:absolute;top:32mm;left:148mm;right:16mm">
+    <div class="k" style="margin-bottom:8mm">Chapters</div>
+    <ol style="list-style:none;display:flex;flex-direction:column;gap:5.2mm">
+      <li style="display:grid;grid-template-columns:18mm 1fr;gap:4mm;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4mm"><span class="k">02</span><span style="font-weight:700;font-size:16px">Positioning</span></li>
+      <li style="display:grid;grid-template-columns:18mm 1fr;gap:4mm;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4mm"><span class="k">03</span><span style="font-weight:700;font-size:16px">Audience</span></li>
+      <li style="display:grid;grid-template-columns:18mm 1fr;gap:4mm;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4mm"><span class="k">04</span><span style="font-weight:700;font-size:16px">Architecture</span></li>
+      <li style="display:grid;grid-template-columns:18mm 1fr;gap:4mm;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4mm"><span class="k">05–06</span><span style="font-weight:700;font-size:16px">Logo system</span></li>
+      <li style="display:grid;grid-template-columns:18mm 1fr;gap:4mm;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4mm"><span class="k">07</span><span style="font-weight:700;font-size:16px">Colour</span></li>
+      <li style="display:grid;grid-template-columns:18mm 1fr;gap:4mm;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4mm"><span class="k">08</span><span style="font-weight:700;font-size:16px">Typography</span></li>
+      <li style="display:grid;grid-template-columns:18mm 1fr;gap:4mm;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4mm"><span class="k">09</span><span style="font-weight:700;font-size:16px">Voice</span></li>
+      <li style="display:grid;grid-template-columns:18mm 1fr;gap:4mm;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:4mm"><span class="k">10–12</span><span style="font-weight:700;font-size:16px">Imagery, language, Ascent</span></li>
+      <li style="display:grid;grid-template-columns:18mm 1fr;gap:4mm;align-items:baseline"><span class="k">13–15</span><span style="font-weight:700;font-size:16px">Motion, pages, truth</span></li>
+    </ol>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>01</span></div>
+</section>
+
+<!-- 02 POSITIONING -->
+<section class="spread">
+  <div class="hdr"><span class="k">02  /  Positioning</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:32mm;left:16mm;font-size:42px;max-width:170mm">AI use-case intelligence today.<br>The investment decision, next.</h1>
+  <p class="lede" style="position:absolute;top:78mm;left:16mm;max-width:130mm">AInatiV helps enterprises decide which AI opportunities deserve investment, then take the right ones into governed implementation. The flagship entry is Ascent.</p>
+  <p class="serif" style="position:absolute;top:112mm;left:16mm;font-size:32px;color:var(--navy);max-width:150mm">Decide what to build. Prove what it returned.</p>
+  <div style="position:absolute;bottom:24mm;left:16mm;right:16mm;display:grid;grid-template-columns:repeat(4,1fr);gap:6mm">
+    <div><div class="k" style="margin-bottom:3mm">We are</div><p class="p" style="font-size:12.5px">A senior advisory firm with a defined method. India-first. Assessment first, then delivery.</p></div>
+    <div><div class="k" style="margin-bottom:3mm">We are not</div><p class="p" style="font-size:12.5px">A catalogue of generic AI services. A SaaS platform that does not exist. A cost-arbitrage story.</p></div>
+    <div><div class="k" style="margin-bottom:3mm">The problem</div><p class="p" style="font-size:12.5px">Not ideas. Decisions. Boards cannot defend which AI investments are actually working.</p></div>
+    <div><div class="k" style="margin-bottom:3mm">The promise</div><p class="p" style="font-size:12.5px">Faster, defensible decisions — not faster builds for the wrong use case.</p></div>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>02</span></div>
+</section>
+
+<!-- 03 AUDIENCE -->
+<section class="spread paper">
+  <div class="hdr"><span class="k">03  /  Audience</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:32mm;left:16mm;font-size:44px">One site.<br>A buying group.</h1>
+  <p class="lede" style="position:absolute;top:80mm;left:16mm;max-width:112mm">Write so a transformation lead can send a page to a CFO, risk lead or MD without rewriting the argument. CEO / CIO / CTO first. India-first enterprise and Fortune 500.</p>
+  <div style="position:absolute;top:32mm;left:148mm;right:16mm;display:flex;flex-direction:column;gap:0">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7mm 0;border-bottom:1px solid var(--line)"><b style="font-size:16px">CEO / COO / BU</b><span style="color:var(--muted);font-size:13px">Where to invest. What to stop.</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7mm 0;border-bottom:1px solid var(--line)"><b style="font-size:16px">CIO / CTO / CDO</b><span style="color:var(--muted);font-size:13px">Portfolio, feasibility, sequence.</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7mm 0;border-bottom:1px solid var(--line)"><b style="font-size:16px">CFO / finance</b><span style="color:var(--muted);font-size:13px">Economics, assumptions, delay.</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7mm 0;border-bottom:1px solid var(--line)"><b style="font-size:16px">Risk / legal / security</b><span style="color:var(--muted);font-size:13px">Ownership, evidence, suppliers.</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7mm 0"><b style="font-size:16px">Functional owners</b><span style="color:var(--muted);font-size:13px">Workflow, adoption, review.</span></div>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>03</span></div>
+</section>
+
+<!-- 04 ARCHITECTURE -->
+<section class="spread">
+  <div class="hdr"><span class="k">04  /  Architecture</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:32mm;left:16mm;font-size:44px">Two names.<br>One system.</h1>
+  <div style="position:absolute;top:78mm;left:16mm;width:128mm;height:92mm;background:var(--navy);padding:10mm;color:#fff">
+    <div class="k" style="color:#7BA0FF;margin-bottom:6mm">Company</div>
+    <div style="font-weight:800;font-size:42px;letter-spacing:-.05em;margin-bottom:8mm"><span style="color:#fff">AI</span>nati<span style="color:#fff">V</span></div>
+    <p style="color:rgba(255,255,255,.7);font-size:14px;line-height:1.5;max-width:100mm">The firm. The method. The people who own the work. Never spelled AI Native, AI-Nativ, or AI NatiV in public lockups.</p>
+  </div>
+  <div style="position:absolute;top:78mm;left:152mm;width:128mm;height:92mm;background:var(--paper);padding:10mm;border:1px solid var(--line)">
+    <div class="k" style="margin-bottom:6mm">Flagship offer</div>
+    <div style="font-weight:800;font-size:42px;letter-spacing:-.05em;color:var(--navy);margin-bottom:8mm">Ascent</div>
+    <p style="color:var(--muted);font-size:14px;line-height:1.5">Guided assessment: context → evaluation → a prioritised portfolio with pursue / validate / hold. Not a finished public SaaS platform.</p>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>04</span></div>
+</section>
+
+<!-- 05 LOGO PRIMARY -->
+<section class="spread paper">
+  <div class="hdr"><span class="k">05  /  Logo</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:30mm;left:16mm;font-size:42px">Feather + wordmark.</h1>
+  <p class="lede" style="position:absolute;top:56mm;left:16mm;max-width:150mm">The feather is the recognisable symbol. The wordmark is AInatiV, always with that capitalisation. Charcoal nati on light. White nati on dark. Tagline: From AI Ideas To Value.</p>
+  <div style="position:absolute;top:86mm;left:16mm;right:16mm;height:88mm;background:#fff;display:flex;align-items:center;padding:0 18mm;gap:16mm">
+    <img src="assets/ainativ-logo-on-white.png" alt="AInatiV" style="width:190mm;height:auto" />
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>05</span></div>
+</section>
+
+<!-- 06 LOGO VARIANTS + RULES -->
+<section class="spread">
+  <div class="hdr"><span class="k">06  /  Logo rules</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:30mm;left:16mm;font-size:40px">Protect the mark.</h1>
+  <div style="position:absolute;top:56mm;left:16mm;display:flex;gap:6mm">
+    <div style="width:86mm;height:42mm;background:var(--navy);display:flex;align-items:center;padding:0 6mm"><img src="assets/ainativ-logo-on-dark.png" alt="AInatiV" /></div>
+    <div style="position:relative;width:86mm;height:42mm;background:#fff;border:1px solid var(--line);overflow:hidden"><img src="assets/ainativ-logo-on-white.png?v=2" alt="AInatiV" style="position:absolute;width:72mm;height:auto;left:50%;top:50%;transform:translate(-50%,-50%)" /></div>
+    <div style="width:86mm;height:42mm;background:var(--paper);border:1px solid var(--line);display:flex;align-items:center;justify-content:center"><img src="assets/ainativ-mark-full-color-transparent.png" alt="AInatiV mark" style="width:28mm" /></div>
+  </div>
+  <div style="position:absolute;top:108mm;left:16mm;right:16mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8mm">
+    <div><div class="k" style="margin-bottom:3mm">Clear space</div><p class="p" style="font-size:12.5px">Keep at least 10% of the feather height clear on every side. Never crowd the mark.</p></div>
+    <div><div class="k" style="margin-bottom:3mm">On light / dark</div><p class="p" style="font-size:12.5px">Colour mark on paper. Light mark on navy. Do not place colour-on-colour.</p></div>
+    <div><div class="k" style="color:var(--rust);margin-bottom:3mm">Never</div><p class="p" style="font-size:12.5px">Do not stretch, rotate, recolour, add shadows, outlines or a generic AI glyph.</p></div>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>06</span></div>
+</section>
+
+<!-- 06A TAGLINE LOCKUP -->
+<section class="spread paper">
+  <div class="hdr"><span class="k">06A  /  Tagline lockup</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:30mm;left:16mm;font-size:42px">A promise in one line.</h1>
+  <p class="lede" style="position:absolute;top:58mm;left:16mm;max-width:132mm">The tagline completes the brand introduction. It explains the journey AInatiV helps enterprise leaders make, from possibility to a defensible business decision.</p>
+  <div style="position:absolute;top:30mm;left:155mm;right:16mm;height:76mm;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:10mm 12mm">
+    <img src="assets/ainativ-logo-on-white.png" alt="AInatiV" style="width:122mm;height:auto" />
+    <div class="k" style="margin-top:7mm;color:var(--green);font-size:9px;letter-spacing:.12em">From AI Ideas To Value</div>
+  </div>
+  <div style="position:absolute;top:128mm;left:16mm;right:16mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7mm">
+    <div style="background:var(--navy);padding:8mm;color:#fff"><div class="k" style="color:#7BA0FF;margin-bottom:3mm">Use when</div><p style="font-size:13px;line-height:1.55">Introducing the brand, opening a presentation, closing a proposal or establishing the full identity.</p></div>
+    <div style="background:#fff;border:1px solid var(--line);padding:8mm"><div class="k" style="margin-bottom:3mm">Hierarchy</div><p class="p" style="font-size:13px">The AInatiV wordmark leads. The tagline sits beneath it as a supporting statement, never as competing headline text.</p></div>
+    <div style="background:#fff;border:1px solid var(--line);padding:8mm"><div class="k" style="color:var(--rust);margin-bottom:3mm">Do not</div><p class="p" style="font-size:13px">Rewrite, punctuate, stretch, place it in every logo instance or use an unapproved alignment.</p></div>
+  </div>
+  <div style="position:absolute;bottom:25mm;left:16mm;right:16mm"><div class="k" style="margin-bottom:3mm">Approved wording</div><div class="serif" style="font-size:29px;color:var(--navy)">From AI Ideas To Value</div></div>
+  <div class="ftr"><span>AInatiV brand book</span><span>06A</span></div>
+</section>
+
+<!-- 07 COLOUR -->
+<section class="spread navy">
+  <div class="hdr"><span class="k" style="color:#7BA0FF">06B  /  Tagline options</span><span class="wm-mini">AInatiV</span></div>
+  <h1 class="h1" style="position:absolute;top:28mm;left:16mm;font-size:38px">Three approved alignments.</h1>
+  <p class="lede" style="position:absolute;top:55mm;left:16mm;max-width:126mm">Choose the alignment that best supports the composition. Do not manually rebuild or reposition the tagline within these lockups.</p>
+  <div style="position:absolute;top:88mm;left:16mm;right:16mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6mm">
+    <div style="height:72mm;background:#0A1728;border:1px solid rgba(255,255,255,.14);padding:7mm;display:flex;flex-direction:column;justify-content:center"><img src="assets/tagline-centered-dark.png" alt="Centered tagline lockup" style="width:100%"><div class="k" style="color:#7BA0FF;margin-top:5mm">01  /  Wordmark centred</div></div>
+    <div style="height:72mm;background:#0A1728;border:1px solid rgba(255,255,255,.14);padding:7mm;display:flex;flex-direction:column;justify-content:center"><img src="assets/tagline-left-dark.png" alt="Left-aligned tagline lockup" style="width:100%"><div class="k" style="color:#7BA0FF;margin-top:5mm">02  /  Wordmark left</div></div>
+    <div style="height:72mm;background:#0A1728;border:1px solid rgba(255,255,255,.14);padding:7mm;display:flex;flex-direction:column;justify-content:center"><img src="assets/tagline-right-dark.png" alt="Right-aligned tagline lockup" style="width:100%"><div class="k" style="color:#7BA0FF;margin-top:5mm">03  /  Wordmark right</div></div>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>06B</span></div>
+</section>
+
+<section class="spread paper">
+  <div class="hdr"><span class="k">06C  /  Application previews</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:28mm;left:16mm;font-size:38px">Light and dark applications.</h1>
+  <p class="lede" style="position:absolute;top:55mm;left:16mm;max-width:135mm">Use the corresponding supplied export for the background. These examples show the full centred lockup and the right-aligned option.</p>
+  <div style="position:absolute;top:88mm;left:16mm;right:16mm;display:grid;grid-template-columns:1fr 1fr;gap:7mm">
+    <div style="height:76mm;background:#fff;padding:7mm;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center"><img src="assets/tagline-full-centered-light-preview.png" alt="Centred tagline lockup on a light background" style="width:100%"><div class="k" style="margin-top:5mm">Full logo centred  /  light</div></div>
+    <div style="height:76mm;background:var(--navy);padding:7mm;display:flex;flex-direction:column;justify-content:center"><img src="assets/tagline-full-centered-dark-preview.png" alt="Centred tagline lockup on a dark background" style="width:100%"><div class="k" style="color:#7BA0FF;margin-top:5mm">Full logo centred  /  dark</div></div>
+  </div>
+  <div style="position:absolute;bottom:24mm;left:16mm;right:16mm;display:flex;justify-content:space-between;align-items:center"><div><div class="k" style="margin-bottom:2mm">Selection rule</div><p class="p" style="font-size:12.5px">Choose by composition and background, not personal preference.</p></div><img src="assets/tagline-right-light-preview.png" alt="Right-aligned tagline preview" style="width:72mm"></div>
+  <div class="ftr"><span>AInatiV brand book</span><span>06C</span></div>
+</section>
+
+<!-- 07 COLOUR -->
+<section class="spread">
+  <div class="hdr"><span class="k">07  /  Colour</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:28mm;left:16mm;font-size:40px">A signal system.</h1>
+  <p class="lede" style="position:absolute;top:52mm;left:16mm;max-width:140mm">Electric blue is intelligence. Forest green is value. Charcoal is trust. Navy is conviction. Cool white is the reading surface.</p>
+  <p class="k" style="position:absolute;top:68mm;left:16mm;color:var(--muted);font-size:7px;letter-spacing:.08em;text-transform:none">Source: AInatiV-Brand-Kit / README.md supplied in the client Google Drive folder.</p>
+  <div style="position:absolute;top:78mm;left:16mm;right:16mm;bottom:24mm;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:0;overflow:hidden">
+    <div style="background:#1257FF;color:#fff;padding:8mm 7mm;display:flex;flex-direction:column;justify-content:flex-end">
+      <div style="font-weight:800;font-size:18px;margin-bottom:3mm">Electric blue</div>
+      <div class="hex" style="font-family:DMMono,monospace;font-size:11px;letter-spacing:.08em">#1257FF</div>
+      <div style="margin-top:4mm;font-size:12px;opacity:.85">Intelligence, links, emphasis</div>
+    </div>
+    <div style="background:#075B4C;color:#fff;padding:8mm 6mm;display:flex;flex-direction:column;justify-content:flex-end">
+      <div style="font-weight:800;font-size:15px;margin-bottom:3mm">Forest green</div>
+      <div style="font-family:DMMono,monospace;font-size:10px">#075B4C</div>
+      <div style="margin-top:4mm;font-size:11px;opacity:.85">Value, growth, pursue</div>
+    </div>
+    <div style="background:#182233;color:#fff;padding:8mm 6mm;display:flex;flex-direction:column;justify-content:flex-end">
+      <div style="font-weight:800;font-size:15px;margin-bottom:3mm">Charcoal</div>
+      <div style="font-family:DMMono,monospace;font-size:10px">#182233</div>
+      <div style="margin-top:4mm;font-size:11px;opacity:.85">Trust, operations, ink</div>
+    </div>
+    <div style="background:#07111F;color:#fff;padding:8mm 6mm;display:flex;flex-direction:column;justify-content:flex-end">
+      <div style="font-weight:800;font-size:15px;margin-bottom:3mm">Dark navy</div>
+      <div style="font-family:DMMono,monospace;font-size:10px">#07111F</div>
+      <div style="margin-top:4mm;font-size:11px;opacity:.85">Heroes, closing, chrome</div>
+    </div>
+    <div style="background:#F2F6FA;color:var(--navy);padding:8mm 6mm;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line);border-left:0">
+      <div style="font-weight:800;font-size:15px;margin-bottom:3mm">Cool white</div>
+      <div style="font-family:DMMono,monospace;font-size:10px;color:var(--muted)">#F2F6FA</div>
+      <div style="margin-top:4mm;font-size:11px;color:var(--muted)">Reading surfaces</div>
+    </div>
+  </div>
+  <div class="ftr" style="border:0"><span></span><span></span></div>
+</section>
+
+<!-- 08 TYPE -->
+<section class="spread paper">
+  <div class="hdr"><span class="k">08  /  Typography</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:30mm;left:16mm;font-size:40px">Clear first.<br>Editorial second.</h1>
+  <div style="position:absolute;top:78mm;left:16mm;right:16mm">
+    <div class="k" style="margin-bottom:3mm">Primary  ·  Manrope</div>
+    <div style="font-weight:800;font-size:42px;letter-spacing:-.05em;color:var(--navy);margin-bottom:10mm">Decide what to build.</div>
+    <div class="k" style="margin-bottom:3mm">Editorial  ·  Newsreader</div>
+    <div class="serif" style="font-size:40px;color:var(--navy);margin-bottom:10mm">Prove what it returned.</div>
+    <div class="k" style="margin-bottom:3mm">Evidence  ·  DM Mono</div>
+    <div style="font-family:DMMono,monospace;font-size:16px;letter-spacing:.12em;color:var(--green)">PURSUE  /  VALIDATE  /  HOLD</div>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>08</span></div>
+</section>
+
+<!-- 09 VOICE -->
+<section class="spread">
+  <div class="hdr"><span class="k">09  /  Voice</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:32mm;left:16mm;font-size:44px">Senior. Direct. Precise.</h1>
+  <p class="lede" style="position:absolute;top:62mm;left:16mm;max-width:130mm">UK/Indian English. Global consulting quality with local relevance. India is the market, not a cost slogan. Separate observed results, estimates, illustrative examples and hypotheses.</p>
+  <div style="position:absolute;top:98mm;left:16mm;width:128mm;height:72mm;background:var(--navy);padding:9mm">
+    <div class="k" style="color:#7BA0FF;margin-bottom:5mm">Say</div>
+    <p style="color:#fff;font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.25">Which AI opportunities deserve investment?<br><br>We make the decision faster — and right.</p>
+  </div>
+  <div style="position:absolute;top:98mm;left:152mm;width:128mm;height:72mm;background:var(--paper);padding:9mm;border:1px solid var(--line)">
+    <div class="k" style="color:var(--rust);margin-bottom:5mm">Never say</div>
+    <p style="color:var(--rust);font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.4">Unlock limitless AI potential. Revolutionise. 10x. Future-proof. Guaranteed ROI.</p>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>09</span></div>
+</section>
+
+<!-- 10 IMAGERY -->
+<section class="spread navy">
+  <div class="hdr"><span class="k" style="color:#7BA0FF">10  /  Imagery</span><span class="wm-mini">AInatiV</span></div>
+  <h1 class="h1" style="position:absolute;top:34mm;left:16mm;font-size:44px">People at work.<br>Light as evidence.</h1>
+  <p class="lede" style="position:absolute;top:88mm;left:16mm;max-width:120mm">Lead with real enterprise settings. Indian workplaces and leaders at the same production quality as global imagery — no cliché. Subtle analytical overlays: evidence, readiness, value.</p>
+  <div style="position:absolute;top:34mm;left:160mm;right:16mm;display:flex;flex-direction:column;gap:6mm">
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:8mm">
+      <div class="k" style="color:#7BA0FF;margin-bottom:3mm">Do</div>
+      <p style="color:rgba(255,255,255,.82);font-size:14px;line-height:1.5">One commissioned hero. Derivatives for assessment, implementation, governance. Real team on About.</p>
+    </div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:8mm">
+      <div class="k" style="color:#E8A090;margin-bottom:3mm">Do not</div>
+      <p style="color:rgba(255,255,255,.82);font-size:14px;line-height:1.5">AI brains. Floating dashboards. Unrelated stock. Competitor screenshots as public assets.</p>
+    </div>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>10</span></div>
+</section>
+
+<!-- 11 GRAPHIC LANGUAGE -->
+<section class="spread paper">
+  <div class="hdr"><span class="k">11  /  Graphic language</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:32mm;left:16mm;font-size:40px">The organisation<br>comes into focus.</h1>
+  <p class="lede" style="position:absolute;top:78mm;left:16mm;max-width:118mm">Fine paths. Evidence markers. Layered workflow planes. Decision states. Subtle grids. One explanatory visual per major feature.</p>
+  <svg style="position:absolute;top:72mm;left:150mm;width:128mm;height:70mm" viewBox="0 0 520 280">
+    <path d="M40 210 C 120 210, 140 80, 230 80 S 320 180, 400 90 S 470 40, 490 40" fill="none" stroke="#1257FF" stroke-width="1.6"/>
+    <circle cx="40" cy="210" r="6" fill="#1257FF"/>
+    <circle cx="230" cy="80" r="6" fill="#1257FF"/>
+    <circle cx="400" cy="90" r="6" fill="#1257FF"/>
+    <circle cx="490" cy="40" r="7" fill="#075B4C"/>
+    <text x="28" y="242" fill="#075B4C" font-family="DMMono" font-size="12" letter-spacing="1.5">EVIDENCE</text>
+    <text x="200" y="58" fill="#075B4C" font-family="DMMono" font-size="12" letter-spacing="1.5">READINESS</text>
+    <text x="430" y="28" fill="#075B4C" font-family="DMMono" font-size="12" letter-spacing="1.5">VALUE</text>
+  </svg>
+  <div style="position:absolute;bottom:24mm;left:16mm;right:16mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6mm">
+    <div style="background:#fff;border:1px solid var(--line);padding:7mm"><div class="k" style="color:var(--green);margin-bottom:3mm">Pursue</div><p class="p" style="font-size:12.5px">Ready to commit. Always with a reason, an owner and a next action.</p></div>
+    <div style="background:#fff;border:1px solid var(--line);padding:7mm"><div class="k" style="color:var(--gold);margin-bottom:3mm">Validate</div><p class="p" style="font-size:12.5px">Evidence gap. Test before investment. Never colour-only.</p></div>
+    <div style="background:#fff;border:1px solid var(--line);padding:7mm"><div class="k" style="color:var(--rust);margin-bottom:3mm">Hold</div><p class="p" style="font-size:12.5px">Not now. Readiness or economics do not support a move.</p></div>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>11</span></div>
+</section>
+
+<!-- 12 ASCENT -->
+<section class="spread navy">
+  <div class="hdr"><span class="k" style="color:#7BA0FF">12  /  Ascent visuals</span><span class="wm-mini">AInatiV</span></div>
+  <h1 class="h1" style="position:absolute;top:32mm;left:16mm;font-size:40px">Show the method.<br>Do not fake a platform.</h1>
+  <p class="lede" style="position:absolute;top:78mm;left:16mm;max-width:120mm">Build illustrative consulting deliverables from the real method. Label them “Illustrative Ascent output” until anonymised client material is approved.</p>
+  <ol style="position:absolute;top:32mm;left:156mm;right:16mm;list-style:none;display:flex;flex-direction:column;gap:5mm">
+    <li style="display:grid;grid-template-columns:14mm 1fr;gap:3mm;align-items:baseline"><span class="k" style="color:#7BA0FF">01</span><span style="font-weight:700;font-size:16px">Opportunity portfolio</span></li>
+    <li style="display:grid;grid-template-columns:14mm 1fr;gap:3mm;align-items:baseline"><span class="k" style="color:#7BA0FF">02</span><span style="font-weight:700;font-size:16px">Use-case dossier</span></li>
+    <li style="display:grid;grid-template-columns:14mm 1fr;gap:3mm;align-items:baseline"><span class="k" style="color:#7BA0FF">03</span><span style="font-weight:700;font-size:16px">Evidence panel</span></li>
+    <li style="display:grid;grid-template-columns:14mm 1fr;gap:3mm;align-items:baseline"><span class="k" style="color:#7BA0FF">04</span><span style="font-weight:700;font-size:16px">Economics view — never a guaranteed return</span></li>
+    <li style="display:grid;grid-template-columns:14mm 1fr;gap:3mm;align-items:baseline"><span class="k" style="color:#7BA0FF">05</span><span style="font-weight:700;font-size:16px">Readiness map</span></li>
+    <li style="display:grid;grid-template-columns:14mm 1fr;gap:3mm;align-items:baseline"><span class="k" style="color:#7BA0FF">06</span><span style="font-weight:700;font-size:16px">Decision roadmap</span></li>
+  </ol>
+  <div class="ftr"><span>AInatiV brand book</span><span>12</span></div>
+</section>
+
+<!-- 13 MOTION + PAGES -->
+<section class="spread">
+  <div class="hdr"><span class="k">13  /  Motion & pages</span><span class="wm-mini"><span style="color:var(--blue)">AI</span>nati<span style="color:var(--blue)">V</span></span></div>
+  <h1 class="h1" style="position:absolute;top:30mm;left:16mm;font-size:36px">Three systems. Seven pages.</h1>
+  <div style="position:absolute;top:58mm;left:16mm;width:128mm;display:flex;flex-direction:column;gap:7mm">
+    <div><div class="k" style="margin-bottom:2mm">01  Home</div><p style="font-weight:700;font-size:16px;margin-bottom:1.5mm">Cinematic resolve</p><p class="p" style="font-size:12.5px;color:var(--muted)">Scattered evidence resolves into pursue / validate / hold in 6–8 seconds. Readable without waiting.</p></div>
+    <div><div class="k" style="margin-bottom:2mm">02  Ascent</div><p style="font-weight:700;font-size:16px;margin-bottom:1.5mm">Pinned chapters</p><p class="p" style="font-size:12.5px;color:var(--muted)">One visual stays pinned while context, evidence, economics and decision advance.</p></div>
+    <div><div class="k" style="margin-bottom:2mm">03  Trust</div><p style="font-weight:700;font-size:16px;margin-bottom:1.5mm">Governance reveal</p><p class="p" style="font-size:12.5px;color:var(--muted)">Ownership, evidence and review cards rise into place. Every card exists without motion.</p></div>
+  </div>
+  <div style="position:absolute;top:58mm;left:156mm;right:16mm">
+    <div class="k" style="margin-bottom:5mm">The seven pages</div>
+    <div style="display:flex;flex-direction:column">
+      <div style="padding:4.2mm 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between"><b>Home</b><span style="color:var(--muted);font-size:12px">Earn the shortlist</span></div>
+      <div style="padding:4.2mm 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between"><b>Ascent</b><span style="color:var(--muted);font-size:12px">Most concrete page</span></div>
+      <div style="padding:4.2mm 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between"><b>Implementation</b><span style="color:var(--muted);font-size:12px">Decision to operation</span></div>
+      <div style="padding:4.2mm 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between"><b>Governance & Trust</b><span style="color:var(--muted);font-size:12px">No fake badges</span></div>
+      <div style="padding:4.2mm 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between"><b>Use Cases</b><span style="color:var(--muted);font-size:12px">Illustrative until proof</span></div>
+      <div style="padding:4.2mm 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between"><b>About</b><span style="color:var(--muted);font-size:12px">Real people</span></div>
+      <div style="padding:4.2mm 0;display:flex;justify-content:space-between"><b>Contact</b><span style="color:var(--muted);font-size:12px">Quiet, serious form</span></div>
+    </div>
+  </div>
+  <div class="ftr"><span>AInatiV brand book</span><span>13</span></div>
+</section>
+
+<!-- 14 CREDIBILITY / CLOSE -->
+<section class="spread navy">
+  <div class="hdr"><span class="k" style="color:#7BA0FF">14  /  Credibility</span><span class="wm-mini">AInatiV</span></div>
+  <h1 class="h1" style="position:absolute;top:36mm;left:16mm;font-size:44px">Truth is part of<br>the identity.</h1>
+  <div style="position:absolute;top:96mm;left:16mm;right:16mm;display:grid;grid-template-columns:1fr 1fr;gap:8mm 16mm">
+    <p style="color:rgba(255,255,255,.86);font-size:16px;line-height:1.45"><span class="k" style="color:#7BA0FF;display:block;margin-bottom:2mm">01</span>No invented logos, results, certifications or platform screens.</p>
+    <p style="color:rgba(255,255,255,.86);font-size:16px;line-height:1.45"><span class="k" style="color:#7BA0FF;display:block;margin-bottom:2mm">02</span>No ISO 42001 implied as a certification we hold.</p>
+    <p style="color:rgba(255,255,255,.86);font-size:16px;line-height:1.45"><span class="k" style="color:#7BA0FF;display:block;margin-bottom:2mm">03</span>Governance service is not AInatiV’s own security facts.</p>
+    <p style="color:rgba(255,255,255,.86);font-size:16px;line-height:1.45"><span class="k" style="color:#7BA0FF;display:block;margin-bottom:2mm">04</span>Fox IT heritage only with dual-approved attributed wording.</p>
+  </div>
+  <p class="serif" style="position:absolute;bottom:22mm;left:16mm;font-size:28px;color:#7BA0FF">From AI Ideas To Value.</p>
+  <div class="ftr"><span>AInatiV brand book</span><span>14</span></div>
+</section>
+
+</body>
+</html>

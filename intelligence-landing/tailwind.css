@@ -1,0 +1,24 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "./components";
+
+@theme inline {
+  --color-background: #f2f6fa;
+  --color-foreground: #07111f;
+  --color-card: #0c192a;
+  --color-muted: #15243a;
+  --color-muted-foreground: #b2becc;
+  --color-border: #344150;
+  --color-primary: #1257ff;
+  --color-primary-foreground: #f2f6fa;
+  --color-card-foreground: #f2f6fa;
+  --color-secondary: #e6ece7;
+  --color-secondary-foreground: #075b4c;
+  --color-destructive: #b42318;
+  --color-destructive-foreground: #fff;
+  --color-input: #ced5d6;
+  --color-accent: #e6ece7;
+  --color-accent-foreground: #075b4c;
+  --color-ring: #1257ff;
+}

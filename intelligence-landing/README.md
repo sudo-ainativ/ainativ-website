@@ -23,3 +23,18 @@ Deploy the generated `dist/` directory to a static host.
 - `assets/`: images and videos bundled by Vite.
 
 Existing `?mockup=4` and `?bg=signal` preview options remain supported.
+
+## UI components
+
+New reusable UI components live in `components/ui/`, with `@/` resolving to
+this app directory. This is the shadcn-compatible location configured in
+`components.json`; it keeps component imports consistent with registry examples.
+Existing pages remain JavaScript/JSX. New `.tsx` components use `tsconfig.json`.
+Run `npx tsc --noEmit` to check them.
+
+Tailwind CSS 4 is integrated through `@tailwindcss/vite` and `tailwind.css`.
+Its global reset is intentionally omitted to preserve the existing plain-CSS
+pages. The app's shared styles remain in `styles.css`, with page-specific CSS
+beside each page. Brand tokens for new utilities live in `tailwind.css`.
+Use `npx shadcn@latest add <component>` from this directory for additional
+registry components; no shadcn initialization is needed for the current setup.

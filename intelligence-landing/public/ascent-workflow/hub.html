@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ascent · How it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#07111f; --muted:#536172; --paper:#f5f6f3; --line:#ced5d6; --blue:#1257ff; --green:#075b4c; --amber:#95601b;
+    --fund-bg:#e9f3ee; --prove-bg:#edf2ff; --non-bg:#edf0f2; --est-bg:#f6efe4;
+    --sans:"DM Sans",Arial,sans-serif; --serif:"Instrument Serif",Georgia,serif; --mono:"IBM Plex Mono",monospace; --ease:cubic-bezier(.22,1,.36,1); }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; overflow:hidden; color:var(--ink); font-family:var(--sans);
+    background:radial-gradient(circle, #d3dad6 1px, transparent 1.3px) 0 0 / 22px 22px, var(--paper); }
+  #stage { position:absolute; width:1600px; height:900px; transform-origin:0 0; }
+  #fx { position:absolute; inset:0; width:1600px; height:900px; overflow:visible; }
+  .tile { position:absolute; left:0; top:0; width:52px; height:52px; border-radius:12px; background:#fff; display:grid; place-items:center;
+    box-shadow:0 1px 2px rgba(7,17,31,.06), 0 8px 20px -10px rgba(7,17,31,.25); z-index:2; }
+  .tile svg { width:30px; height:30px; }
+  .grp { position:absolute; border-radius:14px; border:1.5px solid; opacity:0; transition:opacity .6s; }
+  .grp .gl { position:absolute; left:-1.5px; top:-34px; font:500 11px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; padding:7px 10px; border-radius:7px; border:1.5px solid; }
+  .on { opacity:1 !important; }
+  .g0 { background:var(--prove-bg); border-color:#b9cbff; color:var(--blue); }
+  .g1 { background:var(--fund-bg); border-color:#a9d3c4; color:var(--green); }
+  .g2 { background:var(--est-bg); border-color:#e2c9a0; color:var(--amber); }
+  .g3 { background:var(--non-bg); border-color:#c6cfd6; color:#36414b; }
+  .grp .gl { background:inherit; border-color:inherit; }
+  .more { position:absolute; top:12px; width:52px; height:52px; border-radius:12px; border:1.5px dashed currentColor; display:grid; place-items:center;
+    font:300 26px/1 var(--sans); background:rgba(255,255,255,.55); }
+  .dots { position:absolute; right:12px; top:0; height:100%; display:flex; align-items:center; font:500 22px/1 var(--sans); letter-spacing:.05em; }
+  #hub { position:absolute; left:680px; top:370px; width:160px; height:160px; border-radius:36px; background:var(--blue); display:grid; place-items:center;
+    box-shadow:0 24px 50px -16px rgba(18,87,255,.55); transform:scale(0); transition:transform .8s var(--ease); z-index:3; }
+  #hub.on { transform:scale(1); }
+  #hub img { width:92px; height:92px; filter:brightness(0) invert(1); }
+  #hub.busy img { animation:beat 1.3s ease-in-out infinite; }
+  @keyframes beat { 50% { transform:scale(1.07); } }
+  #hub::after { content:""; position:absolute; inset:-12px; border-radius:46px; border:1.5px solid var(--blue); opacity:0; }
+  #hub.busy::after { animation:ring 1.6s ease-out infinite; }
+  @keyframes ring { from { opacity:.5; transform:scale(.92); } to { opacity:0; transform:scale(1.2); } }
+  .hl { position:absolute; left:680px; top:548px; width:160px; text-align:center; font:500 11px var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); opacity:0; transition:opacity .6s; }
+  .card { position:absolute; left:1020px; width:290px; height:64px; border-radius:14px; background:#fff; display:flex; align-items:center; gap:12px; padding:0 14px 0 18px;
+    box-shadow:0 1px 2px rgba(7,17,31,.05), 0 10px 24px -14px rgba(7,17,31,.3); opacity:0; transform:translateX(-14px);
+    transition:opacity .5s var(--ease), transform .6s var(--ease), top .9s cubic-bezier(.65,0,.35,1); z-index:2; }
+  .card.on { transform:none; }
+  .card h4 { flex:1; font-weight:500; font-size:15px; }
+  .card .sc { font:400 24px var(--serif); color:var(--muted); width:30px; text-align:right; }
+  .tag { font:500 10px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; padding:7px 0; width:76px; text-align:center; border-radius:99px;
+    opacity:0; transform:scale(.7); transition:.4s var(--ease); }
+  .ranked .tag { opacity:1; transform:none; }
+  .f { background:var(--fund-bg); color:var(--green); } .p { background:var(--prove-bg); color:var(--blue); } .n { background:var(--non-bg); color:var(--muted); }
+  .card.fund { box-shadow:0 0 0 1.5px var(--green), 0 14px 30px -14px rgba(7,91,76,.5); }
+  #vx { position:absolute; left:1356px; top:226px; width:200px; border-radius:18px; background:#fff; color:var(--ink); border:1.5px solid #a9d3c4; padding:18px;
+    opacity:0; transform:translateY(10px); transition:opacity .6s var(--ease), transform .7s var(--ease); z-index:2; box-shadow:0 1px 2px rgba(7,17,31,.05), 0 18px 40px -20px rgba(7,91,76,.45); }
+  #vx.on { transform:none; }
+  #vx .k { font:500 10px var(--mono); letter-spacing:.14em; color:var(--green); }
+  #vx .r { margin-top:14px; opacity:0; transition:opacity .5s; } #vx .r.on { opacity:1; }
+  #vx .rl { font:400 9.5px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  #vx .rv { font:400 22px/1.2 var(--serif); margin-top:3px; }
+  #vx s { color:#9aa5b1; font-size:17px; } #vx b { font-weight:400; color:var(--green); }
+  .ln { fill:none; stroke-width:1.6; }
+  .chaos { stroke:#c98a3a; stroke-width:1.3; }
+  .ord { stroke:var(--blue); stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.2s var(--ease); }
+  .ord.dash { stroke-dasharray:none; }
+  .ord.on { stroke-dashoffset:0; }
+  .pk { fill:var(--blue); opacity:0; }
+  #all { transition:opacity .8s; } #all.out { opacity:0; }
+  .static #stage *, .static #stage *::after { transition:none !important; animation:none !important; }
+  #playback { position:fixed; left:12px; bottom:max(12px, env(safe-area-inset-bottom)); z-index:10;
+    min-height:44px; padding:10px 14px; border:1px solid var(--muted); border-radius:8px;
+    background:var(--paper); color:var(--ink); font:500 16px/1.25 var(--sans); cursor:pointer; }
+  #playback:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
+  #disclosure { position:fixed; right:12px; bottom:max(12px, env(safe-area-inset-bottom)); z-index:10;
+    max-width:calc(100vw - 200px); padding:6px 8px; border-radius:4px; background:var(--paper);
+    color:var(--muted); font:400 12px/1.4 var(--sans); text-align:right; }
+  @media (max-width:360px) { #disclosure { max-width:calc(100vw - 24px); bottom:72px; } }
+</style>
+</head>
+<body>
+<div id="stage"><div id="all">
+  <svg id="fx" viewBox="0 0 1600 900"><g id="chaos"></g><g id="ord"></g><g id="pks"></g></svg>
+  <div id="groups"></div><div id="tiles"></div>
+  <div id="hub"><img src="assets/mark.svg" alt="AInatiV"></div><div class="hl" id="hl">AInatiV · Ascent</div>
+  <div id="cards"></div>
+  <div id="vx"><div class="k">VERTEX</div>
+    <div class="r"><div class="rl">Run cost / yr</div><div class="rv"><s>$1.36M</s> → <b>$0.52M</b></div></div>
+    <div class="r"><div class="rl">Cycle time</div><div class="rv"><s>6.5d</s> → <b>1.2d</b></div></div>
+    <div class="r"><div class="rl">Build · payback</div><div class="rv">$210k · <b>3 mo</b></div></div>
+  </div>
+</div></div>
+<button id="playback" type="button" aria-controls="stage">Pause animation</button>
+<p id="disclosure">Illustrative scores and economics, not client results.</p>
+<script>
+const ICON = {
+  salesforce: `<svg viewBox="0 0 40 40"><g fill="#00A1E0"><circle cx="15" cy="18" r="7"/><circle cx="23" cy="15" r="7.5"/><circle cx="29" cy="21" r="6"/><circle cx="12" cy="24" r="5"/><circle cx="21" cy="24" r="6"/></g></svg>`,
+  hubspot: `<svg viewBox="0 0 40 40" fill="none" stroke="#FF7A59" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="23" r="6"/><path d="M24 17V9M10 11l9 8M14 32l5-4"/><circle cx="24" cy="8" r="2.5" fill="#FF7A59" stroke="none"/><circle cx="9" cy="10" r="2.5" fill="#FF7A59" stroke="none"/></svg>`,
+  zoho: `<svg viewBox="0 0 40 40"><rect x="3" y="13" width="8" height="14" rx="2" fill="#E42527" transform="rotate(-8 7 20)"/><rect x="12" y="12" width="8" height="15" rx="2" fill="#089949" transform="rotate(6 16 20)"/><rect x="21" y="13" width="8" height="14" rx="2" fill="#226DB4" transform="rotate(-6 25 20)"/><rect x="30" y="13" width="7" height="14" rx="2" fill="#F9B21D" transform="rotate(8 33 20)"/></svg>`,
+  sap: `<svg viewBox="0 0 40 40"><path d="M3 11h34L24 29H3z" fill="#0FAAFF"/><text x="5" y="25" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#fff">SAP</text></svg>`,
+  oracle: `<svg viewBox="0 0 40 40"><rect x="4" y="12" width="32" height="16" rx="8" fill="none" stroke="#F80000" stroke-width="4"/></svg>`,
+  quickbooks: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#2CA01C"/><text x="20" y="25.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#fff">qb</text></svg>`,
+  workday: `<svg viewBox="0 0 40 40"><path d="M9 17a11 11 0 0 1 22 0" fill="none" stroke="#F38B00" stroke-width="3.5" stroke-linecap="round"/><text x="20" y="32" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="16" fill="#005CB9">w</text></svg>`,
+  adp: `<svg viewBox="0 0 40 40"><text x="20" y="26" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-style="italic" font-weight="900" font-size="15" fill="#D0271D">ADP</text></svg>`,
+  gusto: `<svg viewBox="0 0 40 40"><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="14" fill="#F45D48">gusto</text></svg>`,
+  slack: `<svg viewBox="0 0 40 40"><g stroke-linecap="round" stroke-width="5.5"><path d="M16 7v12" stroke="#36C5F0"/><path d="M7 24h12" stroke="#2EB67D"/><path d="M24 33V21" stroke="#E01E5A"/><path d="M33 16H21" stroke="#ECB22E"/></g><circle cx="9.5" cy="16" r="2.8" fill="#36C5F0"/><circle cx="16" cy="30.5" r="2.8" fill="#2EB67D"/><circle cx="30.5" cy="24" r="2.8" fill="#E01E5A"/><circle cx="24" cy="9.5" r="2.8" fill="#ECB22E"/></svg>`,
+  teams: `<svg viewBox="0 0 40 40"><circle cx="29" cy="12" r="4.5" fill="#7B83EB"/><rect x="21" y="17" width="15" height="14" rx="5" fill="#7B83EB"/><rect x="4" y="9" width="21" height="21" rx="4" fill="#5059C9"/><path d="M9 15h11M14.5 15v11" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+  linear: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#5E6AD2"/><path d="M7 25L15 33M6 18L22 34M8 12L28 32" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  jira: `<svg viewBox="0 0 40 40" fill="none" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M20 6l13 13-13 13" stroke="#0052CC"/><path d="M20 13l-6 6 6 6" stroke="#2684FF"/></svg>`,
+};
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const NS = "http://www.w3.org/2000/svg";
+const svg = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.append(e); return e; };
+const stage = $("#stage");
+function fit() { const s = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `scale(${s})`;
+  stage.style.left = (innerWidth - 1600 * s) / 2 + "px"; stage.style.top = (innerHeight - 900 * s) / 2 + "px"; }
+addEventListener("resize", fit); fit();
+
+/* groups on the left, tiles that fly into them */
+const GROUPS = [["CRM", ["salesforce", "hubspot", "zoho"]], ["ERP & Finance", ["sap", "oracle", "quickbooks"]],
+                ["HR", ["workday", "adp", "gusto"]], ["Collaboration", ["slack", "teams", "linear", "jira"]]];
+const GX = 110, GY = [150, 340, 530, 720], T = 52, GAP = 10, PAD = 12;
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const tiles = [], anchors = [];
+GROUPS.forEach(([name, keys], g) => {
+  const w = (keys.length + 1) * (T + GAP) - GAP + PAD * 2 + 30, h = T + PAD * 2, y = GY[g];
+  const box = document.createElement("div"); box.className = `grp g${g}`;
+  Object.assign(box.style, { left: GX + "px", top: y + "px", width: w + "px", height: h + "px" });
+  box.innerHTML = `<span class="gl">${name}</span><span class="more" style="left:${PAD + keys.length * (T + GAP)}px">+</span><span class="dots">…</span>`; $("#groups").append(box);
+  anchors.push([GX + w, y + h / 2]);
+  keys.forEach((k, j) => {
+    const el = document.createElement("div"); el.className = "tile"; el.innerHTML = ICON[k]; $("#tiles").append(el);
+    tiles.push({ el, home: [GX + PAD + j * (T + GAP), y + PAD], from: [120 + rnd() * 1300, 110 + rnd() * 650], rot: (rnd() - .5) * 34, d: rnd() * 600 });
+  });
+});
+/* tangled lines between scattered tiles */
+const chaos = [];
+for (let k = 0; k < 11; k++) {
+  const a = tiles[(k * 5) % tiles.length], b = tiles[(k * 7 + 3) % tiles.length];
+  chaos.push({ a, b, p: svg("path", { class: "ln chaos", "stroke-dasharray": k % 2 ? "5 5" : "none" }, $("#chaos")), bend: (rnd() - .5) * 420 });
+}
+/* ordered wires */
+const HX = 680, HY = 450, wires = [];
+anchors.forEach(([x, y], g) => {
+  const ty = HY - 36 + g * 24, m = (x + HX) / 2;
+  wires.push(svg("path", { class: "ln ord" + (g % 2 ? "" : ""), d: `M${x} ${y} C${m} ${y} ${m} ${ty} ${HX} ${ty}`, pathLength: 1 }, $("#ord")));
+});
+const OPPS = [["Invoice exceptions", 88, "f", "Fund", 1], ["Ticket triage", 74, "p", "Prove", 2], ["Customer assistant", 41, "n", "Non-fund", 3], ["Sales handovers", 66, "p", "Prove", 0]];
+const CY = [264, 354, 444, 534], cards = [], fan = [];
+OPPS.forEach(([name, sc, c, label, init], k) => {
+  const el = document.createElement("div"); el.className = "card";
+  el.innerHTML = `<h4>${name}</h4><span class="sc">${sc}</span><span class="tag ${c}">${label}</span>`;
+  el.style.top = CY[init] + "px"; $("#cards").append(el); cards.push({ el, init, rank: k });
+});
+CY.forEach((y, k) => fan.push(svg("path", { class: "ln ord", d: `M840 ${HY - 24 + k * 16} C930 ${HY - 24 + k * 16} 930 ${y + 32} 1020 ${y + 32}`, pathLength: 1 }, $("#ord"))));
+const toVx = svg("path", { class: "ln ord", d: "M1310 296 C1334 296 1334 296 1356 296", pathLength: 1 }, $("#ord"));
+
+/* packets */
+const packets = [];
+function stream(paths, t0, t1, every, dur, shape) {
+  for (let t = t0, k = 0; t < t1; t += every, k++) {
+    const path = paths[k % paths.length];
+    const el = shape === "d" && k % 3 === 1 ? svg("rect", { width: 7, height: 7, class: "pk" }, $("#pks")) : svg("circle", { r: 3.5, class: "pk" }, $("#pks"));
+    packets.push({ el, path, t, dur });
+  }
+}
+stream(wires, 4300, 7600, 140, 900, "d");
+stream(fan, 7000, 8600, 160, 600, "c");
+stream([toVx], 9300, 9700, 200, 300, "c");
+
+/* timeline */
+const ease = (u) => u < 0 ? 0 : u > 1 ? 1 : 1 - Math.pow(1 - u, 3);
+const steps = []; const at = (t, f) => steps.push([t, f]);
+at(2600, () => $$(".grp").forEach((g) => g.classList.add("on")));
+at(3500, () => { $("#hub").classList.add("on"); $("#hl").classList.add("on"); });
+wires.forEach((w, k) => at(3900 + k * 120, () => w.classList.add("on")));
+at(4300, () => $("#hub").classList.add("busy"));
+fan.forEach((w, k) => at(6700 + k * 100, () => w.classList.add("on")));
+cards.forEach((c, k) => at(7000 + k * 180, () => c.el.classList.add("on")));
+at(8000, () => { $("#cards").classList.add("ranked"); cards.forEach((c) => c.el.style.top = CY[c.rank] + "px"); });
+at(8600, () => { $("#hub").classList.remove("busy"); cards[0].el.classList.add("fund"); });
+at(9200, () => toVx.classList.add("on"));
+at(9500, () => $("#vx").classList.add("on"));
+$$("#vx .r").forEach((r, k) => at(9900 + k * 350, () => r.classList.add("on")));
+at(14600, () => $("#all").classList.add("out"));
+steps.sort((a, b) => a[0] - b[0]);
+const LOOP = 15500;
+
+function reset() {
+  $$(".on, .busy, .fund, .ranked, .out").forEach((e) => e.classList.remove("on", "busy", "fund", "ranked", "out"));
+  cards.forEach((c) => c.el.style.top = CY[c.init] + "px");
+}
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let paused = motion.matches, staticComplete = motion.matches;
+let t0 = performance.now(), i = 0, elapsed = staticComplete ? 12000 : 0, raf = null;
+let frozenAnimations = [];
+function render(t) {
+  while (i < steps.length && steps[i][0] <= t) steps[i++][1]();
+  // tiles: scattered, drifting, then snapping home between 1.0s and 2.8s
+  const pos = tiles.map((tl) => {
+    const u = ease((t - 1000 - tl.d) / 1300), wob = 1 - u;
+    const fx = tl.from[0] + Math.sin(t / 700 + tl.d) * 8 * wob, fy = tl.from[1] + Math.cos(t / 800 + tl.d) * 8 * wob;
+    const x = fx + (tl.home[0] - fx) * u, y = fy + (tl.home[1] - fy) * u;
+    tl.el.style.transform = `translate(${x}px, ${y}px) rotate(${tl.rot * wob}deg)`;
+    tl.el.style.opacity = Math.min(1, t / 400);
+    return [x + T / 2, y + T / 2];
+  });
+  const fade = 1 - ease((t - 900) / 900);
+  chaos.forEach((c) => {
+    const [x1, y1] = pos[tiles.indexOf(c.a)], [x2, y2] = pos[tiles.indexOf(c.b)], mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + c.bend;
+    c.p.setAttribute("d", `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`); c.p.style.opacity = fade * Math.min(1, t / 400);
+  });
+  packets.forEach((p) => {
+    const u = (t - p.t) / p.dur;
+    if (u < 0 || u > 1) { p.el.style.opacity = 0; return; }
+    const q = p.path.getPointAtLength(u * p.path.getTotalLength());
+    if (p.el.tagName === "rect") p.el.setAttribute("transform", `translate(${q.x - 3.5} ${q.y - 3.5}) rotate(45 3.5 3.5)`);
+    else { p.el.setAttribute("cx", q.x); p.el.setAttribute("cy", q.y); }
+    p.el.style.opacity = 1;
+  });
+}
+function frame(now) {
+  raf = null;
+  if (paused || document.hidden) return;
+  elapsed = now - t0;
+  if (elapsed > LOOP) { reset(); t0 = now; elapsed = 0; i = 0; }
+  render(elapsed);
+  raf = requestAnimationFrame(frame);
+}
+function syncPlayback() {
+  $("#playback").textContent = paused ? "Play animation" : "Pause animation";
+  if (paused || document.hidden) {
+    if (raf !== null) {
+      cancelAnimationFrame(raf);
+      raf = null;
+    }
+    // Freeze CSS transitions and the hub's pulse along with the RAF timeline.
+    for (const animation of stage.getAnimations({ subtree: true })) {
+      if (animation.playState === "running") { animation.pause(); frozenAnimations.push(animation); }
+    }
+  } else if (raf === null) {
+    t0 = performance.now() - elapsed;
+    frozenAnimations.forEach((animation) => animation.play());
+    frozenAnimations = [];
+    raf = requestAnimationFrame(frame);
+  }
+}
+function showComplete() {
+  paused = true;
+  staticComplete = true;
+  document.body.classList.add("static");
+  frozenAnimations.forEach((animation) => animation.cancel());
+  frozenAnimations = [];
+  reset(); i = 0; elapsed = 12000;
+  render(elapsed);
+  syncPlayback();
+}
+$("#playback").addEventListener("click", () => {
+  paused = !paused;
+  if (!paused && staticComplete) {
+    reset(); i = 0; elapsed = 0;
+    render(elapsed);
+    // Commit the reset without transitions before starting an explicit replay.
+    void stage.offsetWidth;
+    document.body.classList.remove("static");
+    staticComplete = false;
+  }
+  syncPlayback();
+});
+document.addEventListener("visibilitychange", syncPlayback);
+motion.addEventListener("change", () => { if (motion.matches) showComplete(); });
+if (staticComplete) showComplete();
+else { render(elapsed); syncPlayback(); }
+</script>
+</body>
+</html>

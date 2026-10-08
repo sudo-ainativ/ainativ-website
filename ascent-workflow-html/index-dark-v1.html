@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ascent · How it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #07111f; --card: #0c1828; --card2: #101f33; --edge: #22324a; --edge2: #2c3e58; --track: #1a2a40;
+    --teal: #16a996; --blue: #3d8be0; --grey: #4a5a72; --white: #f2f6fa; --muted: #9aa9bc; --dim: #5f7088; --soft: #7d8da3;
+    --sans: "DM Sans", system-ui, sans-serif; --serif: "Instrument Serif", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --ease: cubic-bezier(.32, .72, 0, 1); --inout: cubic-bezier(.65, 0, .35, 1);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--navy); overflow: hidden; }
+  #stage { position: absolute; width: 1920px; height: 1080px; transform-origin: 0 0; color: var(--white); font-family: var(--sans); }
+  .abs { position: absolute; }
+  .mono { font-family: var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+  .serif { font-family: var(--serif); font-weight: 400; }
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--ease), transform .7s var(--ease); }
+  .reveal.on { opacity: 1; transform: none; }
+
+  /* header and stepper */
+  .kicker { left: 64px; top: 48px; font-size: 14px; color: var(--teal); }
+  .illus { right: 64px; top: 50px; font-size: 13px; color: var(--dim); }
+  h1 { position: absolute; left: 64px; top: 70px; font-size: 48px; line-height: 1.1; }
+  .step { top: 150px; height: 40px; }
+  .step .lab { font-size: 13px; opacity: .4; transition: opacity .4s; }
+  .step .lab b { color: var(--teal); font-weight: 500; margin-right: 18px; }
+  .step.on .lab { opacity: 1; }
+  .step .rail { position: absolute; left: 0; right: 0; top: 30px; height: 2px; background: var(--edge); }
+  .step .prog { height: 100%; width: 0; background: var(--teal); }
+
+  #content { transition: opacity .8s; }
+  #content.out { opacity: 0; }
+
+  /* sources */
+  .group { left: 64px; width: 360px; height: 183px; background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 20px 22px;
+          opacity: 0; transform: translateY(18px); transition: opacity .6s var(--ease), transform .7s var(--ease); }
+  .group.on { opacity: 1; transform: none; }
+  .group .gl { font-size: 12px; color: var(--muted); }
+  .group .ro { position: absolute; right: 22px; top: 22px; font-size: 10px; color: var(--dim); }
+  .tiles { display: flex; gap: 14px; margin-top: 16px; }
+  .tile { width: 60px; height: 60px; border-radius: 14px; background: var(--white); display: grid; place-items: center;
+          opacity: 0; transform: scale(.6); transition: opacity .4s var(--ease), transform .5s var(--ease); transition-delay: calc(var(--k) * 90ms + 200ms); }
+  .tile svg { width: 38px; height: 38px; }
+  .group.on .tile { opacity: 1; transform: none; }
+  .group.live .tile { animation: blip 2.4s var(--ease) infinite; animation-delay: calc(var(--k) * 300ms); }
+  @keyframes blip { 0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(22,169,150,0); } 80% { box-shadow: 0 0 0 4px rgba(22,169,150,.35); } }
+  .group .desc { position: absolute; left: 22px; bottom: 20px; font-size: 13px; color: var(--soft); }
+  .port { position: absolute; right: -6px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: var(--navy); border: 2px solid var(--teal); }
+
+  /* Ascent core */
+  #core { left: 584px; top: 200px; width: 320px; height: 780px; background: var(--card); border: 1px solid var(--edge); border-radius: 20px;
+          opacity: .45; transition: opacity .7s, border-color .7s, box-shadow .7s; }
+  #core.on { opacity: 1; border-color: var(--teal); box-shadow: 0 0 60px -20px rgba(22,169,150,.45); }
+  .mark { position: absolute; left: 50%; top: 100px; width: 140px; height: 140px; margin: -70px 0 0 -70px; }
+  .mark .dash { animation: spin 24s linear infinite; transform-origin: 70px 70px; }
+  .mark .orbit { animation: spin 6s linear infinite reverse; transform-origin: 70px 70px; }
+  .mark .disc { transform-origin: 70px 70px; }
+  #core.busy .mark .disc { animation: pulse 1s var(--inout) infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 50% { transform: scale(1.09); } }
+  .core-name { position: absolute; width: 100%; text-align: center; top: 178px; font-size: 36px; }
+  .core-sub { position: absolute; width: 100%; text-align: center; top: 228px; font-size: 11px; color: var(--teal); }
+  .core-div { position: absolute; left: 24px; right: 24px; top: 262px; height: 1px; background: var(--edge); }
+  .pstep { position: absolute; left: 24px; right: 24px; height: 100px; opacity: .45; transition: opacity .4s; }
+  .pstep.on { opacity: 1; }
+  .pstep .st { position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--edge2); }
+  .pstep .ck { position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%; background: var(--teal);
+               transform: scale(.3); opacity: 0; transition: .35s var(--ease); display: grid; place-items: center; }
+  .pstep.done .ck { transform: none; opacity: 1; }
+  .pstep .t { position: absolute; left: 32px; top: 0; font-size: 17px; }
+  .pstep .s { position: absolute; left: 32px; top: 27px; font-size: 13px; color: var(--muted); }
+  .bar { position: absolute; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--teal); transform: scaleX(0); transform-origin: left; transition: transform var(--d, 1s) var(--ease); }
+  .on > .bar i, .bar.on i { transform: scaleX(var(--v, 1)); }
+  .pstep .bar { left: 32px; right: 0; top: 60px; }
+  .chips { position: absolute; left: 32px; top: 26px; display: flex; gap: 6px; }
+  .chip { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; padding: 4px 8px; border-radius: 11px; opacity: 0; transform: scale(.7); transition: .35s var(--ease); }
+  .chip.on { opacity: 1; transform: none; }
+  .core-foot { position: absolute; bottom: 26px; width: 100%; text-align: center; font-size: 12px; color: var(--dim); font-family: var(--mono); }
+
+  /* opportunities */
+  #opps { left: 984px; top: 200px; width: 400px; height: 780px; }
+  .oh .a { font-size: 13px; color: var(--teal); }
+  .oh .b { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .card { position: absolute; left: 0; width: 400px; height: 156px; background: var(--card); border: 1px solid var(--edge); border-radius: 16px; padding: 20px 22px;
+          top: calc(70px + var(--init) * 176px); opacity: 0; transform: translateX(-24px);
+          transition: top .9s var(--inout), opacity .5s var(--ease), transform .6s var(--ease), border-color .5s, box-shadow .5s; }
+  .card.on { opacity: 1; transform: none; }
+  #opps.sorted .card { top: calc(70px + var(--rank) * 176px); }
+  #opps.sorted .card.rise { z-index: 2; animation: nudge .9s var(--inout); }
+  @keyframes nudge { 50% { transform: translateX(18px); } }
+  .card.hot { border-color: var(--teal); box-shadow: 0 0 50px -18px rgba(22,169,150,.5); }
+  .card.mute { opacity: .6; }
+  .card .n { font-size: 25px; }
+  .card .src { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .card .rk { position: absolute; right: 22px; top: 24px; font-size: 13px; opacity: 0; transition: opacity .4s; }
+  .card .bar { left: 22px; right: 22px; top: 92px; }
+  .card .foot { position: absolute; left: 22px; right: 22px; bottom: 18px; display: flex; justify-content: space-between; align-items: center; opacity: 0; transition: opacity .4s; }
+  .pill { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; padding: 6px 13px; border-radius: 13px; }
+  .score { font-size: 12px; color: var(--muted); }
+  #opps.ranked .rk, #opps.ranked .foot { opacity: 1; }
+
+  /* VERTEX */
+  #vertex { left: 1440px; top: 200px; width: 416px; height: 780px; background: var(--card); border: 1px solid rgba(22,169,150,.4); border-radius: 20px; padding: 24px 26px;
+            opacity: 0; transform: translateX(24px); transition: opacity .7s var(--ease), transform .8s var(--ease); }
+  #vertex.on { opacity: 1; transform: none; }
+  .vk { font-size: 12px; color: var(--teal); }
+  .vt { font-size: 30px; margin-top: 8px; }
+  .vs { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .rule { height: 1px; background: var(--edge); margin: 14px 0 12px; }
+  .sec { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--dim); }
+  .key { font-family: var(--sans); text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--muted); display: flex; gap: 14px; }
+  .key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; background: var(--grey); vertical-align: -1px; }
+  .key span.af::before { background: var(--teal); }
+  .metric { position: relative; height: 60px; margin-top: 10px; opacity: 0; transition: opacity .4s; }
+  .metric.on { opacity: 1; }
+  .metric .ml { font-size: 14px; }
+  .metric .bar { left: 0; width: 270px; height: 8px; border-radius: 4px; background: transparent; }
+  .metric .bar i { border-radius: 4px; }
+  .metric .b1 { top: 25px; } .metric .b1 i { background: var(--grey); }
+  .metric .b2 { top: 39px; }
+  .metric .v { position: absolute; right: 0; font-family: var(--mono); font-size: 12px; transform: translateY(-50%); opacity: 0; transition: opacity .3s; }
+  .metric .v1 { top: 29px; color: var(--muted); } .metric .v2 { top: 43px; color: var(--teal); }
+  .metric.sb .v1, .metric.sa .v2 { opacity: 1; }
+  .impl { position: relative; margin-top: 12px; height: 46px; opacity: 0; transition: opacity .4s; }
+  .impl.on { opacity: 1; }
+  .impl .big { position: absolute; right: 0; top: -6px; font-size: 30px; }
+  .impl .sub { font-size: 12px; color: var(--dim); margin-top: 4px; }
+  .result { margin-top: 16px; height: 128px; border-radius: 14px; background: rgba(22,169,150,.1); border: 1px solid rgba(22,169,150,.5);
+            display: grid; grid-template-columns: 1fr 1fr; opacity: 0; transform: translateY(12px) scale(.97); transition: .7s var(--ease); }
+  .result.on { opacity: 1; transform: none; }
+  .result > div { padding: 16px 20px; }
+  .result > div + div { border-left: 1px solid rgba(22,169,150,.25); margin: 16px 0; padding-top: 0; }
+  .result .k { font-size: 10px; color: var(--teal); }
+  .result .big { font-size: 40px; line-height: 1.15; margin-top: 4px; }
+  .result .sm { font-size: 12px; color: var(--muted); }
+  .vfoot { position: absolute; left: 26px; bottom: 22px; font-size: 11px; color: var(--dim); letter-spacing: .04em; text-transform: none; }
+
+  /* flow lines and packets */
+  #wires { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
+  .wire { fill: none; stroke: rgba(22,169,150,.6); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s var(--ease); }
+  .wire.on { stroke-dashoffset: 0; }
+  .pkt { fill: var(--teal); opacity: 0; }
+  .pkt-h { fill: none; stroke: rgba(22,169,150,.35); stroke-width: 1.5; opacity: 0; }
+
+  .snap, .snap * { transition: none !important; animation: none !important; }
+
+  /* caption */
+  .cap { left: 0; width: 1920px; top: 1020px; text-align: center; font-size: 19px; opacity: 0; transition: opacity .5s; }
+  .cap.on { opacity: 1; }
+  .cap b { font-family: var(--mono); font-weight: 500; color: var(--teal); margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs mono kicker">Ascent &nbsp;·&nbsp; How it works</div>
+  <div class="abs mono illus">Illustrative flow</div>
+  <h1 class="serif">From the tools you already run to a funded, proven use case</h1>
+
+  <div class="abs step" style="left:64px;width:360px"><div class="lab mono"><b>01</b>Discover</div><div class="rail"><div class="prog"></div></div></div>
+  <div class="abs step" style="left:584px;width:320px"><div class="lab mono"><b>02</b>Process</div><div class="rail"><div class="prog"></div></div></div>
+  <div class="abs step" style="left:984px;width:400px"><div class="lab mono"><b>03</b>Rank</div><div class="rail"><div class="prog"></div></div></div>
+  <div class="abs step" style="left:1440px;width:416px"><div class="lab mono"><b>04</b>Prove with VERTEX</div><div class="rail"><div class="prog"></div></div></div>
+
+  <div id="content">
+    <svg id="wires" viewBox="0 0 1920 1080"></svg>
+    <div id="groups"></div>
+
+    <div id="core" class="abs">
+      <svg class="mark" viewBox="0 0 140 140">
+        <circle class="dash" cx="70" cy="70" r="64" fill="none" stroke="rgba(22,169,150,.5)" stroke-width="1.5" stroke-dasharray="6 8"/>
+        <circle cx="70" cy="70" r="46" fill="none" stroke="#16a996" stroke-width="2"/>
+        <g class="disc"><circle cx="70" cy="70" r="30" fill="rgba(22,169,150,.2)" stroke="#16a996"/>
+          <path d="M58 77 L70 62 L82 77" fill="none" stroke="#f2f6fa" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g class="orbit"><circle cx="116" cy="70" r="4.5" fill="#16a996"/></g>
+      </svg>
+      <div class="core-name serif">Ascent</div>
+      <div class="core-sub mono">Use-case intelligence</div>
+      <div class="core-div"></div>
+      <div id="psteps"></div>
+      <div class="core-foot">Read-only access · nothing new to run</div>
+    </div>
+
+    <div id="opps" class="abs">
+      <div class="oh reveal"><div class="a mono">Use-case opportunities</div><div class="b">Ranked by value, readiness and cost to run</div></div>
+    </div>
+
+    <div id="vertex" class="abs">
+      <div class="vk mono">VERTEX &nbsp;·&nbsp; Funded case</div>
+      <div class="vt serif">Invoice exception handling</div>
+      <div class="vs">Before and after, with the full cost to build and run</div>
+      <div class="rule"></div>
+      <div class="sec mono">Performance <span class="key"><span>Before</span><span class="af">After</span></span></div>
+      <div id="metrics"></div>
+      <div class="rule"></div>
+      <div class="sec mono">Cost of ownership</div>
+      <div class="impl" id="impl"><div class="ml" style="font-size:14px">Implementation, one-time</div><div class="sub">Build, integration and change</div>
+        <div class="big serif" data-count="210" data-fmt="k">$0k</div></div>
+      <div class="metric" id="run"><div class="ml">Annual cost to run the process</div>
+        <div class="bar b1" style="--v:1"><i></i></div><div class="bar b2" style="--v:.38"><i></i></div>
+        <div class="v v1">$1.36M</div><div class="v v2">$0.52M</div></div>
+      <div class="result" id="result">
+        <div><div class="k mono">Net annual impact</div><div class="big serif" data-count="840" data-fmt="k">$0k</div><div class="sm">a year, after run costs</div></div>
+        <div><div class="k mono">Payback</div><div class="big serif" data-count="3" data-fmt="mo">0 months</div><div class="sm">on $210k to build</div></div>
+      </div>
+      <div class="vfoot mono">Before is measured · after is estimated</div>
+    </div>
+  </div>
+
+  <div class="abs cap"><b>Discover</b>· Ascent reads your CRM, ERP, HR and collaboration tools as read-only evidence.</div>
+  <div class="abs cap"><b>Process</b>· The work is mapped, every figure is tagged Measured, Sample or Estimated, then scored.</div>
+  <div class="abs cap"><b>Rank</b>· Use cases are ranked, and each one is marked Fund, Prove or Not fund.</div>
+  <div class="abs cap"><b>Prove with VERTEX</b>· Before-and-after performance, the cost to build, and the cost to run.</div>
+</div>
+
+<script>
+/* ---------- icons: simplified marks drawn inline ---------- */
+const ICON = {
+  salesforce: `<svg viewBox="0 0 40 40"><g fill="#00A1E0"><circle cx="15" cy="18" r="7"/><circle cx="23" cy="15" r="7.5"/><circle cx="29" cy="21" r="6"/><circle cx="12" cy="24" r="5"/><circle cx="21" cy="24" r="6"/></g></svg>`,
+  hubspot: `<svg viewBox="0 0 40 40" fill="none" stroke="#FF7A59" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="23" r="6"/><path d="M24 17V9M10 11l9 8M14 32l5-4"/><circle cx="24" cy="8" r="2.5" fill="#FF7A59" stroke="none"/><circle cx="9" cy="10" r="2.5" fill="#FF7A59" stroke="none"/></svg>`,
+  zoho: `<svg viewBox="0 0 40 40"><rect x="3" y="13" width="8" height="14" rx="2" fill="#E42527" transform="rotate(-8 7 20)"/><rect x="12" y="12" width="8" height="15" rx="2" fill="#089949" transform="rotate(6 16 20)"/><rect x="21" y="13" width="8" height="14" rx="2" fill="#226DB4" transform="rotate(-6 25 20)"/><rect x="30" y="13" width="7" height="14" rx="2" fill="#F9B21D" transform="rotate(8 33 20)"/></svg>`,
+  sap: `<svg viewBox="0 0 40 40"><path d="M3 11h34L24 29H3z" fill="#0FAAFF"/><text x="5" y="25" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#fff">SAP</text></svg>`,
+  oracle: `<svg viewBox="0 0 40 40"><rect x="4" y="12" width="32" height="16" rx="8" fill="none" stroke="#F80000" stroke-width="4"/></svg>`,
+  quickbooks: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#2CA01C"/><text x="20" y="25.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#fff">qb</text></svg>`,
+  workday: `<svg viewBox="0 0 40 40"><path d="M9 17a11 11 0 0 1 22 0" fill="none" stroke="#F38B00" stroke-width="3.5" stroke-linecap="round"/><text x="20" y="32" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="16" fill="#005CB9">w</text></svg>`,
+  adp: `<svg viewBox="0 0 40 40"><text x="20" y="26" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-style="italic" font-weight="900" font-size="15" fill="#D0271D">ADP</text></svg>`,
+  gusto: `<svg viewBox="0 0 40 40"><text x="20" y="25" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="15" fill="#F45D48">gusto</text></svg>`,
+  slack: `<svg viewBox="0 0 40 40"><g stroke-linecap="round" stroke-width="5.5"><path d="M16 7v12" stroke="#36C5F0"/><path d="M7 24h12" stroke="#2EB67D"/><path d="M24 33V21" stroke="#E01E5A"/><path d="M33 16H21" stroke="#ECB22E"/></g><g><circle cx="9.5" cy="16" r="2.8" fill="#36C5F0"/><circle cx="16" cy="30.5" r="2.8" fill="#2EB67D"/><circle cx="30.5" cy="24" r="2.8" fill="#E01E5A"/><circle cx="24" cy="9.5" r="2.8" fill="#ECB22E"/></g></svg>`,
+  teams: `<svg viewBox="0 0 40 40"><circle cx="29" cy="12" r="4.5" fill="#7B83EB"/><rect x="21" y="17" width="15" height="14" rx="5" fill="#7B83EB"/><rect x="4" y="9" width="21" height="21" rx="4" fill="#5059C9"/><path d="M9 15h11M14.5 15v11" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+  linear: `<svg viewBox="0 0 40 40"><defs><clipPath id="lc"><circle cx="20" cy="20" r="15"/></clipPath></defs><circle cx="20" cy="20" r="15" fill="#5E6AD2"/><g clip-path="url(#lc)" stroke="#fff" stroke-width="2.2"><path d="M0 22L18 40M0 14L26 40M0 6L34 40"/></g></svg>`,
+  jira: `<svg viewBox="0 0 40 40" fill="none" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"><path d="M20 6l13 13-13 13" stroke="#0052CC"/><path d="M20 13l-6 6 6 6" stroke="#2684FF"/></svg>`,
+  zendesk: `<svg viewBox="0 0 40 40" fill="#03363D"><path d="M6 12h14L6 30z"/><path d="M20 30h14L20 12z"/></svg>`,
+};
+
+const GROUPS = [
+  ["CRM", ["salesforce", "hubspot", "zoho"], "Accounts · pipeline · service cases"],
+  ["ERP and finance", ["sap", "oracle", "quickbooks"], "Invoices · exceptions · cycle times"],
+  ["HR and people", ["workday", "adp", "gusto"], "Roles · headcount · effort by team"],
+  ["Collaboration and work", ["slack", "teams", "linear", "jira"], "Tickets · threads · handoffs"],
+];
+const STEPS = [
+  ["Map the work", "Processes, owners and volumes"],
+  ["Tag the evidence", null],
+  ["Score every use case", "Value · VERTEX readiness · TCO"],
+  ["Rank the portfolio", "Fund · Prove · Not fund"],
+];
+// order in which cards first land (slot), then their rank
+const OPPS = [
+  { n: "Invoice exception handling", src: "From SAP, Oracle and Slack", v: "FUND", s: 88, init: 2 },
+  { n: "Service-desk ticket triage", src: "From Jira, Linear and Teams", v: "PROVE", s: 74, init: 0 },
+  { n: "Sales handover summaries", src: "From Salesforce, HubSpot and Slack", v: "PROVE", s: 66, init: 3 },
+  { n: "Customer-facing assistant", src: "From Zoho and Salesforce", v: "NOT FUND", s: 41, init: 1 },
+];
+const VC = { FUND: ["#16a996", "rgba(22,169,150,.16)"], PROVE: ["#3d8be0", "rgba(61,139,224,.16)"], "NOT FUND": ["#9aa9bc", "rgba(242,246,250,.07)"] };
+const METRICS = [
+  ["Cycle time per exception", "6.5 days", "1.2 days", 1, .19],
+  ["Manual touches per invoice", "9", "2", 1, .22],
+  ["Exceptions cleared per week", "420", "1,150", .37, 1],
+];
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const html = (s) => { const t = document.createElement("template"); t.innerHTML = s.trim(); return t.content.firstChild; };
+
+GROUPS.forEach(([label, icons, desc], g) => {
+  $("#groups").append(html(`<div class="abs group" style="top:${200 + g * 199}px">
+    <div class="gl mono">${label}</div><div class="ro mono">Read-only</div>
+    <div class="tiles">${icons.map((k, i) => `<div class="tile" style="--k:${i}" title="${k}">${ICON[k]}</div>`).join("")}</div>
+    <div class="desc">${desc}</div><div class="port"></div></div>`));
+});
+STEPS.forEach(([t, s], i) => {
+  const sub = s ? `<div class="s">${s}</div>` : `<div class="chips">
+      <span class="chip" style="color:#16a996;background:rgba(22,169,150,.15)">MEASURED</span>
+      <span class="chip" style="color:#3d8be0;background:rgba(61,139,224,.15)">SAMPLE</span>
+      <span class="chip" style="color:#9aa9bc;background:rgba(242,246,250,.08)">ESTIMATED</span></div>`;
+  $("#psteps").append(html(`<div class="pstep" style="top:${286 + i * 108}px">
+    <div class="st"></div><div class="ck"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.4 2.4 4.6-5" fill="none" stroke="#07111f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="t">${t}</div>${sub}<div class="bar" style="--d:1.1s"><i></i></div></div>`));
+});
+OPPS.forEach((o, k) => {
+  const [c, bg] = VC[o.v];
+  $("#opps").append(html(`<div class="card${o.init > k ? " rise" : ""}" style="--init:${o.init};--rank:${k}">
+    <div class="n serif">${o.n}</div><div class="src">${o.src}</div>
+    <div class="rk mono" style="color:${k ? "#9aa9bc" : "#16a996"}">#${k + 1}</div>
+    <div class="bar" style="--v:${o.s / 100};--d:1.2s"><i style="background:${o.v === "NOT FUND" ? "#4a5a72" : c}"></i></div>
+    <div class="foot"><span class="pill" style="color:${c};background:${bg}">${o.v}</span><span class="score mono">Score ${o.s}</span></div></div>`));
+});
+METRICS.forEach(([l, b, a, vb, va]) => {
+  $("#metrics").append(html(`<div class="metric"><div class="ml">${l}</div>
+    <div class="bar b1" style="--v:${vb}"><i></i></div><div class="bar b2" style="--v:${va}"><i></i></div>
+    <div class="v v1">${b}</div><div class="v v2">${a}</div></div>`));
+});
+
+/* ---------- stage scaling ---------- */
+const stage = $("#stage");
+function fit() {
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `scale(${s})`;
+  stage.style.left = (innerWidth - 1920 * s) / 2 + "px";
+  stage.style.top = (innerHeight - 1080 * s) / 2 + "px";
+}
+addEventListener("resize", fit); fit();
+
+/* ---------- wires ---------- */
+const NS = "http://www.w3.org/2000/svg", wires = $("#wires");
+function wire(x1, y1, x2, y2) {
+  const d = (x2 - x1) / 2, p = document.createElementNS(NS, "path");
+  p.setAttribute("d", `M${x1} ${y1} C${x1 + d} ${y1} ${x2 - d} ${y2} ${x2} ${y2}`);
+  p.setAttribute("pathLength", "1"); p.setAttribute("class", "wire");
+  wires.append(p); return p;
+}
+const feed = GROUPS.map((_, g) => wire(424, 200 + g * 199 + 91.5, 584, 270 + g * 20));
+const out = [0, 1, 2, 3].map((s) => wire(904, 300, 984, 270 + s * 176 + 78));
+const toV = wire(1384, 348, 1440, 348);
+
+/* ---------- packets ---------- */
+const flows = [];
+function flow(path, start, every, dur, until) { flows.push({ path, start, every, dur, until, len: path.getTotalLength(), dots: [] }); }
+function drawPackets(t) {
+  for (const f of flows) {
+    const n = Math.ceil(f.dur / f.every) + 1;
+    while (f.dots.length < n) {
+      const h = document.createElementNS(NS, "circle"), c = document.createElementNS(NS, "circle");
+      h.setAttribute("r", 9.5); h.setAttribute("class", "pkt-h"); c.setAttribute("r", 4.5); c.setAttribute("class", "pkt");
+      wires.append(h, c); f.dots.push([h, c]);
+    }
+    f.dots.forEach(([h, c], i) => {
+      let op = 0, x = 0, y = 0;
+      if (t >= f.start) {
+        const k = Math.floor((t - f.start) / f.every) - i, born = f.start + k * f.every;
+        if (k >= 0 && born <= f.until) {
+          const u = (t - born) / f.dur;
+          if (u >= 0 && u <= 1) {
+            const e = u * u * (3 - 2 * u), p = f.path.getPointAtLength(e * f.len);
+            x = p.x; y = p.y; op = Math.min(1, u * 8, (1 - u) * 8);
+          }
+        }
+      }
+      for (const el of [h, c]) { el.setAttribute("cx", x); el.setAttribute("cy", y); el.style.opacity = op; }
+    });
+  }
+}
+feed.forEach((p, g) => flow(p, 2600 + g * 280, 1300, 1150, 11200));
+out.forEach((p, s) => flow(p, 12500 + s * 200, 900, 850, 13600));
+flow(toV, 18000, 900, 600, 19800);
+
+/* ---------- count-up ---------- */
+function count(el, ms = 1200) {
+  const to = +el.dataset.count, fmt = el.dataset.fmt, t0 = performance.now();
+  const show = (v) => el.textContent = fmt === "mo" ? `${Math.round(v)} months` : `$${Math.round(v)}k`;
+  (function step(now) { const u = Math.min(1, (now - t0) / ms); show(to * (1 - Math.pow(1 - u, 3))); if (u < 1 && running) requestAnimationFrame(step); })(t0);
+}
+
+/* ---------- timeline ---------- */
+const steps = $$(".step"), caps = $$(".cap"), groups = $$(".group"), psteps = $$(".pstep"), cards = $$(".card"), metrics = $$("#metrics .metric");
+const PH = [[300, 6500], [6500, 12000], [12000, 17500], [17500, 26000]];
+const LOOP = 29500;
+const ev = [];
+const at = (ms, fn) => ev.push([ms, fn]);
+const on = (el, c = "on") => el.classList.add(c);
+
+PH.forEach(([s, e], i) => {
+  at(s, () => { on(steps[i]); const p = $(".prog", steps[i]); p.style.transition = `width ${e - s}ms linear`; p.style.width = "100%"; });
+  at(s + 150, () => on(caps[i]));
+  if (i < 3) at(e - 300, () => caps[i].classList.remove("on"));
+});
+groups.forEach((g, i) => { at(400 + i * 280, () => on(g)); at(2600, () => on(g, "live")); at(11200, () => g.classList.remove("live")); });
+feed.forEach((w, i) => at(2000 + i * 150, () => on(w)));
+at(2500, () => on($("#core")));
+at(6600, () => on($("#core"), "busy"));
+psteps.forEach((p, i) => {
+  const s = 7000 + i * 1150;
+  at(s, () => on(p));
+  if (i === 1) $$(".chip", p).forEach((c, k) => at(s + 300 + k * 180, () => on(c)));
+  at(s + 1000, () => on(p, "done"));
+});
+at(11800, () => $("#core").classList.remove("busy"));
+at(12100, () => on($(".oh")));
+out.forEach((w, i) => at(12200 + i * 120, () => on(w)));
+cards.forEach((c, k) => at(12700 + OPPS[k].init * 260, () => on(c)));
+at(14600, () => on($("#opps"), "sorted"));
+at(15800, () => { on($("#opps"), "ranked"); cards.forEach((c, k) => setTimeout(() => on($(".bar", c)), k * 150)); });
+at(16600, () => on(cards[3], "mute"));
+at(17500, () => { on(cards[0], "hot"); on(toV); });
+at(18000, () => on($("#vertex")));
+metrics.forEach((m, r) => {
+  const s = 18700 + r * 700;
+  at(s, () => on(m));
+  at(s + 100, () => { on($(".b1", m)); on(m, "sb"); });
+  at(s + 500, () => { on($(".b2", m)); on(m, "sa"); });
+});
+at(20900, () => { on($("#impl")); count($("#impl [data-count]")); });
+at(21500, () => { const m = $("#run"); on(m); on($(".b1", m)); on(m, "sb"); });
+at(21900, () => { const m = $("#run"); on($(".b2", m)); on(m, "sa"); });
+at(22700, () => { on($("#result")); $$("#result [data-count]").forEach((e) => count(e, 1400)); });
+at(26500, () => on($("#content"), "out"));
+at(26500, () => caps[3].classList.remove("on"));
+at(27200, () => steps.forEach((s) => { s.classList.remove("on"); const p = $(".prog", s); p.style.transition = "width .8s var(--ease)"; p.style.width = "0"; }));
+ev.sort((a, b) => a[0] - b[0]);
+
+function reset() {
+  stage.classList.add("snap");
+  for (const el of $$("#content [class]"))
+    el.classList.remove("on", "done", "sorted", "ranked", "hot", "mute", "live", "busy", "sa", "sb");
+  $$("[data-count]").forEach((e) => e.textContent = e.dataset.fmt === "mo" ? "0 months" : "$0k");
+  void stage.offsetWidth;
+  stage.classList.remove("snap");
+  $("#content").classList.remove("out");
+}
+
+let running = true, t0 = performance.now(), next = 0;
+function frame(now) {
+  let t = now - t0;
+  if (t >= LOOP) { reset(); t0 = now; t = 0; next = 0; }
+  while (next < ev.length && ev[next][0] <= t) ev[next++][1]();
+  drawPackets(t);
+  requestAnimationFrame(frame);
+}
+document.fonts.ready.then(() => requestAnimationFrame(frame));
+</script>
+</body>
+</html>

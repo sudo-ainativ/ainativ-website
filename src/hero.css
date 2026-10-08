@@ -1,0 +1,60 @@
+#root {
+  display: grid;
+  place-items: center;
+}
+
+body {
+  overflow: auto;
+}
+
+.canvas {
+  width: 100%;
+  height: 100svh;
+  min-height: 600px;
+  aspect-ratio: auto;
+}
+
+.composition {
+  flex: 1;
+  min-height: 0;
+}
+
+.specimen {
+  inset: -4% 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.copy {
+  position: relative;
+  margin-top: 19vh;
+  background: none;
+  text-shadow: 0 2px 24px #041518, 0 1px 4px #041518;
+}
+
+.copy h1 {
+  font-size: clamp(56px, 7.5vw, 112px);
+}
+
+.axis, .side-note {
+  z-index: 1;
+}
+
+@media (max-width: 600px) {
+  .canvas {
+    min-height: 620px;
+  }
+
+  .copy {
+    margin-top: 16vh;
+    padding-inline: 0;
+  }
+
+  .copy h1 {
+    font-size: clamp(46px, 11vw, 66px);
+  }
+
+  .specimen {
+    inset: 0 -12%;
+  }
+}

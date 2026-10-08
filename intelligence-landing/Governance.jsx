@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './governance.css';
+import { mountCabinet } from './hairlineCabinet.js';
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 const layers = [
   { name: 'Initiative', tone: 'blue', value: 'Workflow review', title: 'Start with a bounded initiative.', copy: 'Build an inventory of AI initiatives around the work they might change. Record the purpose, scope and assumptions so that each idea can be examined on its own merits.', detail: 'A proposed AI-assisted workflow review. The benefit hypothesis is less preparation effort, with human judgement retained.', question: 'What work would change, and what stays outside the scope?' },
@@ -24,9 +27,21 @@ const questions = [
   ['What retention and deletion requirements would apply?', 'What retention periods, return or deletion expectations and supporting evidence would your organisation require at the end of the engagement?'],
 ];
 
+function RecordCabinet({ active, cabinetRef, poseRef }) {
+  const stageRef = useRef(null);
+  useEffect(() => {
+    const { f, k } = poseRef.current;
+    const cabinet = mountCabinet(stageRef.current, f, k);
+    cabinetRef.current = cabinet;
+    return () => { cabinetRef.current = null; cabinet.destroy(); };
+  }, [cabinetRef, poseRef]);
+  return <div ref={stageRef} className="gov-cabinet" role="img" aria-label={`Five-drawer record cabinet. Drawer ${active + 1}, ${layers[active].name}, is open.`} />;
+}
+
 export default function Governance() {
   const chapterRefs = useRef([]);
-  const progressRef = useRef(null);
+  const cabinetRef = useRef(null);
+  const poseRef = useRef({ f: -1, k: -1 });
   const [active, setActive] = useState(0);
   const [expanded, setExpanded] = useState(false);
 
@@ -34,14 +49,21 @@ export default function Governance() {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const marker = Math.min(window.innerHeight * 0.4, 320);
-      const bounds = chapterRefs.current.map((chapter) => chapter.getBoundingClientRect());
+      const marker = window.innerWidth <= 720 ? 320 : Math.min(window.innerHeight * 0.4, 320);
+      const lead = Math.max(180, window.innerHeight * 0.45);
+      const tops = chapterRefs.current.map((chapter) => chapter.getBoundingClientRect().top);
       let next = 0;
-      bounds.forEach((rect, index) => { if (rect.top <= marker) next = index; });
+      tops.forEach((top, index) => { if (top <= marker + 1) next = index; });
       setActive(next);
-      const distance = bounds[bounds.length - 1].top - bounds[0].top;
-      const progress = Math.max(0, Math.min(1, (marker - bounds[0].top) / Math.max(1, distance)));
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`;
+
+      // Drawer i is fully open while chapter i is read; i + 1 starts to open as its chapter nears the marker.
+      let f;
+      if (tops[0] > marker) f = clamp((marker - tops[0]) / lead, -1, 0);
+      else if (next < layers.length - 1) f = next + clamp(1 - (tops[next + 1] - marker) / lead, 0, 1);
+      else f = layers.length - 1;
+      const k = f < -0.5 ? -1 : Math.round(f);
+      poseRef.current = { f, k };
+      cabinetRef.current?.set(f, k);
     };
     const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
     window.addEventListener('scroll', schedule, { passive: true });
@@ -54,12 +76,12 @@ export default function Governance() {
     };
   }, []);
 
-  const goToChapter = (event, index) => {
+  const goToLayer = (event, index) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const chapter = chapterRefs.current[index];
     chapter.focus({ preventScroll: true });
-    chapter.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    chapter.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     window.history.replaceState(window.history.state, '', `#gov-layer-${index}`);
   };
 
@@ -72,11 +94,12 @@ export default function Governance() {
     <section className="gov-wrap gov-section" aria-labelledby="gov-model-title">
       <div className="gov-heading"><div><p className="gov-label">01 / The connected record</p><h2 id="gov-model-title">Build the context.<br />Layer by layer.</h2></div><p>Follow one illustrative initiative through five connected layers. This is a service model, not a live register or a client record.</p></div>
       <div className="gov-story">
-        <aside className="gov-diagram" aria-label="Explore the five governance layers">
+        <aside className="gov-diagram" aria-label="Governance layers">
           <div className="gov-diagram-top gov-label"><span>Illustrative / Workflow review</span><span>0{active + 1} / 05</span></div>
-          <div className="gov-progress" aria-hidden="true"><span ref={progressRef} /></div>
-          <ol className="gov-layers">{layers.map((layer, index) => <li key={layer.name} className={`gov-${layer.tone}${active === index ? ' is-active' : ''}${active > index ? ' is-in-view' : ''}`}><a href={`#gov-layer-${index}`} onClick={(event) => goToChapter(event, index)} aria-current={active === index ? 'step' : undefined}><span className="gov-label">0{index + 1}</span><span>{layer.name}<small>{layer.value}</small></span><span aria-hidden="true">&#8599;</span></a></li>)}</ol>
-          <p className="gov-diagram-detail"><span className="gov-label">Current layer / {layers[active].name}</span>{layers[active].question}</p>
+          <div className="gov-diagram-body">
+            <RecordCabinet active={active} cabinetRef={cabinetRef} poseRef={poseRef} />
+            <nav className="gov-layer-nav" aria-label="Record layers"><ol>{layers.map((layer, index) => <li key={layer.name}><a href={`#gov-layer-${index}`} aria-current={active === index ? 'step' : undefined} onClick={(event) => goToLayer(event, index)}><span className="gov-label">0{index + 1}</span><span>{layer.name}<small>{layer.value}</small></span></a></li>)}</ol></nav>
+          </div>
           <p className="gov-note">Scroll to follow the record, or select a layer.</p>
         </aside>
         <div className="gov-chapters">{layers.map((layer, index) => <article key={layer.name} id={`gov-layer-${index}`} ref={(node) => { chapterRefs.current[index] = node; }} tabIndex={-1} className={`gov-chapter gov-${layer.tone}${active === index ? ' is-active' : ''}`}><p className="gov-label">0{index + 1} / {layer.name}</p><h3>{layer.title}</h3><p>{layer.copy}</p><div className="gov-example"><p className="gov-label">In this example</p><p>{layer.detail}</p></div><p className="gov-chapter-question">{layer.question}</p></article>)}</div>

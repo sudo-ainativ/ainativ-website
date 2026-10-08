@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example 2 — blue versions</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #07111f; color: #f2f6fa; font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+video.on { opacity: 1; }
+.grain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; mix-blend-mode: overlay; z-index: 1; }
+body.show-grain .grain { opacity: 0.32; }
+.bar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(7,17,31,.6); backdrop-filter: blur(10px); z-index: 2; }
+.bar button { border: 0; border-radius: 999px; padding: 8px 14px; font: inherit; cursor: pointer; background: transparent; color: #f2f6fa; white-space: nowrap; }
+.bar button[aria-pressed="true"] { background: #f2f6fa; color: #07111f; }
+</style>
+</head>
+<body class="show-grain">
+<video id="cinematic" class="on" src="example-2-light-cinematic-blue.mp4" autoplay muted loop playsinline></video>
+<video id="signal" src="example-2-light-signal-blue.mp4" autoplay muted loop playsinline></video>
+<video id="midnight" src="example-2-light-midnight-blue.mp4" autoplay muted loop playsinline></video>
+<canvas class="grain" aria-hidden="true"></canvas>
+<div class="bar">
+  <button type="button" data-v="cinematic" aria-pressed="true">Cinematic blue</button>
+  <button type="button" data-v="signal" aria-pressed="false">Signal blue</button>
+  <button type="button" data-v="midnight" aria-pressed="false">Midnight blue</button>
+</div>
+<script>
+(function () {
+  var vids = Array.prototype.slice.call(document.querySelectorAll("video"));
+  var lead = vids[0];
+  setInterval(function () {
+    vids.forEach(function (v) { if (v !== lead && Math.abs(v.currentTime - lead.currentTime) > 0.08) v.currentTime = lead.currentTime; });
+  }, 500);
+  document.querySelectorAll(".bar button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      vids.forEach(function (v) { v.classList.toggle("on", v.id === b.dataset.v); });
+      // the cinematic look includes film grain, added live like on cinematic.html
+      document.body.classList.toggle("show-grain", b.dataset.v === "cinematic");
+      document.querySelectorAll(".bar button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    });
+  });
+
+  var c = document.querySelector(".grain"), ctx = c.getContext("2d"), frames = [], f = 0, last = 0;
+  var T = 256, tmp = document.createElement("canvas"); tmp.width = tmp.height = T;
+  var tctx = tmp.getContext("2d");
+  for (var n = 0; n < 6; n++) {
+    var img = tctx.createImageData(T, T), d = img.data;
+    for (var i = 0; i < d.length; i += 4) { var v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    frames.push(img);
+  }
+  var size = function () { c.width = innerWidth; c.height = innerHeight; };
+  size(); addEventListener("resize", size);
+  (function tick(t) {
+    if (t - last > 1000 / 24) {
+      last = t; f = (f + 1) % frames.length;
+      for (var y = 0; y < c.height; y += T) for (var x = 0; x < c.width; x += T) ctx.putImageData(frames[f], x, y);
+    }
+    requestAnimationFrame(tick);
+  })(0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight — Shader backgrounds</title>
+<style>
+:root {
+  --navy: #07111f;
+  --blue: #1257ff;
+  --mist: #f2f6fa;
+  --white: #ffffff;
+}
+@property --bg     { syntax: "<color>"; inherits: true; initial-value: #07111f; }
+@property --fg     { syntax: "<color>"; inherits: true; initial-value: #f2f6fa; }
+@property --line   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --muted  { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --faint  { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --card   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #6f9bff; }
+@property --glass  { syntax: "<color>"; inherits: true; initial-value: transparent; }
+body {
+  --bg: #07111f;
+  --fg: #f2f6fa;
+  --line: rgba(242, 246, 250, .12);
+  --muted: rgba(242, 246, 250, .66);
+  --faint: rgba(242, 246, 250, .42);
+  --card: rgba(7, 17, 31, .55);
+  --accent: #6f9bff;
+  --glass: rgba(7, 17, 31, .6);
+  transition: --bg .7s ease, --fg .7s ease, --line .7s ease, --muted .7s ease,
+              --faint .7s ease, --card .7s ease, --accent .7s ease, --glass .7s ease;
+}
+body.light {
+  --bg: #ffffff;
+  --fg: #07111f;
+  --line: rgba(7, 17, 31, .10);
+  --muted: rgba(7, 17, 31, .62);
+  --faint: rgba(7, 17, 31, .38);
+  --card: rgba(255, 255, 255, .72);
+  --accent: #1257ff;
+  --glass: rgba(255, 255, 255, .78);
+}
+/* Always-dark islands */
+.hero, .final, .switcher {
+  --fg: #f2f6fa;
+  --line: rgba(242, 246, 250, .12);
+  --muted: rgba(242, 246, 250, .66);
+  --accent: #6f9bff;
+  color: var(--fg);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+.wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+main, footer { position: relative; z-index: 1; }
+
+/* ---------- Nav ---------- */
+nav {
+  position: fixed; inset: 0 0 auto; z-index: 20; padding: 18px 0;
+  color: #f2f6fa; border-bottom: 1px solid transparent;
+  transition: background .3s, border-color .3s, color .5s;
+}
+nav.scrolled { background: var(--glass); backdrop-filter: blur(14px); border-color: var(--line); color: var(--fg); }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.01em; font-size: 17px; }
+.logo i { width: 22px; height: 22px; border-radius: 6px; background: var(--blue); }
+.links { display: flex; gap: 30px; font-size: 14px; opacity: .7; }
+.links a:hover { opacity: 1; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 550;
+  transition: transform .2s, background .2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--blue); color: var(--white); }
+.btn-primary:hover { background: #2a68ff; }
+.btn-ghost { border: 1px solid rgba(242, 246, 250, .28); color: var(--mist); }
+.btn-ghost:hover { background: rgba(242, 246, 250, .08); }
+.btn-light { background: var(--white); color: var(--navy); }
+
+/* ---------- Hero ---------- */
+.hero { min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; }
+.hero-content { padding: 0 0 110px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 13px;
+  padding: 6px 12px 6px 8px; border-radius: 999px;
+  background: rgba(7, 17, 31, .5); border: 1px solid var(--line); backdrop-filter: blur(8px);
+}
+.eyebrow b { background: var(--blue); color: var(--white); font-weight: 600; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+h1 {
+  font-size: clamp(44px, 7.4vw, 96px); line-height: .98; letter-spacing: -.045em; font-weight: 650;
+  margin: 22px 0; max-width: 12ch;
+}
+h1 em { font-style: normal; color: #8fb0ff; }
+.lede { font-size: clamp(17px, 1.6vw, 20px); color: var(--muted); max-width: 52ch; }
+.cta-row { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+
+/* ---------- Switcher ---------- */
+.switcher {
+  position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 2px; padding: 5px;
+  background: rgba(7, 17, 31, .82); border: 1px solid rgba(242, 246, 250, .16);
+  border-radius: 999px; backdrop-filter: blur(16px);
+  box-shadow: 0 20px 50px -12px rgba(7, 17, 31, .5);
+}
+.switcher span { font-size: 12px; color: var(--muted); padding: 0 8px 0 12px; white-space: nowrap; }
+.switcher button {
+  position: relative; z-index: 1; border: 0; background: none; color: var(--muted); cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 550; padding: 9px 15px; border-radius: 999px;
+  transition: color .25s; white-space: nowrap;
+}
+.switcher button[aria-pressed="true"] { color: var(--white); }
+.switcher .pill {
+  position: absolute; z-index: 0; top: 5px; bottom: 5px; border-radius: 999px; background: var(--blue);
+  transition: left .35s cubic-bezier(.3,.7,.2,1), width .35s cubic-bezier(.3,.7,.2,1);
+}
+.switcher kbd { font: 11px ui-monospace, monospace; opacity: .5; margin-left: 6px; }
+
+/* ---------- Sections ---------- */
+section { padding: 120px 0; }
+.label { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h2 { font-size: clamp(32px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -.035em; font-weight: 640; margin: 14px 0 18px; max-width: 18ch; }
+.sub { color: var(--muted); max-width: 56ch; font-size: 18px; }
+
+.logos { padding: 44px 0; border-block: 1px solid var(--line); }
+.logos .wrap { display: flex; justify-content: space-between; align-items: center; gap: 30px; flex-wrap: wrap; color: var(--faint); font-weight: 650; letter-spacing: -.02em; font-size: 20px; }
+
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
+.card {
+  padding: 30px; border-radius: 18px; border: 1px solid var(--line);
+  background: var(--card); backdrop-filter: blur(10px);
+  transition: border-color .25s, transform .25s;
+}
+.card:hover { border-color: rgba(18, 87, 255, .5); transform: translateY(-3px); }
+.card .ico {
+  width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 22px;
+  background: rgba(18, 87, 255, .12); color: var(--accent);
+}
+.card h3 { font-size: 19px; letter-spacing: -.015em; font-weight: 620; margin-bottom: 8px; }
+.card p { color: var(--muted); font-size: 15px; }
+
+.split { display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center; }
+.mock {
+  border-radius: 20px; border: 1px solid var(--line); background: var(--card); backdrop-filter: blur(12px);
+  padding: 18px; box-shadow: 0 30px 80px -40px rgba(7, 17, 31, .45);
+}
+.mock-bar { display: flex; gap: 6px; margin-bottom: 18px; }
+.mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.mock-row { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); margin-top: 10px; font-size: 14px; }
+.mock-row .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); flex: none; }
+.mock-row .dot.o { background: transparent; border: 2px solid var(--blue); }
+.mock-row .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.mock-row .bar b { display: block; height: 100%; background: var(--blue); border-radius: 3px; }
+.mock-row small { color: var(--muted); font-size: 12px; width: 34px; text-align: right; }
+
+.checks { list-style: none; margin-top: 28px; display: grid; gap: 14px; }
+.checks li { display: flex; gap: 12px; }
+.checks li::before {
+  content: ""; flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%;
+  background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10.5l2.5 2.5L14 7.5'/%3E%3C/svg%3E") center/100% no-repeat;
+}
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--card); backdrop-filter: blur(10px); }
+.stat { padding: 36px 30px; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+.stat b { display: block; font-size: clamp(34px, 4vw, 48px); letter-spacing: -.04em; font-weight: 650; line-height: 1; }
+.stat span { display: block; color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+.final {
+  border-radius: 28px; padding: 96px 48px; text-align: center;
+  background: var(--navy); border: 1px solid rgba(242, 246, 250, .08);
+}
+.final h2 { margin-inline: auto; }
+.final .sub { margin-inline: auto; }
+.final .cta-row { justify-content: center; }
+
+footer { padding: 48px 0 120px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .links { display: none; }
+  .features { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; gap: 40px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  section { padding: 84px 0; }
+  .final { padding: 64px 24px; }
+  .switcher span, .switcher kbd { display: none; }
+  .switcher button { padding: 9px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<nav id="nav">
+  <div class="wrap">
+    <a href="#" class="logo"><i></i>Midnight</a>
+    <div class="links">
+      <a href="#features">Product</a>
+      <a href="#how">How it works</a>
+      <a href="#numbers">Customers</a>
+      <a href="#start">Pricing</a>
+    </div>
+    <a href="#start" class="btn btn-primary">Get started</a>
+  </div>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="wrap hero-content">
+    <span class="eyebrow reveal"><b>New</b> Version 2.0 is live</span>
+    <h1 class="reveal">Build after dark, <em>ship by morning.</em></h1>
+    <p class="lede reveal">The calm, focused workspace for teams that move fast. Plan, build and launch in one place, without the noise.</p>
+    <div class="cta-row reveal">
+      <a href="#start" class="btn btn-primary">Start free trial &rarr;</a>
+      <a href="#how" class="btn btn-ghost">Watch the demo</a>
+    </div>
+  </div>
+</header>
+
+<div class="logos">
+  <div class="wrap"><span>Northwind</span><span>Lumen</span><span>Halcyon</span><span>Orbital</span><span>Fathom</span><span>Keel</span></div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <p class="label reveal">Product</p>
+    <h2 class="reveal">Everything your team needs, nothing it doesn't.</h2>
+    <p class="sub reveal">A focused toolset designed to keep you in flow, from the first idea to the final release.</p>
+    <div class="features">
+      <div class="card reveal">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3>Instant everything</h3>
+        <p>Sub-50ms interactions across the board. Every action feels immediate, even on huge projects.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M21.5 20a6.5 6.5 0 00-4-6"/></svg></div>
+        <h3>Built for teams</h3>
+        <p>Live presence, threaded comments and shared views keep everyone moving in the same direction.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
+        <h3>Secure by default</h3>
+        <p>SSO, granular permissions and end-to-end encryption, all included on every plan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap split">
+    <div class="mock reveal">
+      <div class="mock-bar"><i></i><i></i><i></i></div>
+      <div class="mock-row"><span class="dot"></span>Launch v2.0<span class="bar"><b style="width:92%"></b></span><small>92%</small></div>
+      <div class="mock-row"><span class="dot"></span>New onboarding<span class="bar"><b style="width:64%"></b></span><small>64%</small></div>
+      <div class="mock-row"><span class="dot o"></span>Billing revamp<span class="bar"><b style="width:31%"></b></span><small>31%</small></div>
+      <div class="mock-row"><span class="dot o"></span>Mobile beta<span class="bar"><b style="width:12%"></b></span><small>12%</small></div>
+    </div>
+    <div>
+      <p class="label reveal">How it works</p>
+      <h2 class="reveal">From idea to launch in three quiet steps.</h2>
+      <p class="sub reveal">Set up in minutes. Midnight adapts to how your team already works, so there is nothing new to learn.</p>
+      <ul class="checks reveal">
+        <li>Connect your tools and import existing work in one click.</li>
+        <li>Plan cycles together with live, shared roadmaps.</li>
+        <li>Ship with automated reviews, previews and releases.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="numbers" style="padding-top:0">
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat"><b>12k+</b><span>Teams shipping daily</span></div>
+      <div class="stat"><b>3.4×</b><span>Faster release cycles</span></div>
+      <div class="stat"><b>99.99%</b><span>Uptime over 24 months</span></div>
+      <div class="stat"><b>4.9/5</b><span>Average customer rating</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="start" style="padding-top:0">
+  <div class="wrap">
+    <div class="final reveal">
+      <p class="label">Get started</p>
+      <h2>Your best work happens after midnight.</h2>
+      <p class="sub">Free for 14 days. No credit card required.</p>
+      <div class="cta-row">
+        <a href="#" class="btn btn-light">Start free trial</a>
+        <a href="#" class="btn btn-ghost">Talk to sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Midnight Inc.</span>
+    <span>Privacy · Terms · Status</span>
+  </div>
+</footer>
+
+<div class="switcher" role="group" aria-label="Background shader">
+  <div class="pill"></div>
+  <span>Shader</span>
+  <button data-pick="0">Layers<kbd>1</kbd></button>
+  <button data-pick="1">Lines<kbd>2</kbd></button>
+  <button data-pick="2">Dots<kbd>3</kbd></button>
+  <button data-pick="3">Ribbon<kbd>4</kbd></button>
+  <button data-pick="4">Swell<kbd>5</kbd></button>
+</div>
+
+<script id="frag" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform vec2  u_res;
+uniform float u_time;
+uniform float u_light;   // 0 = navy page, 1 = white page
+uniform float u_type;
+uniform float u_scroll;  // px scrolled, for gentle parallax
+out vec4 outColor;
+
+const vec3 NAVY  = vec3(7., 17., 31.) / 255.;
+const vec3 BLUE  = vec3(18., 87., 255.) / 255.;
+const vec3 WHITE = vec3(1.);
+const vec3 GREY  = vec3(0.80, 0.82, 0.86);
+
+// crisp, resolution-independent step for an edge at 0
+float edge(float d) { float w = fwidth(d); return smoothstep(-w, w, d); }
+// thin anti-aliased line around 0, thickness in pixels
+float line(float d, float px) { float w = fwidth(d); return 1.0 - smoothstep(px * w * 0.5, (px * 0.5 + 1.0) * w, abs(d)); }
+
+float wave(float x, float t, float k) {
+  return 0.060 * sin(x * 1.30 + t * 0.35 + k * 1.7)
+       + 0.030 * sin(x * 2.70 - t * 0.27 + k * 2.9)
+       + 0.012 * sin(x * 5.10 + t * 0.50 + k * 0.6);
+}
+
+// --- 0: stacked flat layers (no gradients, just stepped tones) ---
+float layers(vec2 uv, float t) {
+  float v = 0.0;
+  for (int i = 0; i < 6; i++) {
+    float k = float(i);
+    float h = 0.06 + k * 0.105 + wave(uv.x, t, k);
+    v += edge(h - uv.y) * 0.135;          // below the crest -> one step darker/bluer
+  }
+  return v;
+}
+
+// --- 1: contour lines of a wave field ---
+float lines(vec2 uv, float t) {
+  float f = uv.y * 22.0
+          + 2.2 * sin(uv.x * 1.6 + t * 0.30)
+          + 1.1 * sin(uv.x * 3.4 - t * 0.22 + uv.y * 2.0)
+          + 0.5 * sin(uv.x * 6.0 + t * 0.40);
+  float d = fract(f) - 0.5;
+  float l = line(d, 1.3);
+  float fade = smoothstep(1.05, 0.15, uv.y);   // denser presence low on screen
+  return l * (0.35 + 0.45 * fade);
+}
+
+// --- 2: dot grid whose dots swell with a travelling wave ---
+float dots(vec2 uv, float t) {
+  float n = 46.0;
+  vec2 g = uv * n;
+  vec2 id = floor(g);
+  vec2 p = fract(g) - 0.5;
+  vec2 c = (id + 0.5) / n;
+  float w = 0.5 + 0.5 * sin(c.x * 4.0 - t * 0.7 + 2.0 * sin(c.y * 3.0 + t * 0.25));
+  w *= smoothstep(1.1, 0.0, c.y) * 0.8 + 0.2;
+  float r = 0.06 + 0.24 * w;
+  float d = r - length(p);
+  return edge(d) * (0.3 + 0.55 * w);
+}
+
+// --- 3: a single twisting ribbon made of fine threads ---
+float ribbon(vec2 uv, float t) {
+  float x = uv.x;
+  float a = 0.50 + 0.16 * sin(x * 1.10 + t * 0.30) + 0.05 * sin(x * 2.6 - t * 0.2);
+  float b = 0.30 + 0.12 * sin(x * 1.25 + t * 0.30 + 1.9) + 0.05 * sin(x * 2.2 + t * 0.25);
+  float lo = min(a, b), hi = max(a, b);
+  float s = (uv.y - lo) / max(hi - lo, 0.002);
+  float inside = step(0.0, s) * step(s, 1.0);
+  float threads = line(fract(s * 26.0) - 0.5, 1.1);
+  float rim = line(uv.y - lo, 1.5) + line(uv.y - hi, 1.5);
+  return clamp(inside * threads * 0.7 + rim * 0.8, 0.0, 1.0);
+}
+
+// --- 4: one big soft swell, flat fill with a second echo ---
+float swell(vec2 uv, float t) {
+  float h1 = 0.36 + 0.10 * sin(uv.x * 0.9 + t * 0.22) + 0.04 * sin(uv.x * 2.1 - t * 0.31);
+  float h2 = 0.22 + 0.08 * sin(uv.x * 1.1 + t * 0.26 + 2.4) + 0.03 * sin(uv.x * 2.8 + t * 0.2);
+  return edge(h1 - uv.y) * 0.38 + edge(h2 - uv.y) * 0.38 + line(uv.y - h1, 1.4) * 0.3;
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_res.y;            // y in 0..1, x scaled by aspect
+  uv.y += u_scroll / u_res.y * 0.15;              // slow parallax drift
+  float t = u_time;
+
+  float v;
+  if      (u_type < 0.5) v = layers(uv, t);
+  else if (u_type < 1.5) v = lines(uv, t);
+  else if (u_type < 2.5) v = dots(uv, t);
+  else if (u_type < 3.5) v = ribbon(uv, t);
+  else                   v = swell(uv, t);
+  v = clamp(v, 0.0, 1.0);
+
+  // dark: navy -> a restrained midnight blue (never reaching bright #1257ff)
+  vec3 darkInk  = mix(NAVY, BLUE, 0.55);
+  vec3 dark     = mix(NAVY, darkInk, v);
+  // light: white -> soft grey
+  vec3 light    = mix(WHITE, GREY, v);
+
+  outColor = vec4(mix(dark, light, u_light), 1.0);
+}
+</script>
+
+<script>
+/* ---------- WebGL background ---------- */
+const canvas = document.getElementById("bg");
+const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: location.search.includes("debug") });
+const state = { type: 0, light: 0, lightTarget: 0 };
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (gl) {
+  const vs = `#version 300 es
+  in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`;
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src.trim());
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, document.getElementById("frag").textContent));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const U = n => gl.getUniformLocation(prog, n);
+  const uRes = U("u_res"), uTime = U("u_time"), uLight = U("u_light"), uType = U("u_type"), uScroll = U("u_scroll");
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.75);
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+  }
+  addEventListener("resize", resize);
+  resize();
+
+  let last = performance.now(), time = 12;
+  function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    if (!reduceMotion) time += dt;
+    // ease the light/dark mix toward its target (~0.7s)
+    state.light += (state.lightTarget - state.light) * (1 - Math.exp(-dt * 6));
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, time);
+    gl.uniform1f(uLight, state.light);
+    gl.uniform1f(uType, state.type);
+    gl.uniform1f(uScroll, scrollY * (canvas.height / innerHeight));
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Shader switcher ---------- */
+const names = ["layers", "lines", "dots", "ribbon", "swell"];
+const buttons = [...document.querySelectorAll(".switcher button")];
+const pill = document.querySelector(".switcher .pill");
+const movePill = b => { pill.style.left = b.offsetLeft + "px"; pill.style.width = b.offsetWidth + "px"; };
+
+function pick(i) {
+  state.type = i;
+  buttons.forEach(b => {
+    const on = +b.dataset.pick === i;
+    b.setAttribute("aria-pressed", on);
+    if (on) movePill(b);
+  });
+  history.replaceState(null, "", "#" + names[i]);
+}
+buttons.forEach(b => b.addEventListener("click", () => pick(+b.dataset.pick)));
+addEventListener("keydown", e => {
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= names.length) pick(n - 1);
+});
+addEventListener("resize", () => movePill(document.querySelector('.switcher [aria-pressed="true"]')));
+pick(Math.max(0, names.indexOf(location.hash.slice(1))));
+
+/* ---------- Scroll: nav + light theme ---------- */
+const nav = document.getElementById("nav");
+const hero = document.querySelector(".hero");
+function onScroll() {
+  nav.classList.toggle("scrolled", scrollY > 40);
+  const light = hero.getBoundingClientRect().bottom < innerHeight * 0.45;
+  document.body.classList.toggle("light", light);
+  state.lightTarget = light ? 1 : 0;
+}
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+state.light = state.lightTarget;
+
+/* ---------- Reveal on scroll ---------- */
+const io = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+}), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach((el, i) => {
+  el.style.transitionDelay = (i % 4) * 70 + "ms";
+  io.observe(el);
+});
+</script>
+</body>
+</html>

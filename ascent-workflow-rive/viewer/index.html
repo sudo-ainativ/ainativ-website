@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ascent workflow, design 1</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #07111f; }
+  body { display: grid; place-items: center; }
+  canvas { width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; display: block; }
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="rive.js"></script>
+<script>
+  rive.RuntimeLoader.setWasmUrl("rive.wasm");
+  const r = new rive.Rive({
+    src: "ascent-workflow.riv",
+    canvas: document.getElementById("c"),
+    autoplay: true,
+    onLoad: () => r.resizeDrawingSurfaceToCanvas(),
+    stateMachine: "Main",
+    onLoadError: (e) => console.error("rive load error", e),
+  });
+</script>

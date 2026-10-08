@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AInatiV — Type specimens from source briefs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy:#07111F; --ink:#182233; --muted:#5B6878; --paper:#F2F6FA; --line:#D6DFE8; --blue:#1257FF; --teal:#075B4C; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    .top { padding: 28px 40px; background: var(--navy); color: #fff; }
+    .top p { margin: 0 0 8px; font: 11px/1.4 "DM Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: #8ab4ff; }
+    .top h1 { margin: 0; font: 600 28px/1.15 Inter, sans-serif; letter-spacing: -.04em; }
+    .note { padding: 16px 40px; font: 14px/1.5 Inter, sans-serif; color: var(--muted); border-bottom: 1px solid var(--line); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 140px); }
+    article { padding: 40px; }
+    article.left { background: #fff; border-right: 1px solid var(--line); }
+    article.right { background: #eef3f8; }
+    .source { font: 11px/1.4 "DM Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--teal); margin: 0 0 10px; }
+    h2 { margin: 0 0 8px; font: 700 22px/1.2 Inter, sans-serif; letter-spacing: -.03em; }
+    .spec { font: 13px/1.5 Inter, sans-serif; color: var(--muted); margin: 0 0 36px; }
+    .role { font: 10px/1.4 "DM Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin: 28px 0 10px; }
+    .vr-sans { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    .vr-mono { font-family: "DM Mono", Consolas, monospace; }
+    .wb-grotesk { font-family: "DM Sans", Inter, sans-serif; }
+    .wb-serif { font-family: "Instrument Serif", Georgia, serif; }
+    .wb-mono { font-family: "DM Mono", monospace; }
+    .hero { margin: 0; letter-spacing: -.05em; }
+    .body { margin: 12px 0 0; max-width: 420px; }
+    .label { margin: 0; }
+    .meta { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font: 12px/1.5 Inter, sans-serif; color: var(--muted); }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } article.left { border-right: 0; border-bottom: 1px solid var(--line); } }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <p>AInatiV · type comparison</p>
+    <h1>What the two source documents actually specified</h1>
+  </div>
+  <p class="note">Neither document named a licensed family. These are role-faithful samples: Visual Review = clean sans + mono. Website Brief = grotesk + optional serif + mono.</p>
+  <div class="grid">
+    <article class="left">
+      <p class="source">Source A · Visual review v2</p>
+      <h2>Clean sans + restrained mono</h2>
+      <p class="spec">Quote: “Clean sans serif for primary copy; restrained mono labels for evidence and stages.” About: editorial typography. Document chrome used Segoe UI / Arial / Consolas.</p>
+
+      <p class="role">Primary copy · Inter as Segoe/Arial stand-in</p>
+      <p class="hero vr-sans" style="font-size:42px;font-weight:700;line-height:1.12;">Know where AI creates value.</p>
+      <p class="body vr-sans" style="font-size:17px;line-height:1.65;">AI NatiV helps enterprises discover the right AI opportunities, assess the business case and take selected use cases into implementation.</p>
+
+      <p class="role">Evidence / stages · Consolas-style mono</p>
+      <p class="label vr-mono" style="font-size:13px;">EVIDENCE · READINESS · VALUE</p>
+      <p class="label vr-mono" style="font-size:13px;margin-top:6px;">01  CONTEXT &nbsp; 02  EVALUATION &nbsp; 03  DECISION</p>
+
+      <p class="role">About · “editorial typography” (still sans here — review did not add a serif)</p>
+      <p class="vr-sans" style="font-size:23px;font-weight:600;letter-spacing:-.03em;line-height:1.3;margin:0;">AI decisions need business judgment.</p>
+
+      <p class="meta">No serif specified for AInatiV. Serif was only observed on June, not recommended as our primary.</p>
+    </article>
+
+    <article class="right">
+      <p class="source">Source B · Seven-page website brief</p>
+      <h2>Grotesk + optional serif + mono</h2>
+      <p class="spec">Quote: “High-quality grotesk sans serif for clarity; an optional restrained serif for large editorial statements; mono labels only for evidence and stages.”</p>
+
+      <p class="role">Primary · grotesk (DM Sans)</p>
+      <p class="hero wb-grotesk" style="font-size:42px;font-weight:700;line-height:1.06;letter-spacing:-.06em;">Make the AI investment decision your business can defend.</p>
+      <p class="body wb-grotesk" style="font-size:16.5px;line-height:1.68;">AInatiV helps enterprises identify the right opportunities, test the business case and take selected use cases into governed implementation.</p>
+
+      <p class="role">Editorial statements · restrained serif (Instrument Serif)</p>
+      <p class="wb-serif" style="font-size:36px;line-height:.95;margin:0;">The organisation comes into focus.</p>
+
+      <p class="role">Evidence / stages · mono only</p>
+      <p class="label wb-mono" style="font-size:12px;letter-spacing:.08em;">PURSUE &nbsp;/&nbsp; VALIDATE &nbsp;/&nbsp; HOLD</p>
+      <p class="label wb-mono" style="font-size:12px;margin-top:6px;">ASCENT · CONTEXT · ECONOMICS · DECISION</p>
+
+      <p class="meta">This is the fuller system: grotesk for UI and most copy, serif for large POV lines, mono kept sparse.</p>
+    </article>
+  </div>
+</body>
+</html>

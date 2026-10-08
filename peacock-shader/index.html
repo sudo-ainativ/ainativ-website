@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07111f">
+<title>Peacock Feather Shader</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #07111f; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+
+<script id="vs" type="x-shader/x-vertex">#version 300 es
+in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+</script>
+
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+
+uniform vec2  uRes;
+uniform float uTime;
+uniform vec2  uMouse;   // 0..1, smoothed
+out vec4 outColor;
+
+// Brand palette (logo colours)
+const vec3 NAVY  = vec3(  7.0,  17.0,  31.0) / 255.0;  // #07111f
+const vec3 TEAL  = vec3(  7.0,  91.0,  76.0) / 255.0;  // #075b4c
+const vec3 BLUE  = vec3( 18.0,  87.0, 255.0) / 255.0;  // #1257ff
+const vec3 MIST  = vec3(242.0, 246.0, 250.0) / 255.0;  // #f2f6fa
+const vec3 WHITE = vec3(1.0);                          // #ffffff
+
+const float TAU = 6.28318530718;
+
+// Palette ramp: navy -> teal -> blue -> mist -> white
+vec3 pal(float t) {
+  t = clamp(t, 0.0, 1.0);
+  if (t < 0.35) return mix(NAVY, TEAL, smoothstep(0.0, 0.35, t));
+  if (t < 0.70) return mix(TEAL, BLUE, smoothstep(0.35, 0.70, t));
+  if (t < 0.92) return mix(BLUE, MIST, smoothstep(0.70, 0.92, t));
+  return mix(MIST, WHITE, smoothstep(0.92, 1.0, t));
+}
+
+float h1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+             mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }
+  return v;
+}
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+
+// Anti-aliased repeating line: 1 on the barb, 0 in the gap.
+// th = lit fraction of each period. Fades to its average when too dense.
+float lines(float u, float th) {
+  float g = abs(fract(u) - 0.5) * 2.0;
+  float w = fwidth(u) * 2.0;
+  float l = 1.0 - smoothstep(th - w, th + w, g);
+  return mix(l, th, smoothstep(0.35, 1.0, w));
+}
+
+void main() {
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  float t = uTime;
+  vec2 m = uMouse - 0.5;
+
+  // Composition: feather tilted slightly, eye a little above centre
+  p = rot(-0.16) * p;
+  p *= 1.02;
+
+  // Sway: bends more toward the tip, pivoting near the bottom
+  vec2 pivot = vec2(0.0, -1.15);
+  float bend = p.y - pivot.y;
+  float sway = 0.03 * sin(t * 0.45) + 0.012 * sin(t * 1.07 + 1.3);
+  vec2 q = pivot + rot(sway * bend) * (p - pivot);
+
+  vec2 eye = vec2(0.0, 0.12);
+  // Flutter: soft breathing warp on the loose barbs, not on the eye
+  float farEye = smoothstep(0.15, 0.55, length(q - eye));
+  q += 0.007 * farEye * vec2(sin(q.y * 9.0 + t * 1.3), cos(q.x * 7.0 - t * 0.9));
+
+  // ---------- Iridescence (view-dependent sheen, shifts with the mouse) ----------
+  float view = m.x * 2.6 + m.y * 1.4;
+
+  // ---------- Background ----------
+  vec3 col = mix(NAVY, TEAL, 0.10 * fbm(p * 1.8 + vec2(t * 0.02, -t * 0.015)));
+  col = mix(col, TEAL, 0.16 * exp(-length(p - eye) * 2.2));
+
+  // ---------- Region A: dense vane radiating around the eye ----------
+  vec2 tip = eye - vec2(0.0, 0.07);
+  vec2 b = q - tip;
+  float r2 = length(b);
+  float a2 = atan(b.x, b.y);                       // 0 = up, +-PI = down
+  float side = b.x < 0.0 ? -1.0 : 1.0;
+  // barbs sweep backward as they leave the eye
+  float ac = a2 + side * 0.35 * smoothstep(0.05, 0.6, r2) * smoothstep(0.3, 2.2, abs(a2));
+  float uA = ac / TAU * 340.0;
+  float idA = floor(uA);
+  float vaneR = 0.40 + 0.05 * cos(a2) + 0.08 * h1(idA) + 0.03 * sin(a2 * 3.0 + t * 0.3);
+  float maskA = smoothstep(vaneR, vaneR - 0.10, r2)
+              * (1.0 - smoothstep(2.35, 2.95, abs(a2)));
+  float lineA = lines(uA, 0.72);
+
+  float iridA = 0.5 + 0.5 * sin(a2 * 2.0 + r2 * 9.0 - t * 0.5 + view + fbm(q * 6.0) * 2.0);
+  vec3 cA = pal(0.40 + 0.30 * iridA);
+  cA = mix(cA, MIST, 0.32 * pow(iridA, 9.0));
+  cA = mix(cA, NAVY, 0.55 * smoothstep(0.22, 0.52, r2));   // outer barbs darker
+  // barbules: fine grain along each barb
+  cA = mix(cA, NAVY, 0.25 * fbm(vec2(uA * 0.5, r2 * 60.0)));
+  col = mix(col, cA, maskA * lineA);
+
+  // ---------- Region B: loose, wispy barbs along the lower rachis ----------
+  float ax = abs(b.x);
+  float y0 = b.y - 0.85 * ax + 0.45 * ax * ax;              // attach point on rachis
+  float wob = 0.25 * sin(ax * 11.0 + t * 0.8 + y0 * 6.0);
+  float uB = y0 * 62.0 + wob;
+  float idB = floor(uB);
+  float lenB = 0.28 + 0.22 * h1(idB + side * 17.0) + 0.25 * smoothstep(-0.1, -0.9, y0);
+  float maskB = smoothstep(lenB, lenB - 0.12, ax)
+              * smoothstep(-0.02, -0.18, y0)
+              * smoothstep(-1.6, -1.1, y0);
+  float lineB = lines(uB, 0.34);
+  float iridB = 0.5 + 0.5 * sin(y0 * 7.0 + ax * 6.0 - t * 0.4 + view * 0.8);
+  vec3 cB = pal(0.30 + 0.32 * iridB);
+  cB = mix(cB, NAVY, 0.45 * smoothstep(0.1, 0.45, ax));
+  col = mix(col, cB, maskB * lineB * (1.0 - 0.85 * maskA));
+
+  // ---------- Rachis (shaft) ----------
+  float rx = b.x - 0.004 * sin(b.y * 3.0);
+  float rw = mix(0.0022, 0.0075, smoothstep(0.0, -1.2, b.y));
+  float aaR = fwidth(rx) * 1.5;
+  float rachis = (1.0 - smoothstep(rw - aaR, rw + aaR, abs(rx))) * smoothstep(0.02, -0.06, b.y);
+  vec3 cR = mix(TEAL, MIST, 0.55 + 0.25 * sin(b.y * 5.0 + view));
+  col = mix(col, cR, rachis * 0.85);
+
+  // ---------- The eye (ocellus) ----------
+  vec2 e = q - eye;
+  float R = 0.165;
+  float d = length(e * vec2(1.0, 0.82));
+  float ang = atan(e.x, e.y);
+  // ring edges are fringed because rings are made of barbs
+  float fr = 0.022 * (0.5 + 0.5 * sin(ang * 70.0)) + 0.05 * fbm(vec2(ang * 5.0, d * 12.0) + t * 0.05);
+  float dn = d / R + fr;
+  // heart-shaped core with a notch at the bottom
+  float notch = 0.28 * exp(-pow(e.x / R * 3.2, 2.0)) * smoothstep(0.0, -0.45, e.y / R);
+  float dc = dn + notch;
+  float aa = fwidth(dn) * 1.5;
+
+  vec3 ring = BLUE;
+  ring = mix(ring, TEAL,                   smoothstep(0.62 - aa, 0.62 + aa, dn));
+  ring = mix(ring, MIST,                   smoothstep(0.88 - aa, 0.88 + aa, dn));
+  ring = mix(ring, mix(TEAL, BLUE, 0.45),  smoothstep(0.96 - aa, 0.96 + aa, dn));
+  ring = mix(ring, mix(TEAL, NAVY, 0.35),  smoothstep(1.14 - aa, 1.14 + aa, dn));
+  ring = mix(ring, BLUE,                   smoothstep(1.24 - aa, 1.24 + aa, dn));
+
+  // teal band shimmers between teal and blue with the view
+  float shimmer = 0.5 + 0.5 * sin(ang * 1.5 + view * 1.8 + t * 0.35);
+  float tealBand = smoothstep(0.62, 0.66, dn) * (1.0 - smoothstep(0.84, 0.88, dn));
+  ring = mix(ring, mix(TEAL, BLUE, 0.35), tealBand * shimmer * 0.6);
+
+  // deep navy heart with a faint blue glow in its centre
+  vec3 coreCol = mix(NAVY, BLUE, 0.28 * (1.0 - smoothstep(0.0, 0.42, dc)));
+  float core = 1.0 - smoothstep(0.42 - aa, 0.42 + aa, dc);
+  ring = mix(ring, coreCol, core);
+
+  // fine radial barb texture through the rings
+  float rf = lines(ang / TAU * 260.0, 0.8);
+  ring = mix(mix(ring, NAVY, 0.22), ring, rf);
+
+  // moving specular glint
+  vec2 gpos = R * vec2(-0.25 + 0.35 * sin(t * 0.25) + m.x * 0.6, 0.30 + m.y * 0.4);
+  float glint = exp(-length(e - gpos) * 26.0);
+  ring = mix(ring, WHITE, 0.28 * glint);
+
+  float eyeMask = 1.0 - smoothstep(1.26, 1.34, dn);
+  col = mix(col, ring, eyeMask);
+
+  // ---------- Finish ----------
+  float vig = smoothstep(0.55, 1.35, length(p * vec2(0.75, 1.0)));
+  col = mix(col, NAVY, vig * 0.9);
+  col += (hash(gl_FragCoord.xy + fract(t)) - 0.5) / 255.0;   // dither, kills banding
+
+  outColor = vec4(col, 1.0);
+}
+</script>
+
+<script>
+(function () {
+  var canvas = document.getElementById("c");
+  var gl = canvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true });
+  if (!gl) { document.body.style.background = "#07111f"; return; }
+
+  function compile(type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src.trim());
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, document.getElementById("vs").textContent));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, document.getElementById("fs").textContent));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  var uRes = gl.getUniformLocation(prog, "uRes");
+  var uTime = gl.getUniformLocation(prog, "uTime");
+  var uMouse = gl.getUniformLocation(prog, "uMouse");
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    gl.viewport(0, 0, w, h);
+  }
+
+  var target = { x: 0.5, y: 0.5 }, mouse = { x: 0.5, y: 0.5 };
+  window.addEventListener("pointermove", function (e) {
+    target.x = e.clientX / window.innerWidth;
+    target.y = 1 - e.clientY / window.innerHeight;
+  }, { passive: true });
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var start = performance.now();
+
+  function frame(now) {
+    resize();
+    mouse.x += (target.x - mouse.x) * 0.05;
+    mouse.y += (target.y - mouse.y) * 0.05;
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, reduce ? 8.0 : (now - start) / 1000);
+    gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  if (reduce) window.addEventListener("resize", function () { requestAnimationFrame(frame); });
+})();
+</script>
+</body>
+</html>

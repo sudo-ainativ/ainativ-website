@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e9">
+  <title>The Five Drawers | An Interactive Archive</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap');
+    :root { --paper: #f4f1e9; --ink: #222b29; --subtle: #65706b; --rule: #c7cbc3; --accent: #c45335; --navy: #344b49; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.55 'DM Sans', Arial, sans-serif; }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+    .mono { font: 500 11px/1.5 'DM Mono', monospace; letter-spacing: .11em; text-transform: uppercase; }
+    .shell { max-width: 1540px; margin: auto; padding-inline: clamp(22px, 5vw, 88px); }
+    .topbar { height: 74px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--rule); }
+    .brand { font: 400 25px/1 'Instrument Serif', Georgia, serif; text-decoration: none; letter-spacing: -.03em; }
+    .topbar .mono { color: var(--subtle); }
+    .intro { padding-block: clamp(68px, 9vw, 140px) clamp(60px, 9vw, 128px); display: grid; grid-template-columns: 1.2fr .55fr; align-items: end; gap: 50px; }
+    .eyebrow { display: flex; gap: 15px; align-items: center; color: var(--accent); }
+    .eyebrow::before { content: ''; width: 23px; height: 1px; background: currentColor; }
+    h1, h2, p { margin: 0; }
+    h1, h2 { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; letter-spacing: -.045em; }
+    h1 { margin-top: 24px; font-size: clamp(72px, 10vw, 155px); line-height: .85; }
+    h1 em, h2 em { color: var(--accent); font-weight: 400; }
+    .intro-copy { max-width: 370px; padding-bottom: 6px; color: var(--subtle); font-size: clamp(16px, 1.6vw, 19px); }
+    .intro-copy p + p { margin-top: 25px; }
+    .scroll-cue { display: inline-flex; align-items: center; gap: 16px; color: var(--ink); }
+    .scroll-cue span { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--rule); border-radius: 50%; font: 18px/1 sans-serif; }
+    .story { border-top: 1px solid var(--ink); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(30px, 6vw, 110px); align-items: start; }
+    .visual { position: sticky; top: 0; min-height: 100vh; display: flex; flex-direction: column; padding-top: 27px; }
+    .visual-head, .visual-foot { display: flex; justify-content: space-between; gap: 15px; color: var(--subtle); }
+    .visual-head { border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
+    .visual-stage { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; }
+    .cabinet-frame { display: block; width: min(100%, 600px); height: min(68vh, 610px); border: 0; background: transparent; }
+    .visual-foot { border-top: 1px solid var(--rule); padding-block: 14px 22px; }
+    .visual-foot strong { color: var(--accent); font-weight: 500; }
+    .chapters { min-width: 0; }
+    .chapter { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-block: 110px 80px; border-bottom: 1px solid var(--rule); scroll-margin-top: 0; }
+    .chapter:last-child { border-bottom: 0; }
+    .chapter-top { display: flex; justify-content: space-between; color: var(--subtle); border-bottom: 1px solid var(--rule); padding-bottom: 14px; }
+    .chapter-top .number { color: var(--accent); }
+    .chapter h2 { font-size: clamp(65px, 7.2vw, 116px); line-height: .95; margin: 35px 0 30px; }
+    .chapter .lede { font-size: clamp(20px, 2vw, 27px); line-height: 1.4; letter-spacing: -.025em; max-width: 480px; }
+    .chapter .body { color: var(--subtle); max-width: 430px; margin-top: 22px; }
+    .chapter-detail { margin-top: clamp(60px, 10vh, 110px); padding-top: 18px; border-top: 1px solid var(--ink); display: grid; grid-template-columns: 100px 1fr; gap: 20px; }
+    .chapter-detail > p:last-child { max-width: 300px; font-size: 14px; }
+    .index { position: fixed; z-index: 5; right: clamp(12px, 1.5vw, 28px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 12px; }
+    .index a { display: block; width: 25px; padding: 8px 0; text-align: center; text-decoration: none; font: 11px 'DM Mono', monospace; color: var(--subtle); border-right: 1px solid var(--rule); transition: color .2s, border-color .2s; }
+    .index a:hover, .index a[aria-current] { color: var(--accent); border-right: 2px solid var(--accent); }
+    .ending { border-top: 1px solid var(--ink); padding-block: 70px 90px; display: flex; justify-content: space-between; gap: 30px; align-items: end; }
+    .ending p:last-child { font: 400 clamp(35px, 4vw, 60px)/1 'Instrument Serif', Georgia, serif; letter-spacing: -.03em; }
+    @media (max-width: 800px) {
+      .topbar { height: 60px; }
+      .topbar .mono { font-size: 9px; }
+      .intro { grid-template-columns: 1fr; gap: 28px; padding-block: 78px 66px; }
+      h1 { font-size: clamp(70px, 15vw, 120px); }
+      .story { display: block; }
+      .visual { z-index: 2; top: 0; min-height: 0; height: min(47vh, 370px); padding-top: 12px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+      .visual-head, .visual-foot { font-size: 9px; }
+      .visual-head { padding-bottom: 8px; }
+      .visual-foot { padding-block: 8px; }
+      .cabinet-frame { width: min(100%, 350px); height: calc(min(47vh, 370px) - 70px); }
+      .chapters { position: relative; }
+      .chapter { min-height: 75vh; padding-block: 72px 60px; scroll-margin-top: min(47vh, 370px); }
+      .chapter h2 { font-size: clamp(62px, 12vw, 92px); }
+      .chapter-detail { margin-top: 48px; }
+      .index { display: none; }
+      .ending { align-items: start; flex-direction: column; }
+    }
+    @media (max-width: 430px) {
+      .visual { height: 285px; }
+      .cabinet-frame { width: min(100%, 265px); height: 210px; }
+      .chapter { scroll-margin-top: 285px; }
+      .chapter-detail { grid-template-columns: 75px 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .index a { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar shell">
+    <a class="brand" href="#top">The Archive<span aria-hidden="true">.</span></a>
+    <span class="mono">An interactive study &nbsp;/&nbsp; No. 001</span>
+  </header>
+  <main id="top">
+    <section class="intro shell" aria-labelledby="page-title">
+      <div><p class="mono eyebrow">A story in five parts</p><h1 id="page-title">Open the<br><em>archive.</em></h1></div>
+      <div class="intro-copy"><p>Every good idea has a history. Open each drawer to see the thinking, work, and decisions that bring one into focus.</p><p class="scroll-cue mono"><span aria-hidden="true">&#8595;</span> Scroll to explore</p></div>
+    </section>
+    <section class="story shell" aria-label="The five drawers">
+      <div class="visual">
+        <div class="visual-head mono"><span>Fig. 01 &nbsp; / &nbsp; The cabinet</span><span>Five drawers</span></div>
+        <div class="visual-stage">
+          <iframe class="cabinet-frame" id="cabinet-frame" title="Interactive five-drawer Hairline cabinet" src="hairline-archive.html" loading="eager"></iframe>
+        </div>
+        <div class="visual-foot mono"><span id="active-label"><strong>01</strong> &nbsp; / &nbsp; The spark</span><span>Scroll to open &darr;</span></div>
+      </div>
+      <div class="chapters" id="chapters">
+        <article class="chapter" id="drawer-1" tabindex="-1" aria-labelledby="heading-1"><div class="chapter-top mono"><span class="number">01 / 05</span><span>The beginning</span></div><h2 id="heading-1">The <em>spark.</em></h2><p class="lede">Everything begins with a question worth asking.</p><p class="body">An observation, a friction point, a possibility. Before there is a plan, there is a moment that makes you look again.</p><div class="chapter-detail"><p class="mono">Inside</p><p>The first sketch. The question that started it all.</p></div></article>
+        <article class="chapter" id="drawer-2" tabindex="-1" aria-labelledby="heading-2"><div class="chapter-top mono"><span class="number">02 / 05</span><span>Looking closer</span></div><h2 id="heading-2">The <em>search.</em></h2><p class="lede">Curiosity becomes investigation.</p><p class="body">Collect what is known. Look for what is missing. Follow the details that challenge the first assumption, not just the ones that confirm it.</p><div class="chapter-detail"><p class="mono">Inside</p><p>Notes, references, questions, and useful contradictions.</p></div></article>
+        <article class="chapter" id="drawer-3" tabindex="-1" aria-labelledby="heading-3"><div class="chapter-top mono"><span class="number">03 / 05</span><span>Making sense</span></div><h2 id="heading-3">The <em>shape.</em></h2><p class="lede">Separate the signal from the noise.</p><p class="body">Pieces start to connect. Patterns emerge, priorities become clearer, and a rough outline gives the idea a form you can share.</p><div class="chapter-detail"><p class="mono">Inside</p><p>Working models and the connections between them.</p></div></article>
+        <article class="chapter" id="drawer-4" tabindex="-1" aria-labelledby="heading-4"><div class="chapter-top mono"><span class="number">04 / 05</span><span>Putting it to work</span></div><h2 id="heading-4">The <em>test.</em></h2><p class="lede">An idea has to meet the real world.</p><p class="body">Make a small version. Put it in someone's hands. Notice where the experience works, where it resists, and what needs to change.</p><div class="chapter-detail"><p class="mono">Inside</p><p>Prototypes, feedback, revisions, and discoveries.</p></div></article>
+        <article class="chapter" id="drawer-5" tabindex="-1" aria-labelledby="heading-5"><div class="chapter-top mono"><span class="number">05 / 05</span><span>What remains</span></div><h2 id="heading-5">The <em>next.</em></h2><p class="lede">An ending is also a beginning.</p><p class="body">Keep what proved useful. Record what did not. The archive is not a place to stop; it is a place to remember enough to move forward.</p><div class="chapter-detail"><p class="mono">Inside</p><p>The decision, the lessons, and the next question.</p></div></article>
+      </div>
+    </section>
+    <footer class="ending shell"><p class="mono">End of the archive &nbsp; / &nbsp; 05 of 05</p><p>There is always<br><em>another drawer.</em></p></footer>
+  </main>
+  <nav class="index" aria-label="Jump to a drawer"><a href="#drawer-1" aria-label="Drawer 1: The spark">01</a><a href="#drawer-2" aria-label="Drawer 2: The search">02</a><a href="#drawer-3" aria-label="Drawer 3: The shape">03</a><a href="#drawer-4" aria-label="Drawer 4: The test">04</a><a href="#drawer-5" aria-label="Drawer 5: The next">05</a></nav>
+  <script>
+    const names = ['The spark', 'The search', 'The shape', 'The test', 'The next'];
+    const frameElement = document.getElementById('cabinet-frame');
+    const chapters = [...document.querySelectorAll('.chapter')];
+    const links = [...document.querySelectorAll('.index a')];
+    let active = -1;
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const marker = window.innerWidth <= 800 ? document.querySelector('.visual').offsetHeight + 20 : window.innerHeight * .5;
+      let next = 0;
+      chapters.forEach((chapter, index) => { if (chapter.getBoundingClientRect().top <= marker) next = index; });
+      if (next === active) return;
+      active = next;
+      frameElement.contentWindow?.postMessage({ hairlineDrawer: active }, '*');
+      links.forEach((link, index) => {
+        if (index === active) link.setAttribute('aria-current', 'step');
+        else link.removeAttribute('aria-current');
+      });
+      document.getElementById('active-label').innerHTML = `<strong>0${active + 1}</strong> &nbsp; / &nbsp; ${names[active]}`;
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    frameElement.addEventListener('load', () => frameElement.contentWindow.postMessage({ hairlineDrawer: active < 0 ? 0 : active }, '*'));
+    update();
+  </script>
+</body>
+</html>

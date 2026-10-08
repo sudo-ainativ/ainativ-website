@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight — Landing</title>
+<style>
+:root {
+  --navy: #07111f;
+  --teal: #075b4c;
+  --blue: #1257ff;
+  --mist: #f2f6fa;
+  --white: #ffffff;
+  /* themeable tokens (dark by default, flip to light after the hero) */
+  --bg: #07111f;
+  --fg: #f2f6fa;
+  --line: rgba(242, 246, 250, .12);
+  --muted: rgba(242, 246, 250, .66);
+  --faint: rgba(242, 246, 250, .42);
+  --card: rgba(242, 246, 250, .02);
+  --accent: #6f9bff;
+  --nav-bg: rgba(7, 17, 31, .72);
+}
+/* Register tokens as colors so they animate smoothly when the theme flips */
+@property --bg     { syntax: "<color>"; inherits: true; initial-value: #07111f; }
+@property --fg     { syntax: "<color>"; inherits: true; initial-value: #f2f6fa; }
+@property --line   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --muted  { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --faint  { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --card   { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #6f9bff; }
+@property --nav-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+body.light {
+  --bg: #ffffff;
+  --fg: #07111f;
+  --line: rgba(7, 17, 31, .10);
+  --muted: rgba(7, 17, 31, .62);
+  --faint: rgba(7, 17, 31, .38);
+  --card: rgba(242, 246, 250, 1);
+  --accent: #1257ff;
+  --nav-bg: rgba(255, 255, 255, .8);
+}
+body {
+  transition: --bg .7s ease, --fg .7s ease, --line .7s ease, --muted .7s ease,
+              --faint .7s ease, --card .7s ease, --accent .7s ease, --nav-bg .7s ease;
+}
+/* Areas that always stay dark, regardless of page theme */
+.hero, .final, .switcher, .frame .tag {
+  --fg: #f2f6fa;
+  --line: rgba(242, 246, 250, .12);
+  --muted: rgba(242, 246, 250, .66);
+  color: var(--fg);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+.wrap { width: min(1180px, 100% - 48px); margin-inline: auto; }
+
+/* ---------- Nav ---------- */
+nav {
+  position: fixed; inset: 0 0 auto; z-index: 20;
+  padding: 18px 0;
+  transition: background .3s, border-color .3s, backdrop-filter .3s;
+  border-bottom: 1px solid transparent;
+}
+nav { color: #f2f6fa; }
+nav.scrolled { background: var(--nav-bg); backdrop-filter: blur(14px); border-color: var(--line); color: var(--fg); }
+nav .links { color: inherit; opacity: .7; }
+nav .links a:hover { color: inherit; opacity: 1; }
+nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 650; letter-spacing: -.01em; font-size: 17px; }
+.logo i { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--blue), var(--white)); }
+.links { display: flex; gap: 30px; font-size: 14px; color: var(--muted); }
+.links a:hover { color: var(--white); }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 20px; border-radius: 999px; font-size: 14px; font-weight: 550;
+  transition: transform .2s, background .2s, box-shadow .2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--blue); color: var(--white); box-shadow: 0 8px 30px -8px rgba(18, 87, 255, .7); }
+.btn-primary:hover { background: #2a68ff; }
+.btn-ghost { border: 1px solid rgba(242, 246, 250, .28); color: var(--mist); }
+.btn-ghost:hover { background: rgba(242, 246, 250, .08); }
+.btn-light { background: var(--white); color: var(--navy); }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; }
+.hero video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity .9s ease;
+}
+.hero video.on { opacity: 1; }
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(7,17,31,.55) 0%, rgba(7,17,31,0) 28%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(7,17,31,.6) 35%, rgba(7,17,31,0) 70%);
+}
+.hero-content { position: relative; z-index: 2; padding: 0 0 96px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--mist);
+  padding: 6px 12px 6px 8px; border-radius: 999px;
+  background: rgba(7, 17, 31, .5); border: 1px solid var(--line); backdrop-filter: blur(8px);
+}
+.eyebrow b { background: var(--blue); color: var(--white); font-weight: 600; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+h1 {
+  font-size: clamp(44px, 7.4vw, 96px); line-height: .98; letter-spacing: -.045em; font-weight: 650;
+  margin: 22px 0 22px; max-width: 12ch;
+}
+h1 em { font-style: normal; background: linear-gradient(90deg, #6f9bff, var(--white)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lede { font-size: clamp(17px, 1.6vw, 20px); color: var(--muted); max-width: 52ch; }
+.cta-row { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+
+/* ---------- Switcher ---------- */
+.switcher {
+  position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px; padding: 5px;
+  background: rgba(7, 17, 31, .78); border: 1px solid rgba(242, 246, 250, .18);
+  border-radius: 999px; backdrop-filter: blur(16px);
+  box-shadow: 0 20px 50px -12px rgba(0, 0, 0, .6);
+}
+.switcher span { font-size: 12px; color: var(--muted); padding: 0 10px 0 12px; white-space: nowrap; }
+.switcher button {
+  position: relative; z-index: 1; border: 0; background: none; color: var(--muted); cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 550; padding: 9px 16px; border-radius: 999px;
+  transition: color .25s;
+}
+.switcher button[aria-pressed="true"] { color: var(--white); }
+.switcher .pill {
+  position: absolute; z-index: 0; top: 5px; bottom: 5px; border-radius: 999px; background: var(--blue);
+  transition: left .35s cubic-bezier(.3,.7,.2,1), width .35s cubic-bezier(.3,.7,.2,1);
+}
+.switcher kbd { font: 11px ui-monospace, monospace; opacity: .5; margin-left: 6px; }
+
+/* ---------- Sections ---------- */
+section { padding: 120px 0; }
+.label { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h2 { font-size: clamp(32px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -.035em; font-weight: 640; margin: 14px 0 18px; max-width: 18ch; }
+.sub { color: var(--muted); max-width: 56ch; font-size: 18px; }
+
+.logos { padding: 44px 0; border-block: 1px solid var(--line); }
+.logos .wrap { display: flex; justify-content: space-between; align-items: center; gap: 30px; flex-wrap: wrap; color: var(--faint); font-weight: 650; letter-spacing: -.02em; font-size: 20px; }
+
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 56px; }
+.card {
+  padding: 30px; border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(18, 87, 255, .07), rgba(18, 87, 255, 0) 60%), var(--card);
+  transition: border-color .25s, transform .25s;
+}
+.card:hover { border-color: rgba(18, 87, 255, .55); transform: translateY(-3px); }
+.card .ico {
+  width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 22px;
+  background: rgba(18, 87, 255, .14); color: var(--accent);
+}
+.card h3 { font-size: 19px; letter-spacing: -.015em; font-weight: 620; margin-bottom: 8px; }
+.card p { color: var(--muted); font-size: 15px; }
+
+.split { display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center; }
+.frame {
+  position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 4/3;
+  border: 1px solid var(--line); box-shadow: 0 40px 100px -30px rgba(18, 87, 255, .45);
+}
+.frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s; }
+.frame video.on { opacity: 1; }
+.frame .tag {
+  position: absolute; left: 16px; bottom: 16px; z-index: 2; font-size: 12px;
+  padding: 6px 12px; border-radius: 999px; background: rgba(7,17,31,.7); border: 1px solid var(--line); backdrop-filter: blur(8px);
+}
+.checks { list-style: none; margin-top: 28px; display: grid; gap: 14px; }
+.checks li { display: flex; gap: 12px; color: var(--fg); }
+.checks li::before {
+  content: ""; flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%;
+  background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10.5l2.5 2.5L14 7.5'/%3E%3C/svg%3E") center/100% no-repeat;
+}
+
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.stat { padding: 36px 30px; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+.stat b { display: block; font-size: clamp(34px, 4vw, 48px); letter-spacing: -.04em; font-weight: 650; line-height: 1; }
+.stat span { display: block; color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+.final {
+  position: relative; overflow: hidden; border-radius: 28px; padding: 96px 48px; text-align: center;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(18, 87, 255, .9), rgba(18, 87, 255, 0) 60%),
+    linear-gradient(180deg, #0b2a6b, var(--navy));
+  border: 1px solid rgba(18, 87, 255, .4);
+}
+.final h2 { margin-inline: auto; }
+.final .sub { margin-inline: auto; color: rgba(242,246,250,.8); }
+.final .cta-row { justify-content: center; }
+
+footer { padding: 48px 0 120px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .links { display: none; }
+  .features { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; gap: 40px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  section { padding: 84px 0; }
+  .final { padding: 64px 24px; }
+  .switcher span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a href="#" class="logo"><i></i>Midnight</a>
+    <div class="links">
+      <a href="#features">Product</a>
+      <a href="#how">How it works</a>
+      <a href="#numbers">Customers</a>
+      <a href="#start">Pricing</a>
+    </div>
+    <a href="#start" class="btn btn-primary">Get started</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <video data-src="example-one" src="out/example-one_midnight-blue.mp4" autoplay muted loop playsinline class="on"></video>
+  <video data-src="example-2" src="out/example-2_midnight-blue.mp4" autoplay muted loop playsinline></video>
+  <div class="wrap hero-content">
+    <span class="eyebrow reveal"><b>New</b> Version 2.0 is live</span>
+    <h1 class="reveal">Build after dark, <em>ship by morning.</em></h1>
+    <p class="lede reveal">The calm, focused workspace for teams that move fast. Plan, build and launch in one place, without the noise.</p>
+    <div class="cta-row reveal">
+      <a href="#start" class="btn btn-primary">Start free trial &rarr;</a>
+      <a href="#how" class="btn btn-ghost">Watch the demo</a>
+    </div>
+  </div>
+</header>
+
+<div class="logos">
+  <div class="wrap"><span>Northwind</span><span>Lumen</span><span>Halcyon</span><span>Orbital</span><span>Fathom</span><span>Keel</span></div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <p class="label reveal">Product</p>
+    <h2 class="reveal">Everything your team needs, nothing it doesn't.</h2>
+    <p class="sub reveal">A focused toolset designed to keep you in flow, from the first idea to the final release.</p>
+    <div class="features">
+      <div class="card reveal">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3>Instant everything</h3>
+        <p>Sub-50ms interactions across the board. Every action feels immediate, even on huge projects.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.5a3.5 3.5 0 010 7M21.5 20a6.5 6.5 0 00-4-6"/></svg></div>
+        <h3>Built for teams</h3>
+        <p>Live presence, threaded comments and shared views keep everyone moving in the same direction.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
+        <h3>Secure by default</h3>
+        <p>SSO, granular permissions and end-to-end encryption, all included on every plan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding-top:0">
+  <div class="wrap split">
+    <div class="frame reveal">
+      <video data-src="example-one" src="out/example-one_midnight-blue.mp4" autoplay muted loop playsinline class="on"></video>
+      <video data-src="example-2" src="out/example-2_midnight-blue.mp4" autoplay muted loop playsinline></video>
+      <span class="tag" id="frameTag">Example 1 · midnight blue</span>
+    </div>
+    <div>
+      <p class="label reveal">How it works</p>
+      <h2 class="reveal">From idea to launch in three quiet steps.</h2>
+      <p class="sub reveal">Set up in minutes. Midnight adapts to how your team already works, so there is nothing new to learn.</p>
+      <ul class="checks reveal">
+        <li>Connect your tools and import existing work in one click.</li>
+        <li>Plan cycles together with live, shared roadmaps.</li>
+        <li>Ship with automated reviews, previews and releases.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="numbers" style="padding-top:0">
+  <div class="wrap">
+    <div class="stats reveal">
+      <div class="stat"><b>12k+</b><span>Teams shipping daily</span></div>
+      <div class="stat"><b>3.4×</b><span>Faster release cycles</span></div>
+      <div class="stat"><b>99.99%</b><span>Uptime over 24 months</span></div>
+      <div class="stat"><b>4.9/5</b><span>Average customer rating</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="start" style="padding-top:0">
+  <div class="wrap">
+    <div class="final reveal">
+      <p class="label" style="color:var(--white);opacity:.8">Get started</p>
+      <h2>Your best work happens after midnight.</h2>
+      <p class="sub">Free for 14 days. No credit card required.</p>
+      <div class="cta-row">
+        <a href="#" class="btn btn-light">Start free trial</a>
+        <a href="#" class="btn btn-ghost">Talk to sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Midnight Inc.</span>
+    <span>Privacy · Terms · Status</span>
+  </div>
+</footer>
+
+<div class="switcher" role="group" aria-label="Background sample">
+  <div class="pill"></div>
+  <span>Background</span>
+  <button data-pick="example-one" aria-pressed="true">Example 1<kbd>1</kbd></button>
+  <button data-pick="example-2" aria-pressed="false">Example 2<kbd>2</kbd></button>
+</div>
+
+<script>
+const names = { "example-one": "Example 1", "example-2": "Example 2" };
+const buttons = [...document.querySelectorAll(".switcher button")];
+const pill = document.querySelector(".switcher .pill");
+
+function movePill(btn) {
+  pill.style.left = btn.offsetLeft + "px";
+  pill.style.width = btn.offsetWidth + "px";
+}
+
+function pick(id) {
+  buttons.forEach(b => {
+    const on = b.dataset.pick === id;
+    b.setAttribute("aria-pressed", on);
+    if (on) movePill(b);
+  });
+  document.querySelectorAll("video[data-src]").forEach(v => {
+    const on = v.dataset.src === id;
+    v.classList.toggle("on", on);
+    if (on) v.play().catch(() => {});
+  });
+  document.getElementById("frameTag").textContent = names[id] + " · midnight blue";
+  history.replaceState(null, "", "#" + id);
+}
+
+buttons.forEach(b => b.addEventListener("click", () => pick(b.dataset.pick)));
+addEventListener("keydown", e => {
+  if (e.target.matches("input, textarea")) return;
+  if (e.key === "1") pick("example-one");
+  if (e.key === "2") pick("example-2");
+});
+addEventListener("resize", () => movePill(document.querySelector('.switcher [aria-pressed="true"]')));
+
+const start = location.hash.slice(1);
+pick(names[start] ? start : "example-one");
+
+const nav = document.getElementById("nav");
+const hero = document.querySelector(".hero");
+function onScroll() {
+  nav.classList.toggle("scrolled", scrollY > 40);
+  // flip to the white theme once most of the hero has scrolled away
+  document.body.classList.toggle("light", hero.getBoundingClientRect().bottom < innerHeight * 0.45);
+}
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+const io = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+}), { threshold: .12 });
+document.querySelectorAll(".reveal").forEach((el, i) => {
+  el.style.transitionDelay = (i % 4) * 70 + "ms";
+  io.observe(el);
+});
+</script>
+</body>
+</html>
