@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-08T12:29:00.790659+00:00",
+  "title": "Design System: AInatiV Learn \u2014 approved implementation",
+  "extensions": {
+    "colorMeta": {
+      "blue": {
+        "role": "primary",
+        "displayName": "Blue",
+        "tonalRamp": [
+          "oklch(15% 0.25600 263.371)",
+          "oklch(26% 0.25600 263.371)",
+          "oklch(37% 0.25600 263.371)",
+          "oklch(49% 0.25600 263.371)",
+          "oklch(60% 0.25600 263.371)",
+          "oklch(72% 0.25600 263.371)",
+          "oklch(83% 0.25600 263.371)",
+          "oklch(95% 0.25600 263.371)"
+        ],
+        "rampPurpose": "Synthesized panel swatches; not authored production color tokens."
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Green",
+        "tonalRamp": [
+          "oklch(15% 0.07656 176.003)",
+          "oklch(26% 0.07656 176.003)",
+          "oklch(37% 0.07656 176.003)",
+          "oklch(49% 0.07656 176.003)",
+          "oklch(60% 0.07656 176.003)",
+          "oklch(72% 0.07656 176.003)",
+          "oklch(83% 0.07656 176.003)",
+          "oklch(95% 0.07656 176.003)"
+        ],
+        "rampPurpose": "Synthesized panel swatches; not authored production color tokens."
+      },
+      "navy": {
+        "role": "neutral",
+        "displayName": "Navy",
+        "tonalRamp": [
+          "oklch(15% 0.03300 256.392)",
+          "oklch(26% 0.03300 256.392)",
+          "oklch(37% 0.03300 256.392)",
+          "oklch(49% 0.03300 256.392)",
+          "oklch(60% 0.03300 256.392)",
+          "oklch(72% 0.03300 256.392)",
+          "oklch(83% 0.03300 256.392)",
+          "oklch(95% 0.03300 256.392)"
+        ],
+        "rampPurpose": "Synthesized panel swatches; not authored production color tokens."
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.03551 260.719)",
+          "oklch(26% 0.03551 260.719)",
+          "oklch(37% 0.03551 260.719)",
+          "oklch(49% 0.03551 260.719)",
+          "oklch(60% 0.03551 260.719)",
+          "oklch(72% 0.03551 260.719)",
+          "oklch(83% 0.03551 260.719)",
+          "oklch(95% 0.03551 260.719)"
+        ],
+        "rampPurpose": "Synthesized panel swatches; not authored production color tokens."
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "tonalRamp": [
+          "oklch(15% 0.00685 247.895)",
+          "oklch(26% 0.00685 247.895)",
+          "oklch(37% 0.00685 247.895)",
+          "oklch(49% 0.00685 247.895)",
+          "oklch(60% 0.00685 247.895)",
+          "oklch(72% 0.00685 247.895)",
+          "oklch(83% 0.00685 247.895)",
+          "oklch(95% 0.00685 247.895)"
+        ],
+        "rampPurpose": "Synthesized panel swatches; not authored production color tokens."
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "tonalRamp": [
+          "oklch(15% 0.01326 251.566)",
+          "oklch(26% 0.01326 251.566)",
+          "oklch(37% 0.01326 251.566)",
+          "oklch(49% 0.01326 251.566)",
+          "oklch(60% 0.01326 251.566)",
+          "oklch(72% 0.01326 251.566)",
+          "oklch(83% 0.01326 251.566)",
+          "oklch(95% 0.01326 251.566)"
+        ],
+        "rampPurpose": "Synthesized panel swatches; not authored production color tokens."
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "oklch(15% 0.03518 256.102)",
+          "oklch(26% 0.03518 256.102)",
+          "oklch(37% 0.03518 256.102)",
+          "oklch(49% 0.03518 256.102)",
+          "oklch(60% 0.03518 256.102)",
+          "oklch(72% 0.03518 256.102)",
+          "oklch(83% 0.03518 256.102)",
+          "oklch(95% 0.03518 256.102)"
+        ],
+        "rampPurpose": "Synthesized panel swatches; not authored production color tokens."
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted",
+        "tonalRamp": [
+          "oklch(15% 0.03741 257.401)",
+          "oklch(26% 0.03741 257.401)",
+          "oklch(37% 0.03741 257.401)",
+          "oklch(49% 0.03741 257.401)",
+          "oklch(60% 0.03741 257.401)",
+          "oklch(72% 0.03741 257.401)",
+          "oklch(83% 0.03741 257.401)",
+          "oklch(95% 0.03741 257.401)"
+        ],
+        "rampPurpose": "Synthesized panel swatches; not authored production color tokens."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Editorial display",
+        "purpose": "Editorial headings plus case display, section and card headings."
+      },
+      "body": {
+        "displayName": "Body and interface",
+        "purpose": "Body, navigation, metadata and case detail deck."
+      }
+    },
+    "shadows": [
+      {
+        "name": "film-control",
+        "value": "0 8px 24px #07111f55",
+        "purpose": "User-controlled film overlay."
+      }
+    ],
+    "motion": [
+      {
+        "name": "feature-expand-radius",
+        "value": "600ms cubic-bezier(.645,.045,.355,1)",
+        "purpose": "Desktop featured slot expansion and corners."
+      },
+      {
+        "name": "feature-basis",
+        "value": "250ms ease",
+        "purpose": "Featured slot basis."
+      },
+      {
+        "name": "panel-in",
+        "value": "300ms after 150ms",
+        "purpose": "Active carousel content entrance."
+      },
+      {
+        "name": "panel-out",
+        "value": "200ms after 350ms",
+        "purpose": "Inactive carousel content exit."
+      },
+      {
+        "name": "spine-hide",
+        "value": "150ms",
+        "purpose": "Active spine hides."
+      },
+      {
+        "name": "spine-show",
+        "value": "200ms after 350ms",
+        "purpose": "Inactive spine appears."
+      },
+      {
+        "name": "page-exit",
+        "value": "400ms ease-in",
+        "purpose": "Navigation to Learn routes; reduced motion bypasses delay. Lifecycle cleanup cancels pending work."
+      },
+      {
+        "name": "page-entry",
+        "value": "300ms ease-out",
+        "purpose": "All four Learn routes; persisted browser back restores idle state."
+      },
+      {
+        "name": "article-intro",
+        "value": "1s cubic-bezier(.22,1,.36,1)",
+        "purpose": "Article heading and summary entrance; disabled for reduced motion."
+      },
+      {
+        "name": "case-media-reveal",
+        "value": "800ms cubic-bezier(.22,1,.36,1)",
+        "purpose": "Once-only clip-path inset 12% to zero with rounded 16px corners; native observer threshold 0.12; disabled for reduced motion."
+      },
+      {
+        "name": "case-heading-reveal",
+        "value": "650ms cubic-bezier(.22,1,.36,1)",
+        "purpose": "Once-only section heading entrance; disabled for reduced motion."
+      },
+      {
+        "name": "case-title-entry",
+        "value": "800ms cubic-bezier(.22,1,.36,1)",
+        "purpose": "Listing/detail title entrance; disabled for reduced motion."
+      },
+      {
+        "name": "case-image-hover",
+        "value": "600ms cubic-bezier(.22,1,.36,1)",
+        "purpose": "Hover/focus scale 1.035; disabled for reduced motion."
+      },
+      {
+        "name": "case-arrow-hover",
+        "value": "300ms cubic-bezier(.22,1,.36,1)",
+        "purpose": "Hover/focus horizontal translation 4px; disabled for reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "800",
+        "value": "800px"
+      },
+      {
+        "name": "1000",
+        "value": "1000px"
+      },
+      {
+        "name": "1150",
+        "value": "1150px"
+      },
+      {
+        "name": "1200",
+        "value": "1200px"
+      },
+      {
+        "name": "1700",
+        "value": "1700px"
+      },
+      {
+        "name": "footer-560",
+        "value": "560px"
+      },
+      {
+        "name": "footer-960",
+        "value": "960px"
+      },
+      {
+        "name": "detail-1100",
+        "value": "1100px"
+      }
+    ],
+    "detailLayouts": {
+      "scope": "User-approved templates integrated into actual Learn routes; no public chooser.",
+      "query": "layout",
+      "default": "learn-content.json entry.layout; validated URL override, otherwise entry default.",
+      "text-editorial": {
+        "structure": "Centered narrative; article metadata rail, case context beneath intro. No main-content images or related case thumbnails.",
+        "caseReadingWidth": "720px"
+      },
+      "text-chapters": {
+        "structure": "Wide introduction and compact metadata, then sticky chapter rail beside narrative. No main-content images.",
+        "railWidth": "220px",
+        "gap": "72px",
+        "stickyTop": "146px desktop, 138px at <=1100px, static at <=800px",
+        "at1100": "190px rail / 40px gap",
+        "at800": "Stacked normal-flow rail"
+      },
+      "images-inline": {
+        "structure": "Base reading composition with captioned inline photographs and diagram. Article illustration cover; case lead photograph and interlude.",
+        "caseLeadWidth": "64.1% desktop, 100% mobile"
+      },
+      "images-split": {
+        "structure": "Text left/media right intro, then media left/text right section; other sections centered.",
+        "introGap": "64px",
+        "sectionGap": "56px",
+        "plainReadingWidth": "680px",
+        "at1100": "36px gaps",
+        "at800": "Stacked text then media"
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Standard control",
+      "kind": "button",
+      "description": "Extracted from the approved Learn implementation.",
+      "html": "<button class=\"ds-control\">Advanced filters</button>",
+      "css": ".ds-control{font:14px \"DM Sans\",Arial,sans-serif;color:var(--ink,#182233);background:transparent;border:1px solid var(--line,#dce3eb);border-radius:8px;padding:8px 14px;cursor:pointer}.ds-control:hover{background:#e2eaf4}.ds-control:focus-visible{outline:3px solid var(--blue,#1257ff);outline-offset:4px}"
+    },
+    {
+      "name": "Search field",
+      "kind": "input",
+      "description": "Extracted from the approved Learn implementation.",
+      "html": "<label class=\"ds-search\"><input aria-label=\"Search blog\" placeholder=\"Search resources\" type=\"search\"></label>",
+      "css": ".ds-search{display:flex;padding:10px 14px;border:1px solid var(--line,#dce3eb);border-radius:14px;background:white;width:292px}.ds-search input{width:100%;border:0;background:transparent;color:var(--ink,#182233);font:14px \"DM Sans\",Arial,sans-serif;caret-color:var(--blue,#1257ff)}.ds-search input:focus-visible{outline:3px solid var(--blue,#1257ff);outline-offset:4px}"
+    },
+    {
+      "name": "Learn navigation",
+      "kind": "nav",
+      "description": "Extracted from the approved Learn implementation.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Learn\"><a href=\"#\">Home</a><a href=\"#\" aria-current=\"page\">Blog</a><a href=\"#\">Case studies</a></nav>",
+      "css": ".ds-nav{display:flex;gap:28px;font:12px \"DM Sans\",Arial,sans-serif}.ds-nav a{color:var(--ink,#182233);text-decoration:none}.ds-nav a[aria-current],.ds-nav a:hover{color:var(--blue,#1257ff)}.ds-nav a:focus-visible{outline:3px solid var(--blue,#1257ff);outline-offset:4px}"
+    },
+    {
+      "name": "Article card",
+      "kind": "card",
+      "description": "Extracted from the approved Learn implementation.",
+      "html": "<a class=\"ds-card\" href=\"#\"><span>Article \u00b7 <time datetime=\"2026-10-08\" title=\"Sample publication date for design review\">8 Oct 2026</time></span><h2>Start with the decision. Not the technology.</h2><p>A useful AI opportunity begins with a specific change to work.</p></a>",
+      "css": ".ds-card{display:flex;flex-direction:column;gap:14px;padding:24px;background:#eaf0f6;border:1px solid var(--line,#dce3eb);border-radius:16px;color:var(--ink,#182233);text-decoration:none;transition:background .2s ease,border-color .2s ease}.ds-card span{font:12px \"DM Sans\",Arial,sans-serif}.ds-card h2{margin:0;font:19px/22.8px \"Instrument Serif\",Georgia,serif}.ds-card p{margin:0;color:var(--muted,#536174);font:14px/22px \"DM Sans\",Arial,sans-serif}.ds-card:hover{background:#dce8fa;border-color:#b2c7ee}.ds-card:focus-visible{outline:3px solid var(--blue,#1257ff);outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-card{transition:none}}"
+    },
+    {
+      "name": "Original footer column",
+      "kind": "nav",
+      "description": "Original home footer Explore column; the complete scoped footer is in footer.css. Four columns become two at 960px.",
+      "html": "<nav class=\"ds-footer-column\" aria-label=\"Explore\"><h4>Explore</h4><a href=\"/#product\">Ascent</a><a href=\"/#delivery\">Implementation</a><a href=\"/#framework\">4A framework</a></nav>",
+      "css": ".ds-footer-column{display:flex;flex-direction:column;gap:10px;background:var(--navy,#07111f);color:var(--white,#f2f6fa);font-family:\"DM Sans\",Arial,sans-serif;line-height:normal}.ds-footer-column h4{margin:0 0 16px;font:600 12px \"IBM Plex Mono\",\"SFMono-Regular\",Consolas,monospace;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.52)}.ds-footer-column a{width:fit-content;color:rgba(255,255,255,.88);font-size:15px;text-decoration:none;transition:color .2s ease}.ds-footer-column a:hover{color:var(--blue,#1257ff)}.ds-footer-column a:focus-visible{outline:3px solid var(--blue,#1257ff);outline-offset:4px}@media(prefers-reduced-motion:reduce){.ds-footer-column a{transition:none}}"
+    },
+    {
+      "name": "Detail chapter rail",
+      "kind": "nav",
+      "description": "Text-chapters variant reading navigation; sticky desktop, normal flow mobile.",
+      "html": "<nav class=\"ds-chapter-rail\" aria-label=\"On this page\"><h2>On this page</h2><a href=\"#challenge\">The challenge</a><a href=\"#approach\">The approach</a><a href=\"#evidence\">Evaluation</a></nav>",
+      "css": ".ds-chapter-rail{position:sticky;top:146px;align-self:start;font:14px \"DM Sans\",Arial,sans-serif;width:220px}.ds-chapter-rail h2{font:600 14px \"DM Sans\",Arial,sans-serif;margin:0 0 24px}.ds-chapter-rail a{display:block;color:var(--muted,#536174);padding:12px 0;border-bottom:1px solid var(--line,#dce3eb);line-height:1.5;text-decoration:none}.ds-chapter-rail a:hover{color:var(--blue,#1257ff)}.ds-chapter-rail a:focus-visible{outline:3px solid var(--blue,#1257ff);outline-offset:4px}@media(max-width:1100px){.ds-chapter-rail{width:190px;top:138px}}@media(max-width:800px){.ds-chapter-rail{position:static;width:auto;margin-bottom:32px}.ds-chapter-rail a{padding:10px 0}}"
+    }
+  ],
+  "narrative": {
+    "overview": "The user approved the four article/case templates and explicitly authorized website integration after receiving the implementation report. This records the resulting actual Learn implementation, not a pending mockup. Independent final review disposition: **ship**; the case disclosure correction was resolved across all eight case captures.\n\nAuthority is limited to Learn. The global native Header, original shared Footer and broader site identity remain governed by `../App.jsx`, `../Footer.jsx`, `../styles.css` and `../index.html`. This document does not establish a new global brandbook or claim deployment.\n\nSources: `../Learn.jsx`, `../learnRenderer.js`, `../learn.css`, `../learn-content.json`, `../LearnOverview.jsx`, `../learn-overview.css` and `../LEARN_IMPLEMENTATION.md`. The user-pinned Claude articles and Accenture Song story structures informed the approved library/detail compositions; AInatiV fonts, colours, content and shared site shell supply the identity.",
+    "dos": [
+      "**Do** preserve approved template structure, native shell ownership and scoped Learn styles.",
+      "**Do** preserve the three authored notes and nine marked excerpts; nine case tiles represent three illustrative workflows, not nine client engagements.",
+      "**Do** retain sample-date, stock-media and evaluation disclosures; provenance is in `../assets/learn/SOURCES.md`."
+    ],
+    "donts": [
+      "**Don't** introduce public review controls, prototype runtime imports, CMS claims, newsletter delivery claims or invented client results.",
+      "**Don't** treat private built-preview verification as deployment. The current private preview is `http://100.99.49.120:4106/learn/blog`.",
+      "**Don't** expand this scoped record into global website authority."
+    ]
+  }
+}

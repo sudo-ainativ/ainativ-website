@@ -8,7 +8,7 @@ import About from './About.jsx';
 import Contact from './Contact.jsx';
 import Governance from './Governance.jsx';
 import navbarLogo from './assets/ainativ-navbar-upload-transparent.png';
-import footerLogo from './assets/ainativ-footer-logo.png';
+import Footer from './Footer.jsx';
 import featherMark from './assets/ainativ-feather.svg';
 import cinematicVideo from './assets/bg-cinematic-blue.mp4';
 import signalVideo from './assets/bg-signal-blue.mp4';
@@ -220,10 +220,6 @@ function AscentPlatform() {
   </figure>;
 }
 
-function Footer() {
-  return <footer className="footer"><div className="footer-inner"><a className="footer-brand" href="#top" aria-label="AInatiV home"><img src={footerLogo} alt="AInatiV" /></a><div className="footer-grid"><div className="footer-col"><h4>Explore</h4><a href="#product">Ascent</a><a href="#delivery">Implementation</a><a href="#framework">4A framework</a></div><div className="footer-col"><h4>Learn</h4><a href="#cases">Opportunity patterns</a></div><div className="footer-col"><h4>Company</h4><a href="#about">About</a><a href="/governance">Governance</a></div><div className="footer-col"><h4>Connect</h4><a href="/contact">Contact</a></div></div><div className="footer-base"><div className="footer-legal"><span>AInatiV helps enterprises turn AI opportunities into informed decisions and governed implementation.</span></div></div></div></footer>;
-}
-
 export default function App() {
   usePageEffects();
   const implementationPage = window.location.pathname.replace(/\/$/, '') === '/implementation';
@@ -234,13 +230,14 @@ export default function App() {
   const governancePage = window.location.pathname.replace(/\/$/, '') === '/governance';
 
   useEffect(() => {
+    if (learnPage) return;
     document.title = governancePage ? 'Governance & Trust | AInatiV' : implementationPage ? 'Implementation | AInatiV' : ascentPage ? 'Ascent | AInatiV' : learnPage ? 'Learn | AInatiV' : aboutPage ? 'About | AInatiV' : contactPage ? 'Contact | AInatiV' : 'AInatiV | From AI Ideas To Value';
   }, [implementationPage, ascentPage, learnPage, aboutPage, contactPage, governancePage]);
 
   if (governancePage) return <><Header /><Governance /></>;
   if (aboutPage) return <><Header /><About /></>;
   if (contactPage) return <><Header /><Contact /></>;
-  if (learnPage) return <><Header /><Learn pathname={window.location.pathname} /></>;
+  if (learnPage) return <><Header /><Learn pathname={window.location.pathname} /><Footer /></>;
   if (ascentPage) return <><Header /><Ascent /></>;
   if (implementationPage) return <><Header /><Implementation /></>;
 

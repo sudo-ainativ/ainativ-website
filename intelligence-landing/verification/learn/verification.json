@@ -1,0 +1,149 @@
+{
+  "base": "http://100.99.49.120:4106",
+  "results": [
+    {
+      "name": "blog",
+      "device": "desktop",
+      "width": 1440,
+      "title": "Blog | AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "cases",
+      "device": "desktop",
+      "width": 1440,
+      "title": "Case studies | AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "article-text-editorial",
+      "device": "desktop",
+      "width": 1440,
+      "title": "Start with the decision. Not the technology. — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "article-text-chapters",
+      "device": "desktop",
+      "width": 1440,
+      "title": "Start with the decision. Not the technology. — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "article-images-inline",
+      "device": "desktop",
+      "width": 1440,
+      "title": "Start with the decision. Not the technology. — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "article-images-split",
+      "device": "desktop",
+      "width": 1440,
+      "title": "Start with the decision. Not the technology. — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "case-text-editorial",
+      "device": "desktop",
+      "width": 1440,
+      "title": "Evidence before sign-off: rethinking document review — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "case-text-chapters",
+      "device": "desktop",
+      "width": 1440,
+      "title": "Evidence before sign-off: rethinking document review — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "case-images-inline",
+      "device": "desktop",
+      "width": 1440,
+      "title": "Evidence before sign-off: rethinking document review — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "case-images-split",
+      "device": "desktop",
+      "width": 1440,
+      "title": "Evidence before sign-off: rethinking document review — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "blog",
+      "device": "mobile",
+      "width": 390,
+      "title": "Blog | AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "cases",
+      "device": "mobile",
+      "width": 390,
+      "title": "Case studies | AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "article-text-editorial",
+      "device": "mobile",
+      "width": 390,
+      "title": "Start with the decision. Not the technology. — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "article-text-chapters",
+      "device": "mobile",
+      "width": 390,
+      "title": "Start with the decision. Not the technology. — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "article-images-inline",
+      "device": "mobile",
+      "width": 390,
+      "title": "Start with the decision. Not the technology. — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "article-images-split",
+      "device": "mobile",
+      "width": 390,
+      "title": "Start with the decision. Not the technology. — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "case-text-editorial",
+      "device": "mobile",
+      "width": 390,
+      "title": "Evidence before sign-off: rethinking document review — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "case-text-chapters",
+      "device": "mobile",
+      "width": 390,
+      "title": "Evidence before sign-off: rethinking document review — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "case-images-inline",
+      "device": "mobile",
+      "width": 390,
+      "title": "Evidence before sign-off: rethinking document review — AInatiV",
+      "overflow": false
+    },
+    {
+      "name": "case-images-split",
+      "device": "mobile",
+      "width": 390,
+      "title": "Evidence before sign-off: rethinking document review — AInatiV",
+      "overflow": false
+    }
+  ],
+  "interactions": true,
+  "legacyRoutes": true,
+  "reducedMotion": true,
+  "homeShell": true
+}
