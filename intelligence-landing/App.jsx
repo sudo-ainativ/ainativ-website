@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { mountLayers } from './fourALayers.js';
+import { initVideoDissolve } from './videoDissolve.js';
 import usePageEffects from './usePageEffects.js';
 import Implementation from './Implementation.jsx';
 import Ascent from './Ascent.jsx';
@@ -173,6 +174,9 @@ function Header() {
 }
 
 function Hero() {
+  const revealRef = useRef(null);
+  const dissolveRef = useRef(null);
+  useEffect(() => initVideoDissolve(dissolveRef.current, revealRef.current, revealRef.current.closest('.hero-scroll')?.nextElementSibling), []);
   return <div className="hero-scroll" id="top">
     <section className="hero-section">
       <div className="bg" aria-hidden="true"><video className="bg-video" autoPlay muted loop playsInline preload="auto"><source src={cinematicVideo} type="video/mp4" data-variant="cinematic" /></video></div>
@@ -185,8 +189,9 @@ function Hero() {
         </div>
       </div>
     </section>
-    <section className="hero-workflow" aria-label="How Ascent works">
-      <div className="hero-workflow-inner"><AscentPlatform /></div>
+    <section className="video-reveal workflow-reveal" aria-label="How Ascent works" ref={revealRef}>
+      <div className="video-reveal-frame"><AscentPlatform /></div>
+      <canvas className="video-dissolve" ref={dissolveRef} aria-hidden="true"></canvas>
     </section>
   </div>;
 }

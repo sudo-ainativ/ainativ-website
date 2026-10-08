@@ -1915,12 +1915,16 @@ body.on-light.mockup-logo-glow .header::before {
 .aw-note { margin-top: 12px; text-align: right; color: #536172; font-size: 12px; }
 .aw-mobile { background: transparent; }
 
-/* The workflow now introduces Ascent directly after the hero. */
-.hero-workflow {
-  position: relative;
-  padding: clamp(32px, 5vw, 64px) 0;
+
+/* Play the workflow inside the original scrolling video frame. */
+.workflow-reveal .video-reveal-frame {
   background: radial-gradient(circle, #d3dad6 1px, transparent 1.3px) 0 0 / 22px 22px, var(--cream);
-  color: var(--brand-charcoal);
 }
-.hero-workflow-inner { width: min(calc(100% - 48px), 1200px); margin: 0 auto; }
-@media (max-width: 700px) { .hero-workflow-inner { width: calc(100% - 40px); } }
+.workflow-reveal .ascent-workflow { height: 100%; position: relative; }
+.workflow-reveal .aw-animation { height: 100%; aspect-ratio: auto; }
+.workflow-reveal .aw-note { position: absolute; bottom: 12px; right: 18px; margin: 0; }
+@media (max-width: 700px) {
+  .workflow-reveal .aw-animation { display: block; }
+  .workflow-reveal .aw-mobile { display: none; }
+  .workflow-reveal .aw-note { font-size: 9px; bottom: 5px; right: 8px; }
+}
