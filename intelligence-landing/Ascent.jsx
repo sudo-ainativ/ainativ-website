@@ -1,276 +1,394 @@
 import { useEffect, useRef, useState } from 'react';
-import { Terminal } from '@lucasmarkes/hairline/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import './ascent.css';
 
-const chapters = [
-  {
-    title: 'Context', heading: 'Start with the change the enterprise needs.',
-    body: 'Agree the goals for this cycle: cost, speed, quality, risk, customer experience or capacity for growth. Define the workflows, teams and systems in scope, so every candidate is judged against your priorities rather than a generic idea of AI value.',
-    questions: ['Which outcomes matter this cycle?', 'Which workflows and teams are in scope?', 'Who owns the work and the systems it touches?'],
-    output: 'Explicit intent, workflow boundaries and accountable owners.',
-    nodes: ['Business goals', 'Workflow scope', 'System owners', 'Shared context'],
-    route: 'Intent + operating reality', note: 'The enterprise sets the frame for the investment.',
-  },
-  {
-    title: 'Evidence', heading: 'Listen to the people. Check the record.',
-    body: 'Role-aware interviews capture how work runs, where judgement begins and what breaks. Connected systems corroborate volume, cycle time, exceptions and handoffs; policies, procedures and sample records fill the gaps. Candidates emerge from specific steps, not a generic use-case library.',
-    questions: ['How often does the task occur, and how long does it take?', 'Where do people, documents and systems agree?', 'Which disagreement or missing baseline needs resolving?'],
-    output: 'Traceable candidates with sources, evidence strength and visible gaps.',
-    nodes: ['Role-aware interviews', 'System records', 'Documents & samples', 'Evidence strength'],
-    route: 'People + documents + systems', note: 'Disagreement is useful evidence, not something to smooth over.',
-  },
-  {
-    title: 'Decision', heading: 'A ranked portfolio. A reason for every call.',
-    body: 'Compare value, readiness and total cost of ownership through VERTEX, in one record that Finance, Risk and Operations can challenge together.',
-    questions: ['Does the value justify the full cost of ownership?', 'Are data, controls and measurement ready?', 'What evidence would change the call?'],
-    output: 'FUND, PROVE and Non-fund calls, each traceable to its evidence.',
-    nodes: ['Value + readiness', 'FUND', 'PROVE', 'Non-fund'],
-    route: 'One record / three honest calls', note: 'A strong score with weak evidence is still a weak decision.',
-  },
-  {
-    title: 'Delivery and proof', heading: 'The funded case stays attached to the build.',
-    body: 'AInatiV helps implement FUND priorities with your engineers and operators. The baseline, readiness conditions, ownership costs and success measures travel into delivery. Compare live results with the case that won funding, not a new, more flattering story.',
-    questions: ['Are quality, adoption and value meeting the funded case?', 'What has changed in cost or operating conditions?', 'Should leadership improve, expand, pause or retire?'],
-    output: 'Live proof and updated decisions as new evidence, policies or system access change the case.',
-    nodes: ['Funded baseline', 'Co-build & release', 'Measure results', 'Review the decision'],
-    route: 'Funded case + live results', note: 'Four connected layers, not four products or a one-off report.',
-  },
-];
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
-const portfolio = [
-  ['Invoice exceptions', 'FUND', 'If a reliable baseline, repeat patterns and an AP owner are confirmed.'],
-  ['Service-desk triage', 'PROVE', 'Test routing accuracy on a labelled sample before scaling capital.'],
-  ['Customer assistant', 'Non-fund', 'Wait until resolution outcomes can show whether answers help.'],
-];
+const PINNED = '(min-width: 1200px) and (min-height: 800px) and (prefers-reduced-motion: no-preference)';
+const headerHeight = () => document.querySelector('.header')?.offsetHeight || 88;
+const METRICS = {
+  cost: { now: 'Baseline', ai: 'Measured', unit: 'annual run cost' },
+  time: { now: 'Baseline', ai: 'Measured', unit: 'cycle time' },
+};
 
-const opportunityGroups = [
-  { title: 'Everyday operations', items: [
-    { title: 'Invoice exception handling', call: 'FUND',
-      rationale: 'Suppose AP interviews and finance records confirm recurring matching exceptions, structured data and tracked resolution outcomes. With an AP lead owning the result, routine resolutions could be drafted while judgement cases go to a specialist.',
-      next: 'Fund only with those conditions confirmed; compare handling time and rework with the discovery baseline.',
-      evidence: [['Measured', 'System baseline to verify: weekly exception volume and handling time in the finance system.'], ['Sample', 'Proposed: the share of exceptions following repeat patterns.'], ['Estimated', 'Directional specialist hours freed on routine cases, unproven until live.']] },
-    { title: 'Service-desk ticket triage', call: 'PROVE',
-      rationale: 'Suppose analysts report misrouting and service-management records suggest frequent reassignment, but categories are inconsistent. The gap is whether routing or poor ticket data drives the problem.',
-      next: 'Label recent tickets with the service-desk lead, test the correct destination, then reconsider FUND against an agreed accuracy bar.',
-      evidence: [['Measured', 'System baseline to verify: reassignment rate in service management.'], ['Sample', 'Proposed: routing accuracy on tickets labelled with the lead.'], ['Estimated', 'Directional resolution-time gain only if accuracy meets the agreed bar.']] },
-    { title: 'Customer-facing assistant', call: 'Non-fund', condition: 'Wait for resolution outcomes',
-      rationale: 'Suppose contact volume makes the idea attractive, but no record shows which answers resolved an issue. Deflection alone could conceal repeat contacts rather than demonstrate help.',
-      next: 'Capture resolution outcomes for the top contact reasons before returning the opportunity to the portfolio.',
-      evidence: [['Measured', 'System baseline to verify: contact volume by reason.'], ['Estimated', 'Deflection benefit remains unsized until resolution outcomes exist.'], ['Missing measure', 'Which answers actually resolved the issue.']] },
-    { title: 'Contract clause review', call: 'Non-fund', condition: 'Blocked until governance is clear',
-      rationale: 'Suppose routine clause checks could save reviewer time, but the documents contain personal and commercially sensitive information. If the lawful basis for this use is unconfirmed, permission is the blocker, not enthusiasm for the value.',
-      next: 'Name the legal or governance owner and confirm permitted use before a scoped pilot can proceed.',
-      evidence: [['Estimated', 'Directional reviewer hours on routine checks, to be tested in a lawful, scoped pilot.'], ['Estimated', 'Potential ownership cost avoided by not funding a build governance could later pause.']] },
-  ] },
-  { title: 'Complex operations', items: [
-    { title: 'Banking operations: Letter-of-credit discrepancy resolution', call: 'FUND',
-      stakeholders: 'Trade operations, relationship managers, compliance and customers waiting on document sets.',
-      rationale: 'Consider drafting routine LC discrepancy responses for missing endorsements, amount mismatches or late presentation. If trade records confirm recurring patterns, structured fields, logged outcomes and a clear lawful basis, a trade-ops owner could support FUND while credit judgement stays with specialists.',
-      next: 'Draft routine resolutions and escalate judgement cases. Compare handling time and reopen rate with the discovery baseline.',
-      evidence: [['Measured', 'System baseline to verify: trade-system cycle time and reopen rate over the discovery window.'], ['Sample', 'Proposed: specialist handling time on dominant discrepancy patterns.'], ['Estimated', 'Directional ownership cost avoided versus bespoke rules that still leave judgement cases manual.']] },
-    { title: 'Manufacturing quality: Non-conformance / CAPA first-draft assist', call: 'FUND',
-      stakeholders: 'Plant quality, production supervisors, supplier quality and the plant manager responsible for first-pass yield.',
-      rationale: 'Consider first drafts of non-conformance reports and corrective and preventive action records for recurring defect codes. If QMS, MES and closed records confirm stable cause-and-containment patterns, a quality head could own release criteria with mandatory human sign-off.',
-      next: 'Assist first-draft writing; prove cycle time and reopen rate. Faster containment is not a claim of fewer quality escapes.',
-      evidence: [['Measured', 'System baseline to verify: NCR/CAPA volume by defect code and draft-to-approval cycle time.'], ['Sample', 'Proposed: share of defect codes with reusable containment patterns.'], ['Estimated', 'Directional writing hours freed, dependent on plant mix. Risk reduction remains unproven until measured after go-live.']] },
-    { title: 'Telecom care: Repeat-contact triage and journey reassignment', call: 'PROVE',
-      stakeholders: 'Contact-centre operations, journey owners, network and billing back offices, and the CX lead.',
-      rationale: 'Suppose agents describe contacts bouncing between billing, network and device journeys. If CRM records show reassignment and repeat contacts but inconsistent disposition codes, routing value is plausible rather than fundable.',
-      next: 'Label a defined sample with the care lead and test journey assignment. Reconsider FUND or wait on the accuracy evidence.',
-      evidence: [['Measured', 'System baseline to verify: care-platform reassignment and repeat-contact rates over an agreed window.'], ['Sample', 'Proposed: correctly labelled destinations on recent tickets.'], ['Estimated', 'Directional cycle-time and handle-time relief only if triage accuracy clears the agreed bar.']] },
-    { title: 'Enterprise procurement: Three-way match exception resolution', call: 'Non-fund', condition: 'Wait for resolution-outcome capture',
-      stakeholders: 'Procurement operations, accounts payable, category managers and the CFO overseeing working capital.',
-      rationale: 'Consider proposed fixes for PO, receipt and invoice mismatches. Suppose ERP and procurement records show volume and ageing, but not which fix cleared an exception without duplicate payment, credit notes or rework. There is no honest proof path yet.',
-      next: 'Capture the fix that cleared each top exception reason, then revisit funding with a reliable outcome measure.',
-      evidence: [['Measured', 'System baseline to verify: exception volume and ageing in ERP and procurement.'], ['Estimated', 'Directional cycle-time and working-capital benefit; no currency sizing until outcomes exist.'], ['Missing measure', 'Resolution-outcome capture, including whether the fix created rework.']] },
-    { title: 'Healthcare administration: Prior-authorization packet assembly', call: 'Non-fund', condition: 'Blocked until governance is clear',
-      stakeholders: 'Revenue-cycle and utilization management, clinical operations, compliance and patients awaiting authorization.',
-      rationale: 'Consider assembling payer-specific packets from clinical and administrative records. Even if repetitive work suggests value, protected health and identity fields require a confirmed lawful basis, minimum-necessary scope and human-review design.',
-      next: 'Name the compliance owner and resolve scope with legal. Reopen as PROVE or FUND only when permission and review conditions are clear.',
-      evidence: [['Estimated', 'Directional staff hours and authorization cycle-time relief, qualitative until a scoped pilot is lawful.'], ['Estimated', 'Potential ownership cost avoided by not building ahead of governance, audit or data-location requirements.']] },
-  ] },
-];
+function Hero() {
+  return (
+    <section className="ap-hero ap-wrap" aria-labelledby="ap-hero-title">
+      <div className="ap-hero-head">
+        <div>
+          <h1 id="ap-hero-title">Find the AI worth building. <em>Prove it worked.</em></h1>
+        </div>
+        <div className="ap-hero-aside">
+          <p>Ascent connects to the tools you already use, gives every AI opportunity a clear call, and measures the result against your original business case.</p>
+          <div className="ap-actions">
+            <a className="ap-btn ap-btn-primary" href="/contact?intent=ascent">Explore Ascent with us <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            <a className="ap-text-link" href="#ascent-discover">See how it works <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+          </div>
+        </div>
+      </div>
 
-const systems = [
-  ['CRM & customer platforms', 'Salesforce (Sales / Service), Dynamics 365, HubSpot, Salesforce Marketing Cloud, Zendesk.'],
-  ['ITSM & service management', 'ServiceNow ITSM, ServiceNow HRSD / CSM, Jira Service Management, Freshservice, BMC Helix.'],
-  ['ERP & finance', 'SAP S/4HANA, Oracle Fusion Cloud ERP, NetSuite, Workday Financials, Infor CloudSuite, IFS Cloud, Epicor Kinetic, Sage.'],
-  ['HR & workforce', 'Workday HCM, SAP SuccessFactors, Oracle Fusion HCM, UKG, Dayforce, ADP, BambooHR.'],
-  ['Collaboration & productivity', 'Microsoft 365, Microsoft Teams, Slack, Google Workspace, Confluence, Zoom, Box, Dropbox Business.'],
-  ['Identity', 'Okta, Microsoft Entra ID.'],
-  ['Data & analytics', 'Snowflake, Databricks, Power BI / Fabric, Tableau, AWS Redshift, BigQuery, MongoDB Atlas.'],
-  ['DevOps & engineering', 'Jira Software, GitHub, GitLab, Azure DevOps.'],
-  ['Marketing technology', 'Adobe Experience Cloud / Marketo.'],
-  ['Security (inventory lens)', 'CrowdStrike, Palo Alto, Splunk. Typically an inventory / presence signal through identity platforms, rather than deep-mined in discovery.'],
-];
+      <figure className="ap-loop" id="ascent-workflow">
+        <img src="/ascent-workflow/workflow-frame.png" width="1520" height="760" alt="Ascent workflow: connected enterprise tools feed Ascent, which ranks opportunities as FUND, PROVE or Non-fund, then VERTEX compares cost and cycle time" />
+        <figcaption className="ap-illustration-note">Illustrative Ascent output</figcaption>
+      </figure>
+    </section>
+  );
+}
 
-const outputs = [
-  ['Ranked portfolio', 'FUND, PROVE and Non-fund calls compared in one ranked view.'],
-  ['Evidence strength', 'Sources, assumptions and gaps beside each recommendation, with the next step to strengthen it.'],
-  ['Readiness & TCO', 'Readiness conditions and one-year / three-year ownership costs.'],
-  ['PROVE steps', 'Small, measured actions with a defined question and a decision checkpoint.'],
-  ['Non-fund record', 'What was set aside, why, and the conditions that would change the answer.'],
-];
+function How() {
+  const tlRef = useRef(null);
+  useEffect(() => {
+    const root = tlRef.current;
+    let dead = false;
+    root.classList.add('ap-tl-js');
+    const mm = gsap.matchMedia();
+    mm.add(PINNED, (ctx) => {
+      const pin = root.querySelector('.ap-tl-pin');
+      const track = root.querySelector('.ap-tl-track');
+      const rail = root.querySelector('.ap-tl-steps');
+      const steps = [...root.querySelectorAll('.ap-tl-step')];
+      const intro = track.firstElementChild;
+      const stepW = () => steps[1].offsetLeft - steps[0].offsetLeft;
+      // a step is wider than what is left of the screen, so the next one starts off-screen
+      const size = () => rail.style.setProperty('--step-w', Math.max(440, pin.clientWidth - (intro.offsetWidth + parseFloat(getComputedStyle(track).paddingLeft) + parseFloat(getComputedStyle(intro).marginRight)) + 48) + 'px');
+      size();
+      ScrollTrigger.addEventListener('refreshInit', size);
 
-const faqs = [
-  ['Do we need an existing AI backlog?', 'No. Start with leadership priorities and the people who know the work. An existing backlog and previous pilots are useful inputs, not prerequisites.'],
-  ['Is Ascent an integration hub or enterprise search?', 'Neither. Connections provide evidence for investment decisions, not a new search layer.'],
-  ['What if evidence is incomplete?', 'The gap stays visible on the record. A material gap leads to PROVE rather than a forced call.'],
-  ['Who needs to take part?', 'Sponsors and functional owners establish intent and explain the work. Technology, data, Finance, Risk, security, legal and procurement contribute the conditions a funded decision must satisfy. Timing and working sessions are agreed around scope and availability.'],
-  ['Does FUND automatically approve production?', 'No. FUND supports moving into implementation with agreed scope, access, acceptance criteria and responsibilities. Required controls and human oversight remain part of delivery.'],
-];
+      const HOLD = 0.6, MOVE = 1.2, GAP = 0.8;
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: root, start: () => 'top ' + headerHeight(), end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true },
+      });
+      tl.set({}, {}, HOLD + 2 * (MOVE + GAP) + 0.3);
 
-function BlueprintDiagram({ index }) {
-  const chapter = chapters[index];
-  const branching = index === 2;
-  const positions = branching ? [[220, 60], [85, 235], [220, 235], [355, 235]] : [[105, 60], [335, 60], [105, 235], [335, 235]];
-  const paths = branching ? ['M220 83 V140 H85 V212', 'M220 83 V212', 'M220 83 V140 H355 V212'] : ['M105 83 V145 H335 V212', 'M335 83 V212', 'M105 212 V175 H335'];
-  return <figure className={`asc-diagram asc-diagram-${index}`}>
-    <figcaption><span className="asc-label">Blueprint / 0{index + 1}</span><span>{chapter.route}</span></figcaption>
-    <svg viewBox="0 0 440 295" role="img" aria-label={`${chapter.title}: ${chapter.nodes.join(branching ? ', ' : ' to ')}`}>
-      <path className="asc-diagram-guide" d="M30 145 H410 M220 20 V275" />
-      {paths.map((path, i) => <path key={path} d={path} className={`asc-diagram-route asc-route-${i}`} />)}
-      {chapter.nodes.map((node, i) => <g key={node} className={`asc-node asc-node-${i}`} transform={`translate(${positions[i][0]}, ${positions[i][1]})`}>
-        <rect x={branching ? -59 : -92} y="-23" width={branching ? 118 : 184} height="46" />
-        <text textAnchor="middle" dominantBaseline="middle">{node}</text>
-        <circle cy="23" r="3" />
-      </g>)}
-      <text className="asc-diagram-mark" x="232" y="153">{branching ? 'DECIDE' : 'CONNECT'}</text>
-    </svg>
-    <p>{chapter.note}</p>
-  </figure>;
+      steps.slice(1).forEach((step, k) => {
+        const T = HOLD + k * (MOVE + GAP);
+        const stem = step.querySelector('.ap-tl-stem');
+        const dot = step.querySelector('.ap-tl-dot');
+        const out = step.querySelector('.ap-tl-out');
+        gsap.set(stem, { scaleY: 0 });
+        gsap.set(dot, { scale: 0 });
+        tl.to(track, { x: () => -stepW() * (k + 1), duration: MOVE, ease: 'power2.inOut' }, T)
+          .to(rail, { '--rail': (k + 1) / 2, duration: MOVE * 0.65, ease: 'power1.inOut' }, T)
+          .to(stem, { scaleY: 1, duration: 0.35, ease: 'power1.out' }, T + 0.6)
+          .to(dot, { scale: 1, duration: 0.25, ease: 'back.out(2)' }, T + 0.9)
+          .from(out, { opacity: 0, duration: 0.4 }, T + 1.3);
+
+        const reveal = (el, at, stagger) => SplitText.create(el, {
+          type: 'lines', mask: 'lines', autoSplit: true,
+          onSplit: (self) => {
+            const tween = gsap.from(self.lines, { yPercent: 110, stagger, duration: 0.6, ease: 'power2.out' });
+            tl.add(tween, at);
+            return tween;
+          },
+        });
+        document.fonts.ready.then(() => {
+          if (dead) return;
+          ctx.add(() => {
+            reveal(step.querySelector('.ap-tl-title'), T + 0.95, 0.1);
+            reveal(step.querySelector('.ap-tl-desc'), T + 1.1, 0.08);
+            reveal(step.querySelector('.ap-tl-out span'), T + 1.35, 0.08);
+          });
+        });
+      });
+
+      return () => { ScrollTrigger.removeEventListener('refreshInit', size); rail.style.removeProperty('--step-w'); };
+    });
+    return () => { dead = true; mm.revert(); root.classList.remove('ap-tl-js'); };
+  }, []);
+  return (
+    <section className="ap-how" id="ascent-discover" aria-labelledby="ap-how-title">
+      <div className="ap-tl" ref={tlRef}>
+        <div className="ap-tl-pin">
+          <div className="ap-tl-track">
+            <div className="ap-tl-intro">
+              <h2 id="ap-how-title">Three steps. <em>One thread of evidence.</em></h2>
+              <p>Every recommendation traces back to what we saw in your tools, your documents and your teams.</p>
+            </div>
+            <ol className="ap-tl-steps">
+              <li className="ap-tl-step ap-is-up">
+                <span className="ap-tl-stem" aria-hidden="true"></span><span className="ap-tl-dot" aria-hidden="true"></span>
+                <div className="ap-tl-copy">
+                  <h3 className="ap-tl-title">Understand how the work really happens.</h3>
+                  <p className="ap-tl-desc">We connect your CRM, ERP, HR and collaboration tools, speak with the people who do the work, and compare what they say with what the records show.</p>
+                  <p className="ap-tl-out"><b>You get</b> <span>One shared picture of the work, with gaps and assumptions made visible.</span></p>
+                </div>
+              </li>
+              <li className="ap-tl-step ap-is-down">
+                <span className="ap-tl-stem" aria-hidden="true"></span><span className="ap-tl-dot" aria-hidden="true"></span>
+                <div className="ap-tl-copy">
+                  <h3 className="ap-tl-title">Get a clear call on every opportunity.</h3>
+                  <p className="ap-tl-desc">We weigh value, evidence, readiness and the full cost of the change. Each opportunity gets a decision, an accountable owner and a reason your teams can challenge.</p>
+                  <p className="ap-tl-out"><b>You get</b> <span>A ranked portfolio: FUND, PROVE or Non-fund.</span></p>
+                </div>
+              </li>
+              <li className="ap-tl-step ap-is-up">
+                <span className="ap-tl-stem" aria-hidden="true"></span><span className="ap-tl-dot" aria-hidden="true"></span>
+                <div className="ap-tl-copy">
+                  <h3 className="ap-tl-title">Show what changed, against the business case.</h3>
+                  <p className="ap-tl-desc">We help build what you fund with your engineers and operators. VERTEX then measures the live workflow against where it started.</p>
+                  <p className="ap-tl-out"><b>You get</b> <span>Results your leaders can read and stand behind.</span></p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Decide() {
+  const dcRef = useRef(null);
+  useEffect(() => {
+    const root = dcRef.current;
+    root.classList.add('ap-dc-js');
+    const mm = gsap.matchMedia();
+    mm.add(PINNED, () => {
+      const items = [...root.querySelectorAll('.ap-dc-item')];
+      const navBtns = [...root.querySelectorAll('.ap-dc-nav button')];
+      const hint = root.querySelector('.ap-dc-hint');
+      const n = items.length, GAP = 2, TAIL = 0.3, total = (n - 1) * GAP + TAIL;
+      const text = (i) => items[i].querySelector('.ap-dc-text');
+      const ex = (i) => items[i].querySelector('.ap-ex');
+      const fill = (i) => items[i].querySelector('.ap-ex-bar i');
+
+      items.forEach((item, i) => gsap.set(item, { zIndex: n - i }));
+      items.slice(1).forEach((_, k) => gsap.set(text(k + 1), { autoAlpha: 0, yPercent: 3 }));
+      gsap.set(navBtns[0], { '--on': 1 });
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: root, start: () => 'top ' + headerHeight(), end: 'bottom bottom', scrub: 0.8, invalidateOnRefresh: true,
+          snap: { snapTo: items.map((_, i) => (i * GAP) / total), inertia: false, duration: { min: 0.2, max: 0.6 }, ease: 'power1.inOut', delay: 0.05 },
+          onUpdate: (self) => {
+            const current = Math.min(n - 1, Math.round((self.progress * total) / GAP));
+            navBtns.forEach((b, i) => (i === current ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+          },
+        },
+      });
+      tl.set({}, {}, total);
+      tl.to(hint, { autoAlpha: 0, duration: 0.3 }, 0.1);
+
+      for (let i = 1; i < n; i++) {
+        const T = (i - 1) * GAP;
+        tl.to(text(i - 1), { autoAlpha: 0, yPercent: -3, duration: 0.5, ease: 'power1.in' }, T)
+          .to(ex(i - 1), { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'power2.inOut' }, T + 0.2)
+          .to(text(i), { autoAlpha: 1, yPercent: 0, duration: 0.7, ease: 'power2.out' }, T + 0.55)
+          .fromTo(fill(i), { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'power2.out' }, T + 0.7)
+          .to(navBtns[i - 1], { '--on': 0, duration: 0.3 }, T + 0.3)
+          .to(navBtns[i], { '--on': 1, duration: 0.3 }, T + 0.6);
+      }
+
+      const st = tl.scrollTrigger;
+      const jump = (event) => {
+        const i = navBtns.indexOf(event.currentTarget);
+        window.scrollTo({ top: st.start + ((i * GAP) / total) * (st.end - st.start), behavior: 'smooth' });
+      };
+      navBtns.forEach((b) => b.addEventListener('click', jump));
+      return () => {
+        navBtns.forEach((b) => { b.removeEventListener('click', jump); b.removeAttribute('aria-current'); });
+        navBtns[0].setAttribute('aria-current', 'true');
+      };
+    });
+    return () => { mm.revert(); root.classList.remove('ap-dc-js'); };
+  }, []);
+  return (
+    <section className="ap-calls ap-section" id="ascent-decide" aria-labelledby="ap-calls-title">
+      <div className="ap-wrap ap-calls-head ap-reveal">
+        <h2 id="ap-calls-title">Every opportunity gets <em>one clear call.</em></h2>
+      </div>
+
+      <div className="ap-dc" ref={dcRef}>
+        <div className="ap-dc-pin">
+          <div className="ap-wrap ap-dc-inner">
+            <ol className="ap-dc-nav" aria-label="Decision outcomes">
+              <li><button type="button" aria-current="true"><span className="ap-n">01</span>FUND</button></li>
+              <li><button type="button"><span className="ap-n">02</span>PROVE</button></li>
+              <li><button type="button"><span className="ap-n">03</span>Non-fund</button></li>
+            </ol>
+
+            <div className="ap-dc-stage">
+              <article className="ap-dc-item ap-is-fund">
+                <div className="ap-dc-text">
+                  <div className="ap-call-top"><span className="ap-badge ap-badge-fund">FUND</span><span className="ap-call-sub">Ready to build</span></div>
+                  <h3>Value and evidence support investment.</h3>
+                  <p>Usable data, an accountable owner and measurable success are in place.</p>
+                  <div className="ap-call-next"><p>We help build it with your engineers and operators, carrying the baseline and success measures into delivery.</p></div>
+                </div>
+                <div className="ap-ex">
+                  <div className="ap-ex-head"><span className="ap-illustration-note">Illustrative Ascent output</span><span className="ap-eyebrow">Finance operations</span></div>
+                  <div className="ap-ex-main"><strong>Invoice exceptions</strong><span className="ap-score"><b aria-label="Score 88">88</b><small>/100</small></span></div>
+                  <div className="ap-ex-bar" aria-hidden="true"><i style={{ width: '88%' }}></i></div>
+                  <dl className="ap-ex-sig">
+                    <div><dt>Data</dt><dd>Structured finance records</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
+                    <div><dt>Pattern</dt><dd>Repeat invoice exceptions</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
+                    <div><dt>Owner</dt><dd>Accountable AP owner</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
+                    <div><dt>Hours freed</dt><dd>Estimated until measured live</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Estimate</dd></div>
+                  </dl>
+                  <div className="ap-ex-why"><div className="ap-ex-why-top"><b>Why this call</b><span className="ap-badge ap-badge-fund">FUND</span></div><p>Structured finance records, repeat patterns and an AP owner support the call. Hours freed stay estimated until measured live.</p></div>
+                </div>
+              </article>
+
+              <article className="ap-dc-item ap-is-prove">
+                <div className="ap-dc-text">
+                  <div className="ap-call-top"><span className="ap-badge ap-badge-prove">PROVE</span><span className="ap-call-sub">Close the gap first</span></div>
+                  <h3>Promising, with one gap to close.</h3>
+                  <p>The opportunity looks real, but a question remains about volume, data quality or how success is measured.</p>
+                  <div className="ap-call-next"><p>We run the smallest measured test with your team, then reassess. FUND is not automatic.</p></div>
+                </div>
+                <div className="ap-ex">
+                  <div className="ap-ex-head"><span className="ap-illustration-note">Illustrative Ascent output</span><span className="ap-eyebrow">IT operations</span></div>
+                  <div className="ap-ex-main"><strong>Service-desk ticket triage</strong><span className="ap-score"><b aria-label="Score 74">74</b><small>/100</small></span></div>
+                  <div className="ap-ex-bar" aria-hidden="true"><i style={{ width: '74%' }}></i></div>
+                  <dl className="ap-ex-sig">
+                    <div><dt>Reassignment</dt><dd>Visible in the ticket data</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
+                    <div><dt>Categories</dt><dd>Inconsistent labels</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Gap</dd></div>
+                    <div><dt>Next step</dt><dd>Test routing on a labelled sample</dd><dd className="ap-st ap-st-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Test</dd></div>
+                    <div><dt>Then</dt><dd>Reassess; FUND is not automatic</dd><dd className="ap-st ap-st-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Pending</dd></div>
+                  </dl>
+                  <div className="ap-ex-why"><div className="ap-ex-why-top"><b>Why this call</b><span className="ap-badge ap-badge-prove">PROVE</span></div><p>Reassignment is visible, but inconsistent categories leave an evidence gap. We test routing on a labelled sample, then reassess.</p></div>
+                </div>
+              </article>
+
+              <article className="ap-dc-item ap-is-hold">
+                <div className="ap-dc-text">
+                  <div className="ap-call-top"><span className="ap-badge ap-badge-hold">Non-fund</span><span className="ap-call-sub">Wait or decline</span></div>
+                  <h3>Not this cycle, with a reason.</h3>
+                  <p>Weak value, unclear data permission or missing ownership can block the case.</p>
+                  <div className="ap-call-next"><p>We record the reason, name who can resolve it, and state what would change the decision.</p></div>
+                </div>
+                <div className="ap-ex">
+                  <div className="ap-ex-head"><span className="ap-illustration-note">Illustrative Ascent output</span><span className="ap-eyebrow">Customer operations</span></div>
+                  <div className="ap-ex-main"><strong>Customer-facing assistant</strong><span className="ap-score"><b aria-label="Score 41">41</b><small>/100</small></span></div>
+                  <div className="ap-ex-bar" aria-hidden="true"><i style={{ width: '41%' }}></i></div>
+                  <dl className="ap-ex-sig">
+                    <div><dt>Contact volume</dt><dd>Looks attractive</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
+                    <div><dt>Resolution record</dt><dd>Nothing records which answers resolve an issue</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Gap</dd></div>
+                    <div><dt>Risk</dt><dd>Deflection alone could hide repeat contacts</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Risk</dd></div>
+                    <div><dt>Would change if</dt><dd>Resolution outcomes are recorded</dd><dd className="ap-st ap-st-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Condition</dd></div>
+                  </dl>
+                  <div className="ap-ex-why"><div className="ap-ex-why-top"><b>Why this call</b><span className="ap-badge ap-badge-hold">Non-fund</span></div><p>Contact volume looks attractive, but nothing records which answers actually resolve an issue. Deflection alone could hide repeat contacts.</p></div>
+                </div>
+              </article>
+            </div>
+
+            <p className="ap-dc-hint" aria-hidden="true">Scroll to see each call <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Vertex() {
+  const [metric, setMetric] = useState('cost');
+  const [swapped, setSwapped] = useState(false);
+  return (
+    <section className="ap-vertex ap-section" id="ascent-vertex" aria-labelledby="ap-vertex-title">
+      <div className="ap-wrap">
+        <div className="ap-section-head ap-reveal">
+          <div>
+            <h2 id="ap-vertex-title" className="ap-h2-sm">VERTEX: a clear view <em>of what changed.</em></h2>
+          </div>
+          <p>VERTEX connects the investment case to the result. We check readiness, compare build and running costs, then measure the live workflow against its starting point.</p>
+        </div>
+
+        <p className="ap-illustration-note">Illustrative Ascent output — workflow comparison, with engagement-specific measurements to be established.</p>
+        <div className="ap-vx-toggle ap-reveal" role="group" aria-label="Metric shown">
+          {[['cost', 'Run cost'], ['time', 'Cycle time']].map(([key, label]) => <button key={key} type="button" aria-pressed={metric === key} onClick={() => { setMetric(key); setSwapped(true); }}>{label}</button>)}
+        </div>
+
+        <div className="ap-vx-grid ap-reveal">
+          <article className="ap-vx-card">
+            <div className="ap-vx-top"><span className="ap-vx-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg></span><h3>Current workflow</h3></div>
+            <div className="ap-vx-metric" aria-live="polite"><span className={swapped ? "ap-vx-num ap-is-swap" : "ap-vx-num"} key={metric}>{METRICS[metric].now}</span><span className="ap-vx-unit">{METRICS[metric].unit}</span></div>
+            <p className="ap-vx-desc">Every exception needs attention.</p>
+            <ol className="ap-vx-list">
+              <li><i className="ap-vx-mark"><span>01</span></i>Invoice fails matching</li>
+              <li><i className="ap-vx-mark"><span>02</span></i>Specialist investigates</li>
+              <li><i className="ap-vx-mark"><span>03</span></i>Resolution written manually</li>
+              <li><i className="ap-vx-mark"><span>04</span></i>Outcome recorded</li>
+            </ol>
+            <div className="ap-vx-foot"><p>The starting point every result is compared with.</p></div>
+          </article>
+
+          <article className="ap-vx-card ap-is-hl">
+            <span className="ap-vx-badge">With Ascent</span>
+            <div className="ap-vx-top"><span className="ap-vx-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0zM20 3v4M22 5h-4M4 17v2M5 18H3"/></svg></span><h3>AI-assisted workflow</h3></div>
+            <div className="ap-vx-metric" aria-live="polite"><span className={swapped ? "ap-vx-num ap-is-swap" : "ap-vx-num"} key={metric}>{METRICS[metric].ai}</span><span className="ap-vx-unit">{METRICS[metric].unit}</span></div>
+            <p className="ap-vx-desc">Routine work assisted. Judgement retained.</p>
+            <ol className="ap-vx-list">
+              <li><i className="ap-vx-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Invoice fails matching</li>
+              <li><i className="ap-vx-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>AI drafts routine resolution</li>
+              <li><i className="ap-vx-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Specialist reviews or handles exceptions</li>
+              <li><i className="ap-vx-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></i>Outcome recorded and compared</li>
+            </ol>
+            <div className="ap-vx-foot">
+              <p className="ap-vx-pay"><span>Build / payback</span><b>Assessed per engagement</b></p>
+              <a className="ap-btn ap-btn-primary" href="/contact">Discuss a priority <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Cta() {
+  return (
+    <section className="ap-cta" id="ascent-contact" aria-labelledby="ap-cta-title">
+      <div className="ap-wrap ap-cta-inner">
+        <h2 id="ap-cta-title">Which AI. Where. <em>And was it worth it?</em></h2>
+        <p>Bring your priorities, workflows and open questions. We build a portfolio your leaders can read, challenge and stand behind together.</p>
+        <a className="ap-btn ap-btn-primary ap-btn-lg" href="/contact?intent=ascent">Discuss Ascent <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+    </section>
+  );
 }
 
 export default function Ascent() {
-  const blueprintRef = useRef(null);
-  const chapterRefs = useRef([]);
-  const progressRef = useRef(null);
-  const [activeChapter, setActiveChapter] = useState(0);
-
+  const mainRef = useRef(null);
   useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const marker = Math.min(window.innerHeight * 0.38, 320);
-      const sections = chapterRefs.current;
-      let current = 0;
-      sections.forEach((section, index) => {
-        if (section && section.getBoundingClientRect().top <= marker) current = index;
-      });
-      setActiveChapter(current);
-      const first = sections[0]?.getBoundingClientRect();
-      const last = sections[sections.length - 1]?.getBoundingClientRect();
-      if (first && last && progressRef.current) {
-        const progress = Math.max(0, Math.min(1, (marker - first.top) / Math.max(1, last.bottom - first.top)));
-        progressRef.current.style.transform = `scaleX(${progress})`;
-      }
+    const header = document.querySelector('.header');
+    const sync = () => {
+      mainRef.current.style.setProperty('--header', `${headerHeight()}px`);
+      ScrollTrigger.refresh();
     };
-    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
-    // The observer gates continuous measurements to the Blueprint's viewport neighbourhood.
-    const observer = new IntersectionObserver(([entry]) => {
-      window.removeEventListener('scroll', schedule);
-      if (entry.isIntersecting) window.addEventListener('scroll', schedule, { passive: true });
-      schedule();
-    }, { rootMargin: '200px 0px' });
-    observer.observe(blueprintRef.current);
-    window.addEventListener('resize', schedule);
-    update();
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      window.cancelAnimationFrame(frame);
-    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    if (header) observer.observe(header);
+    return () => observer.disconnect();
   }, []);
-
-  const navigateChapter = (event, index) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const chapter = chapterRefs.current[index];
-    chapter.focus({ preventScroll: true });
-    chapter.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-    window.history.replaceState(null, '', `#ascent-chapter-${index + 1}`);
-  };
-
-  return <main className="ascent-page" id="ascent-top">
-    <section className="asc-hero asc-wrap" aria-labelledby="asc-title">
-      <div className="asc-hero-copy">
-        <p className="asc-label asc-blue">AInatiV / Ascent</p>
-        <h1 id="asc-title">Ascent — <em>AI use-case intelligence</em></h1>
-        <p className="asc-lede">Decide what AI to build. Prove what it returned. Help implement what you fund.</p>
-        <a className="asc-text-link" href="/contact?intent=ascent">Discuss Ascent <span aria-hidden="true">&#8599;</span></a>
-      </div>
-      <figure className="asc-portfolio">
-        <figcaption className="asc-document-bar"><span>AInatiV / Ascent</span><span>Example portfolio readout</span></figcaption>
-        <div className="asc-portfolio-heading"><p className="asc-label">One shared decision record</p><h2>Fewer bets.<br />Stronger reasons.</h2></div>
-        <div className="asc-portfolio-rows">{portfolio.map(([title, decision, reason], i) => <div key={title}><span className="asc-label">0{i + 1}</span><div><h3>{title}</h3><p>{reason}</p></div><span className={`asc-status asc-${decision.toLowerCase()}`}>{decision}</span></div>)}</div>
-      </figure>
-    </section>
-
-    <section className="asc-navy asc-problem" aria-labelledby="asc-problem-title"><div className="asc-wrap asc-section">
-      <div className="asc-heading"><div><p className="asc-label">01 / One platform, three pillars</p><h2 id="asc-problem-title">Ideas are abundant.<br />Defensible decisions are not.</h2></div><p>Pilots start on enthusiasm, Finance gets incomparable assumptions, Risk arrives late and workflow owners cannot confirm the baseline. Ascent connects interviews, systems and leadership intent into decisions the whole buying group can stand behind.</p></div>
-      <ol className="asc-gaps asc-pillars">{[
-        ['Discover', 'Capture people, process and system evidence. Find candidates in actual handoffs, exceptions and repetitive judgements.', 'What work would this change?'],
-        ['Decide', 'Rank FUND, PROVE and Non-fund calls with evidence strength, ownership, readiness and full ownership costs.', 'What justifies the investment?'],
-        ['Deliver & prove', 'Co-build funded priorities and keep the approved baseline visible through release and review.', 'What changed, and what comes next?'],
-      ].map(([title, text, question], i) => <li key={title}><span className="asc-gap-point">0{i + 1}</span><h3>{title}</h3><p>{text}</p><p className="asc-gap-question">{question}</p></li>)}</ol>
-    </div></section>
-
-    <section className="asc-wrap asc-section asc-blueprint" id="ascent-blueprint" aria-labelledby="asc-blueprint-title">
-      <div className="asc-heading"><div><p className="asc-label asc-blue">02 / The Ascent Blueprint</p><h2 id="asc-blueprint-title">Four layers.<br />One connected record.</h2></div><p>Follow a recommendation back to the conversation, document or system record behind it, then forward into delivery.</p></div>
-      <div className="asc-blueprint-layout" ref={blueprintRef}>
-        <nav className="asc-chapter-nav" aria-label="Ascent Blueprint chapters"><p className="asc-label">Platform layers</p><ol>{chapters.map((chapter, index) => <li key={chapter.title}><a href={`#ascent-chapter-${index + 1}`} aria-current={activeChapter === index ? 'step' : undefined} onClick={(event) => navigateChapter(event, index)}><span>0{index + 1}</span>{chapter.title}</a></li>)}</ol><div className="asc-reading-track" aria-hidden="true"><span ref={progressRef} /></div><p className="asc-chapter-count asc-label">Layer 0{activeChapter + 1} / 04</p></nav>
-        <div className="asc-chapters">{chapters.map((chapter, index) => <article key={chapter.title} ref={(element) => { chapterRefs.current[index] = element; }} id={`ascent-chapter-${index + 1}`} tabIndex={-1} className={`asc-chapter${activeChapter === index ? ' is-active' : ''}`} aria-labelledby={`asc-chapter-title-${index}`}>
-          <p className="asc-label asc-blue">0{index + 1} / {chapter.title}</p><h3 id={`asc-chapter-title-${index}`}>{chapter.heading}</h3><p>{chapter.body}</p><ul>{chapter.questions.map((question) => <li key={question}>{question}</li>)}</ul><div className="asc-chapter-output"><p className="asc-label">On the shared record</p><p>{chapter.output}</p></div><div className="asc-mobile-diagram"><BlueprintDiagram index={index} /></div>
-        </article>)}</div>
-        <div className="asc-pinned-diagram"><BlueprintDiagram index={activeChapter} /></div>
-      </div>
-    </section>
-
-    <section className="asc-navy" aria-labelledby="asc-outcomes-title"><div className="asc-wrap asc-section">
-      <div className="asc-heading"><div><p className="asc-label">03 / Clear calls</p><h2 id="asc-outcomes-title">Fund the case.<br />Not the enthusiasm.</h2></div><p>Every call has a reason, an owner and a next step. These are decisions, not maturity levels.</p></div>
-      <div className="asc-outcomes">{[
-        ['FUND', 'Ready to build.', 'Value and evidence are strong enough. Usable data, an accountable owner, measurable success and understood ownership costs support delivery.', 'Move into implementation with AInatiV and your team, carrying the approved conditions forward.'],
-        ['PROVE', 'Promising, with a gap to close.', 'Volume, data quality or measurement is not yet supported strongly enough to scale capital.', 'Define the smallest measured step: a record sample, a bounded pilot or confirmation from a system owner. Then make the call again.'],
-        ['Non-fund', 'Wait or decline, with a reason.', 'No owner, insufficient value, an unmeasurable result or data that cannot lawfully be used can prevent funding.', 'Name the blocker and who can resolve it, rather than recycling the same idea each budget cycle.'],
-      ].map(([title, meaning, reason, action]) => <article key={title} className={`asc-outcome asc-outcome-${title.toLowerCase()}`}><h3>{title}</h3><p className="asc-outcome-meaning">{meaning}</p><dl><div><dt>Reason</dt><dd>{reason}</dd></div><div><dt>Action</dt><dd>{action}</dd></div></dl></article>)}</div>
-    </div></section>
-
-    <section className="asc-dossier-band" aria-labelledby="asc-examples-title"><div className="asc-wrap asc-section">
-      <div className="asc-heading"><div><p className="asc-label asc-blue">04 / Decision logic in practice</p><h2 id="asc-examples-title">The opportunity.<br /><em>The reason for the call.</em></h2></div><p>The following scenarios demonstrate decision logic, not client results. Evidence labels describe the type of evidence each scenario would use.</p></div>
-      {opportunityGroups.map((group) => <div className="asc-example-group" key={group.title}><h3>{group.title}</h3><div className="asc-examples">{group.items.map((item) => <details key={item.title} className="asc-example"><summary><span className="asc-example-heading"><span className="asc-label">Example opportunity</span><span>{item.title}</span></span><span className={`asc-status asc-${item.call.toLowerCase()}`}>{item.call}</span></summary><div className="asc-example-body"><div>{item.condition && <p className="asc-example-condition">{item.condition}</p>}{item.stakeholders && <p><strong>Who it affects:</strong> {item.stakeholders}</p>}<p>{item.rationale}</p><p><strong>Next step:</strong> {item.next}</p></div><dl className="asc-evidence">{item.evidence.map(([label, text], i) => <div key={`${label}-${i}`}><dt>{label}</dt><dd>{text}</dd></div>)}</dl></div></details>)}</div></div>)}
-    </div></section>
-
-    <section className="asc-wrap asc-section" aria-labelledby="asc-systems-title">
-      <div className="asc-heading"><div><p className="asc-label asc-blue">05 / Connected systems</p><h2 id="asc-systems-title">Evidence.<br />Not a new estate.</h2></div><p>Interviews explain what people experience. Systems show what the record supports: volume, frequency, cycle time, handoffs, exceptions, rework and data condition. Together they establish baselines a funded case can be measured against.</p></div>
-      <figure className="asc-terminal-figure" aria-labelledby="asc-terminal-title"><div className="asc-document-bar"><h3 id="asc-terminal-title">From connected context to decision evidence</h3><span>AInatiV / Ascent</span></div><div className="asc-terminal-slot"><Terminal theme="light" intensity={0.3} label="Interactive line drawing of a terminal record. Move over the rows to explore the drawing; this is not a live Ascent interface." /></div><figcaption>Differences between interviews and system records stay visible and are resolved before capital is committed.</figcaption></figure>
-      <p className="asc-section-intro">Ascent is built to connect to the systems below as read-only evidence, with connections agreed for each engagement. This is a capability catalogue, not a partnership or endorsement list. Source systems remain under enterprise ownership and control; additional systems in these classes can be scoped where needed.</p>
-      <dl className="asc-system-list">{systems.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
-    </section>
-
-    <section className="asc-outputs-band" aria-labelledby="asc-vertex-title"><div className="asc-wrap asc-section">
-      <div className="asc-heading"><div><p className="asc-label asc-blue">06 / VERTEX</p><h2 id="asc-vertex-title">Ready to ship?<br />Worth owning?</h2></div><p>VERTEX brings readiness, total cost of ownership and the factors behind a call into plain view. Strong value cannot compensate for an unclear legal basis or no way to measure success.</p></div>
-      <div className="asc-vertex-grid"><div><h3>Six readiness questions</h3><ol className="asc-readiness">{['Does the data exist, and can the solution reach it?', 'Is there enough of it, with enough history?', 'Is it accurate and complete enough to rely on?', 'Is it in a form a solution can use, or only in heads and inboxes?', 'Is the enterprise allowed to use it for this purpose?', 'Can anyone measure whether the AI worked?'].map((question) => <li key={question}>{question}</li>)}</ol><p className="asc-section-intro">Readiness is only as strong as its weakest condition. Blockers have names and owners; they are not buried in an average.</p></div><div className="asc-assessment"><p className="asc-label">Total cost of ownership</p><h3>1-year / 3-year</h3><p>See build and data preparation, security work, cloud and run costs, monitoring, human review of exceptions, and ongoing model and prompt upkeep. The full cost of change, not just the launch quarter.</p><dl className="asc-cost-labels"><div><dt>Measured</dt><dd>Supported by verified records.</dd></div><div><dt>Sample</dt><dd>Based on a defined subset, with limits visible.</dd></div><div><dt>Estimated</dt><dd>Assumptions and directional sizing, open to challenge.</dd></div></dl><p className="asc-assessment-note">Unknown figures stay open. No invented precision to complete a cost line.</p></div></div>
-    </div></section>
-
-    <section className="asc-wrap" aria-label="Implementation">
-      <p className="asc-timing"><span className="asc-label">After a FUND call</span><a className="asc-text-link" href="/implementation#implementation-funded">How we implement what you fund <span aria-hidden="true">&#8599;</span></a></p>
-    </section>
-
-    <section className="asc-outputs-band" aria-labelledby="asc-output-title"><div className="asc-wrap asc-section">
-      <div className="asc-heading"><div><p className="asc-label asc-blue">07 / Leadership outputs</p><h2 id="asc-output-title">One portfolio.<br />One shared argument.</h2></div><p>A record leadership can read, challenge and act on together, from the first funding decision to proof after release.</p></div>
-      <div className="asc-map asc-map-reverse"><div className="asc-output-document asc-navy"><div className="asc-document-bar"><span>AInatiV</span><span>Shared decision record</span></div><p className="asc-label">Ascent / Use-case intelligence</p><h3>The next move,<br />with its working.</h3><p>Opportunity portfolio<br />Evidence and ownership costs<br />Readiness and delivery proof</p><div className="asc-output-decisions"><span>FUND</span><span>PROVE</span><span>Non-fund</span></div></div><div className="asc-map-junction" aria-hidden="true"><span /></div><dl className="asc-map-list">{outputs.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl></div>
-      <div className="asc-stakeholders"><h3>What each leader gets</h3><dl className="asc-system-list">{[
-        ['CEO, COO & business-unit leaders', 'Investment choices tied to the goals for this cycle.'],
-        ['CIO, CTO, CDO & Heads of AI', 'One governed portfolio instead of scattered pilots.'],
-        ['CFO & Finance', 'Honest evidence labels and a baseline for funded work.'],
-        ['Risk, security & legal', 'Data permission and governance checked before funding.'],
-        ['Functional owners', 'Opportunities drawn from their work, shaped with their teams and measured in terms they recognise.'],
-      ].map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl></div>
-    </div></section>
-
-    <section className="asc-wrap asc-section asc-faq-section" aria-labelledby="asc-faq-title"><div><p className="asc-label asc-blue">08 / Fit &amp; practical questions</p><h2 id="asc-faq-title">Which AI, where,<br />and did it work?</h2><p className="asc-section-intro">For enterprises with competing AI initiatives, pilots that have not scaled or a need for a defensible view before committing capital. Built for CIOs, Heads of AI and transformation leads, and the Finance, Risk, procurement and functional leaders around them.</p></div><div className="faq">{faqs.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div></section>
-
-    <section className="asc-navy asc-final" aria-labelledby="asc-final-title"><div className="asc-wrap asc-section"><div className="asc-document-bar"><span>AInatiV / Ascent</span><span>The next decision</span></div><div className="asc-final-layout"><div><p className="asc-label">Discover / Decide / Deliver &amp; prove</p><h2 id="asc-final-title">Fund fewer bets.<br />Know why.<br />Prove what returned.</h2></div><div><p>Bring your priorities, workflows and open questions. Build a portfolio your leaders can stand behind.</p><a className="asc-cta" href="/contact?intent=ascent">Discuss Ascent<span aria-hidden="true">&#8599;</span></a></div></div></div></section>
+  useEffect(() => {
+    const items = [...mainRef.current.querySelectorAll('.ap-reveal')];
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      items.forEach((el) => el.classList.add('ap-is-in'));
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add('ap-is-in'); observer.unobserve(entry.target); }
+    }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    items.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const target = window.location.hash && document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    if (!target) return undefined;
+    const go = () => target.scrollIntoView({ behavior: 'instant' });
+    go();
+    if (document.readyState === 'complete') return undefined;
+    window.addEventListener('load', go, { once: true });
+    return () => window.removeEventListener('load', go);
+  }, []);
+  return <main className="ascent-page" id="ascent-top" ref={mainRef}>
+    <Hero />
+    <How />
+    <Decide />
+    <Vertex />
+    <Cta />
   </main>;
 }
