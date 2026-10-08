@@ -17,12 +17,12 @@ import './styles.css';
 // Every submenu entry is a real destination: [label, href].
 const navigationMenus = [
   { label: 'Ascent', href: '/ascent', description: 'Find the AI opportunities worth pursuing.', sections: [
-    ['Platform pillars', '/ascent#asc-problem-title'],
-    ['The Ascent Blueprint', '/ascent#ascent-blueprint'],
-    ['FUND, PROVE and Non-fund', '/ascent#asc-outcomes-title'],
-    ['Example opportunities', '/ascent#asc-examples-title'],
-    ['Connected systems', '/ascent#asc-systems-title'],
-    ['VERTEX readiness and cost', '/ascent#asc-vertex-title'],
+    ['The Ascent workflow', '/ascent#ascent-workflow'],
+    ['Discover how work happens', '/ascent#ascent-discover'],
+    ['FUND, PROVE and Non-fund', '/ascent#ascent-decide'],
+    ['Example opportunities', '/ascent#ascent-projects'],
+    ['VERTEX readiness and cost', '/ascent#ascent-vertex'],
+    ['Start with Ascent', '/ascent#ascent-contact'],
   ] },
   { label: 'Implementation', href: '/implementation', description: 'Take one workflow from current state to governed delivery.', sections: [
     ['Before delivery starts', '/implementation#imp-ready-title'],

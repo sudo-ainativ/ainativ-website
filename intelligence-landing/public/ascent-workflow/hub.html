@@ -19,7 +19,7 @@
     box-shadow:0 1px 2px rgba(7,17,31,.06), 0 8px 20px -10px rgba(7,17,31,.25); z-index:2; }
   .tile svg { width:30px; height:30px; }
   .grp { position:absolute; border-radius:14px; border:1.5px solid; opacity:0; transition:opacity .6s; }
-  .grp .gl { position:absolute; left:-1.5px; top:-34px; font:500 11px/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; padding:7px 10px; border-radius:7px; border:1.5px solid; }
+  .grp .gl { position:absolute; left:-1.5px; top:-34px; font:500 13px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; padding:8px 11px; border-radius:7px; border:1.5px solid; }
   .on { opacity:1 !important; }
   .g0 { background:var(--prove-bg); border-color:#b9cbff; color:var(--blue); }
   .g1 { background:var(--fund-bg); border-color:#a9d3c4; color:var(--green); }
@@ -38,14 +38,14 @@
   #hub::after { content:""; position:absolute; inset:-12px; border-radius:46px; border:1.5px solid var(--blue); opacity:0; }
   #hub.busy::after { animation:ring 1.6s ease-out infinite; }
   @keyframes ring { from { opacity:.5; transform:scale(.92); } to { opacity:0; transform:scale(1.2); } }
-  .hl { position:absolute; left:680px; top:548px; width:160px; text-align:center; font:500 11px var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); opacity:0; transition:opacity .6s; }
+  .hl { position:absolute; left:680px; top:548px; width:160px; text-align:center; font:500 13px var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); opacity:0; transition:opacity .6s; }
   .card { position:absolute; left:1020px; width:290px; height:64px; border-radius:14px; background:#fff; display:flex; align-items:center; gap:12px; padding:0 14px 0 18px;
     box-shadow:0 1px 2px rgba(7,17,31,.05), 0 10px 24px -14px rgba(7,17,31,.3); opacity:0; transform:translateX(-14px);
     transition:opacity .5s var(--ease), transform .6s var(--ease), top .9s cubic-bezier(.65,0,.35,1); z-index:2; }
   .card.on { transform:none; }
   .card h4 { flex:1; font-weight:500; font-size:15px; }
   .card .sc { font:400 24px var(--serif); color:var(--muted); width:30px; text-align:right; }
-  .tag { font:500 10px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; padding:7px 0; width:76px; text-align:center; border-radius:99px;
+  .tag { font:500 12px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; padding:7px 0; width:76px; text-align:center; border-radius:99px;
     opacity:0; transform:scale(.7); transition:.4s var(--ease); }
   .ranked .tag { opacity:1; transform:none; }
   .f { background:var(--fund-bg); color:var(--green); } .p { background:var(--prove-bg); color:var(--blue); } .n { background:var(--non-bg); color:var(--muted); }
@@ -53,9 +53,9 @@
   #vx { position:absolute; left:1356px; top:226px; width:200px; border-radius:18px; background:#fff; color:var(--ink); border:1.5px solid #a9d3c4; padding:18px;
     opacity:0; transform:translateY(10px); transition:opacity .6s var(--ease), transform .7s var(--ease); z-index:2; box-shadow:0 1px 2px rgba(7,17,31,.05), 0 18px 40px -20px rgba(7,91,76,.45); }
   #vx.on { transform:none; }
-  #vx .k { font:500 10px var(--mono); letter-spacing:.14em; color:var(--green); }
+  #vx .k { font:500 12px var(--mono); letter-spacing:.14em; color:var(--green); }
   #vx .r { margin-top:14px; opacity:0; transition:opacity .5s; } #vx .r.on { opacity:1; }
-  #vx .rl { font:400 9.5px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  #vx .rl { font:400 12px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   #vx .rv { font:400 22px/1.2 var(--serif); margin-top:3px; }
   #vx s { color:#9aa5b1; font-size:17px; } #vx b { font-weight:400; color:var(--green); }
   .ln { fill:none; stroke-width:1.6; }
@@ -88,7 +88,6 @@
     <div class="r"><div class="rl">Build · payback</div><div class="rv">$210k · <b>3 mo</b></div></div>
   </div>
 </div></div>
-<button id="playback" type="button" aria-controls="stage">Pause animation</button>
 <p id="disclosure">Illustrative scores and economics, not client results.</p>
 <script>
 const ICON = {
@@ -180,9 +179,8 @@ at(8600, () => { $("#hub").classList.remove("busy"); cards[0].el.classList.add("
 at(9200, () => toVx.classList.add("on"));
 at(9500, () => $("#vx").classList.add("on"));
 $$("#vx .r").forEach((r, k) => at(9900 + k * 350, () => r.classList.add("on")));
-at(14600, () => $("#all").classList.add("out"));
 steps.sort((a, b) => a[0] - b[0]);
-const LOOP = 15500;
+const END = 12000;
 
 function reset() {
   $$(".on, .busy, .fund, .ranked, .out").forEach((e) => e.classList.remove("on", "busy", "fund", "ranked", "out"));
@@ -221,12 +219,11 @@ function frame(now) {
   raf = null;
   if (paused || document.hidden) return;
   elapsed = now - t0;
-  if (elapsed > LOOP) { reset(); t0 = now; elapsed = 0; i = 0; }
+  if (elapsed >= END) { showComplete(); return; }
   render(elapsed);
   raf = requestAnimationFrame(frame);
 }
 function syncPlayback() {
-  $("#playback").textContent = paused ? "Play animation" : "Pause animation";
   if (paused || document.hidden) {
     if (raf !== null) {
       cancelAnimationFrame(raf);
@@ -253,18 +250,6 @@ function showComplete() {
   render(elapsed);
   syncPlayback();
 }
-$("#playback").addEventListener("click", () => {
-  paused = !paused;
-  if (!paused && staticComplete) {
-    reset(); i = 0; elapsed = 0;
-    render(elapsed);
-    // Commit the reset without transitions before starting an explicit replay.
-    void stage.offsetWidth;
-    document.body.classList.remove("static");
-    staticComplete = false;
-  }
-  syncPlayback();
-});
 document.addEventListener("visibilitychange", syncPlayback);
 motion.addEventListener("change", () => { if (motion.matches) showComplete(); });
 if (staticComplete) showComplete();

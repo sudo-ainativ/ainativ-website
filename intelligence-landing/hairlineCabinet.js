@@ -2,29 +2,29 @@ import HL from './hairlineKernel.js';
 
 const {
   Cam, clamp, facing, fit, lerp, poly, prism, proj, put, rings, rrect, solid, spring, stepS,
-  disposer, mk, place, register, inject,
+  disposer, mk, place, register, inject, reducedMotion,
 } = HL;
 
 export const DRAWERS = 5;
-const N = DRAWERS, CX = 58, CW = 44, CD = 40, M = 3, GP = 2, DH = 14, CH = 2 * M + N * DH + (N - 1) * GP;
+const CX = 58, CW = 44, CD = 40, M = 3, GP = 2, DH = 14;
 const PT = 2.4, HI = 1, WIDTH = 0.75, PULL = 30;
 const REST = [0, 4.5, 1, 2.2, 0.6];
-const zTop = (i) => CH - M - i * (DH + GP);
+const zTop = (i, CH) => CH - M - i * (DH + GP);
 const ease = (t) => t * t * (3 - 2 * t);
 
-function carcass(P, front, g) {
+function carcass(P, front, g, N, CH) {
   const [ring, inner] = rings(CX, 0, CX + CW, CD, 4, 1.2);
   put(solid(g), prism(P, front, ring, inner, 0, CH));
   for (let i = 0; i < N; i++) {
-    const o = rrect(CX + M - 0.8, zTop(i) - DH - 0.8, CX + CW - M + 0.8, zTop(i) + 0.8, 2, 4);
+    const o = rrect(CX + M - 0.8, zTop(i, CH) - DH - 0.8, CX + CW - M + 0.8, zTop(i, CH) + 0.8, 2, 4);
     mk('path', { d: poly(o.map((q) => P(q.u, CD, q.v))), class: 'nf lo' }, g);
   }
 }
 
-function drawer(P, front, parent, i) {
+function drawer(P, front, parent, i, CH) {
   const g = mk('g', {}, parent);
   const xa = CX + M, xb = CX + CW - M, W = xb - xa;
-  const z0 = zTop(i) - DH;
+  const z0 = zTop(i, CH) - DH;
   const tray = solid(g), plate = solid(g);
   const pt = (s, u, v) => P(xa + u, CD + PT + s, z0 + v);
   const dots = Array.from({ length: i + 1 }, () => mk('circle', { r: 0.8, class: 'dot m' }, g));
@@ -48,8 +48,10 @@ function drawer(P, front, parent, i) {
  * Mounts the cabinet into `stage`. `set(f, k)` places it: f is the scroll
  * position in drawers (below 0 the cabinet rests, 0 is the first drawer fully
  * open, N - 1 the last), k the drawer drawn bright (-1 for none).
+ * Pass drawerCount = 3 for the shorter cabinet; defaults to five drawers.
  */
-export function mountCabinet(stage, f0 = -1, k0 = -1) {
+export function mountCabinet(stage, f0 = -1, k0 = -1, drawerCount = DRAWERS) {
+  const N = drawerCount, CH = 2 * M + N * DH + (N - 1) * GP;
   const bag = disposer();
   inject(document);
   stage.setAttribute('data-hairline', 'cabinet-scroll');
@@ -60,10 +62,10 @@ export function mountCabinet(stage, f0 = -1, k0 = -1) {
   const P = proj(C), front = facing(C);
 
   const g = mk('g', {}, svg);
-  carcass(P, front, g);
+  carcass(P, front, g, N, CH);
   const gd = mk('g', {}, g);
   const items = [];
-  for (let i = 0; i < N; i++) items.push(drawer(P, front, gd, i));
+  for (let i = 0; i < N; i++) items.push(drawer(P, front, gd, i, CH));
 
   const sp = spring(clamp(f0, -1, N - 1));
   let lf = NaN, act = -2;
@@ -101,6 +103,7 @@ export function mountCabinet(stage, f0 = -1, k0 = -1) {
     set(f, k) {
       sp.t = clamp(f, -1, N - 1);
       mark(k);
+      if (reducedMotion()) frame(0);
       B.wake();
     },
     destroy: bag.dispose,
