@@ -2082,3 +2082,9 @@ canvas.dot-spotlight {
 .workflow-reveal::after {
   background: radial-gradient(circle, #d3dad6 1px, transparent 1.3px) 0 0 / 22px 22px, var(--cream);
 }
+
+/* The moving paper edge shares the interactive dot layer. */
+.transition-dot-surface {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
+  height: var(--workflow-dissolve-height, 0px); pointer-events: none;
+}

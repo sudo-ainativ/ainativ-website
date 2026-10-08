@@ -1,7 +1,16 @@
 // Each paper dot warms up and cools down independently, leaving a soft wake.
 export function initDotSpotlight() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const surfaces = [...document.querySelectorAll('.light')].map((surface) => {
+  const transition = document.querySelector('.workflow-reveal');
+  let transitionSurface;
+  if (transition) {
+    transitionSurface = document.createElement('div');
+    transitionSurface.className = 'transition-dot-surface';
+    transitionSurface.setAttribute('aria-hidden', 'true');
+    transitionSurface.style.clipPath = getComputedStyle(transition, '::after').clipPath;
+    transition.append(transitionSurface);
+  }
+  const surfaces = [...document.querySelectorAll('.light'), ...(transitionSurface ? [transitionSurface] : [])].map((surface) => {
     const layer = document.createElement('canvas');
     layer.className = 'dot-spotlight';
     layer.setAttribute('aria-hidden', 'true');
@@ -101,5 +110,6 @@ export function initDotSpotlight() {
     window.removeEventListener('blur', leave);
     document.documentElement.removeEventListener('pointerleave', leave);
     surfaces.forEach(({ layer }) => layer.remove());
+    transitionSurface?.remove();
   };
 }
