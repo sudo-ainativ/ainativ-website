@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
 import { mountArmline } from './fourAArmline.js';
 import { initVideoDissolve } from './videoDissolve.js';
 import usePageEffects from './usePageEffects.js';
@@ -105,6 +106,16 @@ function MobilePanel({ onNavigate }) {
 // Hover or click a trigger to open its panel. It stays open until a click
 // outside, Escape, or focus leaving the header, as in the prototype.
 function Header() {
+  const headerRef = useRef(null);
+  useLayoutEffect(() => {
+    const motion = gsap.matchMedia();
+    motion.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(headerRef.current,
+        { y: 0, yPercent: -110, opacity: 0, transition: 'none' },
+        { y: 0, yPercent: 0, opacity: 1, duration: 0.9, delay: 0.12, ease: 'power3.out', clearProps: 'transform,translate,rotate,scale,opacity,transition' });
+    });
+    return () => motion.revert();
+  }, []);
   const [active, setActive] = useState(null);
   const triggerRef = useRef(null);
   const hoverOpened = useRef(false);
@@ -153,7 +164,7 @@ function Header() {
 
   return <>
     <div className="nav-backdrop" hidden={active === null} onClick={close}></div>
-    <header className={`header${menu ? ' is-open' : ''}${hidden ? ' is-hidden' : ''}`} onFocus={() => setHidden(false)} onBlur={(event) => { const header = event.currentTarget; setTimeout(() => { if (!header.contains(document.activeElement)) close(); }, 0); }}>
+    <header ref={headerRef} className={`header${menu ? ' is-open' : ''}${hidden ? ' is-hidden' : ''}`} onFocus={() => setHidden(false)} onBlur={(event) => { const header = event.currentTarget; setTimeout(() => { if (!header.contains(document.activeElement)) close(); }, 0); }}>
       <div className="nav-row">
         <a className="nav-brand" href={`${home}#top`} aria-label="AInatiV home"><img src={navbarLogo} alt="AInatiV" /></a>
         <nav className="nav" aria-label="Primary">
