@@ -18,35 +18,29 @@ import './styles.css';
 const navigationMenus = [
   { label: 'Ascent', href: '/ascent', description: 'Find the AI opportunities worth pursuing.', sections: [
     ['The Ascent workflow', '/ascent#ascent-workflow'],
-    ['Discover how work happens', '/ascent#ascent-discover'],
+    ['Three steps, one thread of evidence', '/ascent#ascent-discover'],
     ['FUND, PROVE and Non-fund', '/ascent#ascent-decide'],
-    ['Example opportunities', '/ascent#ascent-projects'],
-    ['VERTEX readiness and cost', '/ascent#ascent-vertex'],
+    ['VERTEX: what changed', '/ascent#ascent-vertex'],
     ['Start with Ascent', '/ascent#ascent-contact'],
   ] },
   { label: 'Implementation', href: '/implementation', description: 'Take one workflow from current state to governed delivery.', sections: [
-    ['Before delivery starts', '/implementation#imp-ready-title'],
-    ['Implementing what you fund', '/implementation#implementation-funded'],
-    ['Four-stage delivery path', '/implementation#implementation-stages'],
-    ['Example workflow', '/implementation#imp-example-title'],
-    ['Delivery roles', '/implementation#imp-roles-title'],
-    ['Value measurement', '/implementation#imp-measure-title'],
+    ['A sound starting point', '/implementation#imp-start-title'],
+    ['Implementing what you fund', '/implementation#imp-fund-title'],
+    ['Four-stage delivery path', '/implementation#imp-stages-title'],
   ] },
   { label: 'Learn', href: '/learn', description: 'Explore perspectives and practical applications.', sections: [
     ['Blogs', '/learn/blog'],
     ['Case studies', '/learn/case-studies'],
   ] },
   { label: 'Governance & Trust', href: '/governance', description: 'Accountability, evidence and reviewable decisions.', sections: [
-    ['Governance for client initiatives', '/governance#gov-model-title'],
-    ['Responsibility matrix', '/governance#gov-roles-title'],
-    ['Example initiative register', '/governance#gov-register-title'],
+    ['Our approach', '/governance#gov-approach-title'],
+    ['Compliance and standards', '/governance#gov-compliance-title'],
     ['Information handling', '/governance#gov-information-title'],
-    ['Procurement questions', '/governance#gov-procurement-title'],
+    ['What clients say', '/governance#gov-testimonials-title'],
   ] },
   { label: 'About', href: '/about', description: 'Get to know AInatiV and our approach.', sections: [
-    ['Our thesis', '/about#about-contrast-title'],
-    ['Operating principles', '/about#about-principles'],
-    ['People and expertise', '/about#about-people'],
+    ['How we think', '/about#about-story-title'],
+    ['The team', '/about#about-team-title'],
   ] },
   { label: 'Contact', href: '/contact', description: 'Start with the decision you need to make.', sections: [
     ['Discuss a priority', '/contact'],
@@ -242,7 +236,7 @@ export default function App() {
   if (contactPage) return <><Header /><Contact /></>;
   if (learnPage) return <><Header /><Learn pathname={window.location.pathname} /></>;
   if (ascentPage) return <><Header /><Ascent /></>;
-  if (implementationPage) return <><Header /><Implementation /></>;
+  if (implementationPage) return <><Header /><Implementation /><Footer /></>;
 
   return <>
     <Header />
