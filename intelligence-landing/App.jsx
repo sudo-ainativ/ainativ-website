@@ -19,6 +19,9 @@ import cinematicVideo from './assets/bg-cinematic-blue.mp4';
 import './styles.css';
 import HomeLearn from './HomeLearn.jsx';
 
+// Placeholder until the team's Cal.com booking link is supplied.
+const meetingUrl = 'https://cal.com/';
+
 // Every panel entry is a real destination: [label, href].
 const navigationMenus = [
   { label: 'Ascent', description: 'Find the AI opportunities worth pursuing.', groups: [
@@ -100,6 +103,7 @@ function MobilePanel({ onNavigate }) {
       {menu.groups.flatMap(([, links]) => links).map(([text, href]) => <a key={href} href={href}>{text}</a>)}
     </details>)}
     <a className="nav-mobile-cta" href="/contact">Discuss a priority</a>
+    <a className="nav-mobile-cta nav-meeting" href={meetingUrl} target="_blank" rel="noopener noreferrer">Schedule a meeting</a>
   </div>;
 }
 
@@ -175,7 +179,7 @@ function Header() {
             onClick={(event) => { if (active === index && !hoverOpened.current) close(); else open(index, event.currentTarget); hoverOpened.current = false; }}
             onKeyDown={(event) => { if (event.key === 'ArrowDown') { event.preventDefault(); if (active === index) panelRef.current?.querySelector('a')?.focus(); else { focusFirstLink.current = true; open(index, event.currentTarget); } } }}>{item.label}</button>)}
         </nav>
-        <div className="nav-actions"><a className="nav-cta" href="/contact">Discuss a priority</a></div>
+        <div className="nav-actions"><a className="nav-cta nav-meeting" href={meetingUrl} target="_blank" rel="noopener noreferrer">Schedule a meeting</a><a className="nav-cta" href="/contact">Discuss a priority</a></div>
         <button className="nav-menu-button" type="button" aria-expanded={active === 'mobile'} aria-controls="nav-panel" onClick={(event) => (active === 'mobile' ? close() : open('mobile', event.currentTarget))}>Menu &#9776;</button>
       </div>
       <section className="nav-panel" id="nav-panel" ref={panelRef} aria-label="Navigation submenu" hidden={active === null}>
@@ -482,7 +486,7 @@ function Framework({ ascent = false }) {
       <div className="fw-sticky">
         <div className="fw-copy">
           <h2 className="fw-title" id={ascent ? 'ascent-title' : 'fw-title'}>{ascent ? 'Ascent' : '4A framework'}</h2>
-          {ascent ? <div className="fw-panel"><p className="fw-panel-lede">Ascent turns business context, potential use cases and available evidence into a prioritised portfolio. Review the assumptions, economics, readiness and ownership behind each next move.</p></div> : <div className="fw-panel" key={stage.code} aria-live="polite">
+          {ascent ? <div className="fw-panel"><p className="fw-panel-lede">Ascent turns business context, potential use cases and available evidence into a prioritised portfolio. Review the assumptions, economics, readiness and ownership behind each next move.</p><a className="ascent-page-link" href="/ascent">Learn more about Ascent</a></div> : <div className="fw-panel" key={stage.code} aria-live="polite">
             <h3>{stage.name}</h3>
             <p className="fw-panel-lede">{stage.lede}</p>
             <ul>{stage.points.map((point) => <li key={point}>{point}</li>)}</ul>
@@ -650,7 +654,7 @@ export default function App() {
         <Framework />
         <HomeLearn />
         <HomeTrust />
-        <div className="closing-sequence"><section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></div></section><LandingFooter rising /></div>
+        <div className="closing-sequence"><section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p><a className="ascent-page-link ascent-page-link-light" href="/ascent">Learn more about Ascent</a></div></div></div></section><LandingFooter rising /></div>
       </div>
     </main>
   </>;

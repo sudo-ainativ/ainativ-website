@@ -2259,3 +2259,19 @@ html, body { background-color: var(--brand-navy); }
 .home-trust .voices-face.is-active span { color: #fff; }
 .home-trust .voices-ring circle { stroke: #182233; }
 .home-trust .voices-face:focus-visible, .home-trust .voices-arrow:focus-visible { outline-color: #182233; }
+
+/* Page destinations beneath the landing-page Ascent and closing copy. */
+.ascent-page-link { display: inline-flex; align-items: center; gap: 14px; margin-top: 26px; padding: 12px 20px; border-radius: 8px; background: #07111f; color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; transition: background .2s ease; }
+.ascent-page-link:hover { background: #075b4c; }
+.ascent-page-link:focus-visible { outline: 3px solid #1257ff; outline-offset: 4px; }
+.ascent-page-link-light { background: #fff; color: #07111f; }
+.ascent-page-link-light:hover { background: #e7edf3; }
+.nav-cta.nav-meeting { border: 1px solid #d6dbdf; background: #fff; color: #07111f; }
+.nav-cta.nav-meeting:hover { background: #f2f6fa; }
+@media (min-width: 901px) and (max-width: 1100px) {
+  .nav-row { gap: 16px; }
+  .nav { gap: 12px; }
+  .nav-trigger { font-size: 12px; }
+  .nav-actions { gap: 8px; }
+  .nav-cta { padding-inline: 12px; font-size: 12px; }
+}
