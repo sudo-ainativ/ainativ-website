@@ -1,6 +1,12 @@
 import { useEffect, useRef } from 'react';
 import './governance.css';
 
+const sampleTestimonials = [
+  { role: 'Risk & compliance leader', quote: '“The most useful part was having the assumptions, evidence and open questions in one place. It gave us a clear basis for the next review.”' },
+  { role: 'Technology leader', quote: '“We wanted clarity on who would own each decision and where human review belonged. That is the kind of conversation we need before moving ahead.”' },
+  { role: 'Procurement leader', quote: '“A structured discussion of access, information handling and responsibilities makes it easier to ask the right questions before an engagement.”' },
+];
+
 const seals = [
   ['SOC 2', null, 'Security and availability', 'SERVICE ORGANISATION CONTROLS · TYPE II · ', 'var(--gov-blue)', 'Readiness reference'],
   ['GDPR', null, 'Data protection', 'GENERAL DATA PROTECTION REGULATION · EU · ', 'var(--gov-blue)', 'Readiness reference'],
@@ -103,7 +109,12 @@ export default function Governance() {
     </div></section>
 
     <section className="gov-wrap gov-section gov-testimonials" aria-labelledby="gov-testimonials-title">
-      <div className="gov-head gov-reveal"><h2 id="gov-testimonials-title">Customer voices</h2><p>Approved customer voices will be added here when available.</p></div>
+      <div className="gov-head gov-reveal"><h2 id="gov-testimonials-title">Customer voices</h2></div>
+      <div className="gov-quotes-grid">{sampleTestimonials.map(({ role, quote }) => <figure className="gov-quote gov-reveal" key={role}>
+        <span className="gov-quote-sample">Sample testimonial · fictional</span>
+        <blockquote><p>{quote}</p></blockquote>
+        <figcaption><div><p className="gov-quote-name">{role}</p><p className="gov-quote-role">Illustrative customer persona</p></div></figcaption>
+      </figure>)}</div>
     </section>
   </main>;
 }

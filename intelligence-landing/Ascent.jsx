@@ -10,8 +10,8 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 const PINNED = '(min-width: 861px) and (min-height: 740px) and (prefers-reduced-motion: no-preference)';
 const headerHeight = () => document.querySelector('.header')?.offsetHeight || 88;
 const METRICS = {
-  cost: { now: 'Baseline', ai: 'Measured', unit: 'annual run cost' },
-  time: { now: 'Baseline', ai: 'Measured', unit: 'cycle time' },
+  cost: { now: '$1.36M', ai: '$0.52M', unit: 'run cost / year' },
+  time: { now: '6.5d', ai: '1.2d', unit: 'cycle time' },
 };
 
 // Hero illustration. A shell types the command, then the opportunity graph builds and runs.
@@ -94,6 +94,7 @@ function AscentLoop() {
   const built = ['run', 'rank', 'done'].includes(phase);
   return (
     <figure className="ap-loop" id="ascent-workflow">
+      <div className="ap-loop-viewport">
       <div className={`ap-loop-stage is-${phase}`} ref={ref} role="img" aria-label="Illustration: a shell runs an Ascent assessment, which connects evidence, data, conversations and context, then ranks four opportunities as FUND, PROVE or Non-fund and sets a VERTEX baseline">
         <svg className="ap-loop-lines" viewBox="0 0 1520 760" aria-hidden="true">
           {INPUT_PATHS.map((d, i) => <g key={d} className={i < groups ? 'is-in' : ''}><path className="ap-loop-line" d={d} pathLength="1" /><path className="ap-loop-pulse" d={d} pathLength="1" style={{ '--delay': `${i * -.35}s` }} /></g>)}
@@ -130,6 +131,7 @@ function AscentLoop() {
             {phase !== 'shell' && phase !== 'idle' && phase !== 'done' && <i className="ap-loop-caret" />}
           </div>
         </div>
+      </div>
       </div>
       <figcaption className="ap-illustration-note">Illustrative Ascent output</figcaption>
     </figure>
@@ -414,7 +416,7 @@ function Vertex() {
           <p>VERTEX connects the investment case to the result. We check readiness, compare build and running costs, then measure the live workflow against its starting point.</p>
         </div>
 
-        <p className="ap-illustration-note">Illustrative Ascent output — workflow comparison, with engagement-specific measurements to be established.</p>
+        <p className="ap-illustration-note">Illustrative Ascent output — hypothetical figures to demonstrate the comparison, not measured client results.</p>
         <div className="ap-vx-toggle ap-reveal" role="group" aria-label="Metric shown">
           {[['cost', 'Run cost'], ['time', 'Cycle time']].map(([key, label]) => <button key={key} type="button" aria-pressed={metric === key} onClick={() => { setMetric(key); setSwapped(true); }}>{label}</button>)}
         </div>
@@ -450,18 +452,6 @@ function Vertex() {
             </div>
           </article>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function Cta() {
-  return (
-    <section className="ap-cta" id="ascent-contact" aria-labelledby="ap-cta-title">
-      <div className="ap-wrap ap-cta-inner">
-        <h2 id="ap-cta-title">Which AI. Where. <em>And was it worth it?</em></h2>
-        <p>Bring your priorities, workflows and open questions. We build a portfolio your leaders can read, challenge and stand behind together.</p>
-        <a className="ap-btn ap-btn-primary ap-btn-lg" href="/contact?intent=ascent">Discuss Ascent <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </section>
   );
@@ -506,6 +496,5 @@ export default function Ascent() {
     <How />
     <Decide />
     <Vertex />
-    <Cta />
   </main>;
 }

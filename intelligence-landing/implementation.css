@@ -1,189 +1,59 @@
 .implementation-page {
+  --imp-paper: #f6f7f4;
+  --imp-tint: #ebefea;
   --imp-ink: #07111f;
-  --imp-muted: #536172;
-  --imp-line: #ccd5df;
+  --imp-muted: #4c5a6b;
   --imp-blue: #1257ff;
-  --imp-green: #075b4c;
-  --imp-amber: #99600b;
-  background: #f5f4f0;
+  --imp-radius: 24px;
+  background: var(--imp-paper);
   color: var(--imp-ink);
-  font-family: var(--font-sans, 'DM Sans', sans-serif);
-  line-height: 1.6;
+  font: 400 16px/1.65 var(--font-sans, 'DM Sans', sans-serif);
+  -webkit-font-smoothing: antialiased;
 }
+.implementation-page *, .implementation-page *::before, .implementation-page *::after { box-sizing: border-box; }
+.implementation-page :where(h1, h2, h3, p) { margin: 0; }
+.implementation-page :where(a) { color: inherit; text-decoration: none; }
+.implementation-page :is(a, [tabindex]):focus-visible { outline: 3px solid var(--imp-blue); outline-offset: 4px; border-radius: 12px; }
 
-.implementation-page .imp-wrap { width: min(100% - 96px, 1200px); margin-inline: auto; }
-.implementation-page .imp-section { padding-block: clamp(72px, 8vw, 112px); }
-.implementation-page .imp-label { font: 500 11px/1.6 var(--font-mono, 'IBM Plex Mono', monospace); letter-spacing: .09em; text-transform: uppercase; }
-.implementation-page h1,
-.implementation-page h2,
-.implementation-page .imp-stage-detail h3 { font-family: var(--font-display, 'Instrument Serif', Georgia, serif); font-weight: 400; letter-spacing: -.035em; line-height: 1.06; text-wrap: balance; }
-.implementation-page h1 { font-size: clamp(56px, 6.9vw, 94px); }
-.implementation-page h2 { font-size: clamp(38px, 4.4vw, 60px); }
-.implementation-page h1 em { color: var(--imp-green); font-weight: 400; }
-.implementation-page p { margin: 0; }
-.implementation-page a:focus-visible,
-.implementation-page button:focus-visible,
-.implementation-page [tabindex]:focus-visible { outline: 3px solid var(--imp-blue); outline-offset: 5px; }
-.implementation-page .imp-hero { padding-top: clamp(132px, 13vw, 184px); padding-bottom: 52px; }
-.implementation-page .imp-hero > .imp-label { color: var(--imp-blue); margin-bottom: 32px; }
-.implementation-page .imp-hero-heading { display: grid; grid-template-columns: 1.65fr 1fr; align-items: end; gap: 64px; }
-.implementation-page .imp-hero-intro > p { max-width: 360px; color: var(--imp-muted); font-size: 18px; line-height: 1.7; }
-.implementation-page .imp-text-link { display: inline-flex; align-items: center; gap: 25px; padding-block: 14px; margin-top: 22px; border-bottom: 1px solid var(--imp-ink); font-size: 14px; font-weight: 500; }
-.implementation-page .imp-text-link:hover { color: var(--imp-blue); border-color: var(--imp-blue); }
-.implementation-page .imp-before-after { margin: 64px 0 0; border-top: 1px solid var(--imp-ink); }
-.implementation-page .imp-before-after figcaption { display: flex; justify-content: space-between; gap: 16px; padding-block: 18px; font-size: 12px; color: var(--imp-muted); }
-.implementation-page .imp-before-after figcaption .imp-label { color: var(--imp-ink); }
-.implementation-page .imp-workflow-row { display: grid; grid-template-columns: 120px 1fr 32px 1fr 32px 1fr; align-items: center; gap: 16px; padding: 26px 24px; border-top: 1px solid var(--imp-line); font-size: 15px; }
-.implementation-page .imp-workflow-row > .imp-label { color: var(--imp-muted); }
-.implementation-page .imp-arrow { color: var(--imp-muted); font-size: 22px; text-align: center; }
-.implementation-page .imp-assisted { background: #e5edf9; border-top-color: #bdcfee; }
-.implementation-page .imp-assisted > .imp-label,
-.implementation-page .imp-assisted > p { color: var(--imp-blue); }
-.implementation-page .imp-assisted small { display: block; margin-top: 5px; color: var(--imp-muted); font-size: 12px; }
-.implementation-page .imp-assisted .imp-human { color: var(--imp-green); }
-.implementation-page .imp-figure-note { margin-top: 16px; color: var(--imp-muted); font-size: 13px; }
-.implementation-page .imp-prerequisites { display: grid; grid-template-columns: 1fr 1.12fr; gap: 100px; }
-.implementation-page .imp-section h2 { margin-top: 22px; }
-.implementation-page .imp-lede { margin-top: 24px; color: var(--imp-muted); max-width: 390px; }
-.implementation-page .imp-margin-note { border-left: 2px solid var(--imp-green); padding-left: 18px; margin-top: 40px; color: var(--imp-green); font-size: 14px; }
-.implementation-page .imp-readiness-list { margin: 0; }
-.implementation-page .imp-readiness-list > div { padding-block: 22px; border-top: 1px solid var(--imp-line); }
-.implementation-page .imp-readiness-list > div:first-child { border-color: var(--imp-ink); }
-.implementation-page .imp-readiness-list dt { display: flex; align-items: baseline; gap: 24px; font-size: 18px; font-weight: 500; }
-.implementation-page .imp-index { flex-shrink: 0; color: var(--imp-blue); font: 400 12px/1.5 var(--font-mono, 'IBM Plex Mono', monospace); }
-.implementation-page .imp-readiness-list dd { margin: 8px 0 0 40px; color: var(--imp-muted); font-size: 14px; }
-.implementation-page .imp-funded-prove { display: flex; gap: 36px; margin-top: 44px; padding-block: 22px; border-block: 1px solid var(--imp-line); color: var(--imp-muted); font-size: 14px; }
-.implementation-page .imp-funded-prove + .imp-funded-prove { margin-top: 0; border-top: 0; }
-.implementation-page .imp-funded-prove .imp-label { flex-shrink: 0; padding-top: 3px; color: var(--imp-green, #075b4c); }
-@media (max-width: 560px) { .implementation-page .imp-funded-prove { flex-direction: column; gap: 10px; } }
-.implementation-page .imp-stages-band { background: #e7edf4; scroll-margin-top: 90px; }
-.implementation-page .imp-section-heading { display: grid; grid-template-columns: 1.6fr 1fr; align-items: end; gap: 80px; margin-bottom: 44px; }
-.implementation-page .imp-section-heading > p { color: var(--imp-muted); max-width: 380px; }
-.implementation-page .imp-stage-selector { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--imp-line); }
-.implementation-page .imp-stage-selector button { display: grid; grid-template-columns: 1fr 20px; align-content: start; gap: 15px; min-height: 122px; padding: 20px; text-align: left; border-top: 2px solid transparent; border-right: 1px solid var(--imp-line); font: inherit; font-size: 16px; line-height: 1.4; }
-.implementation-page .imp-stage-selector button:last-child { border-right: 0; }
-.implementation-page .imp-stage-selector button > .imp-label { grid-column: 1 / -1; color: var(--imp-muted); }
-.implementation-page .imp-stage-selector button[aria-pressed='true'] { border-top-color: var(--imp-blue); background: #f2f6fa; color: var(--imp-blue); }
-.implementation-page .imp-stage-selector button:hover { background: #f2f6fa; }
-.implementation-page .imp-stage-indicator { text-align: right; }
-.implementation-page .imp-stage-detail { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px 80px; padding: 44px; background: #f2f6fa; }
-.implementation-page .imp-stage-narrative > .imp-label { color: var(--imp-blue); }
-.implementation-page .imp-stage-detail h3 { margin: 20px 0; font-size: clamp(32px, 3.1vw, 44px); }
-.implementation-page .imp-stage-narrative > p:last-child { color: var(--imp-muted); font-size: 15px; }
-.implementation-page .imp-stage-evidence ul { list-style: none; margin: 0; padding: 0; }
-.implementation-page .imp-stage-evidence li { position: relative; padding: 0 0 14px 20px; font-size: 14px; }
-.implementation-page .imp-stage-evidence li::before { content: '+'; position: absolute; left: 0; color: var(--imp-blue); }
-.implementation-page .imp-output { border-top: 1px solid var(--imp-line); padding-top: 18px; font-size: 14px; color: var(--imp-green); }
-.implementation-page .imp-output .imp-label { display: block; margin-bottom: 8px; }
-.implementation-page .imp-decision { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 32px; padding-top: 22px; border-top: 1px solid var(--imp-line); font-size: 17px; }
-.implementation-page .imp-decision .imp-label { color: var(--imp-amber); flex-shrink: 0; }
-.implementation-page .imp-flow { margin: 0; border: 1px solid var(--imp-line); background: #fafcfe; }
-.implementation-page .imp-flow figcaption { display: flex; justify-content: space-between; gap: 20px; padding: 22px 32px; border-bottom: 1px solid var(--imp-line); }
-.implementation-page .imp-flow-key { display: flex; flex-wrap: wrap; gap: 20px; font-size: 12px; color: var(--imp-blue); }
-.implementation-page .imp-flow-key span { color: var(--imp-amber); }
-.implementation-page .imp-flow-spine { list-style: none; margin: 0; padding: 12px 32px; }
-.implementation-page .imp-flow-spine > li { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 170px; gap: 24px; padding: 30px 0; }
-.implementation-page .imp-flow-spine > li:not(:last-child)::after { content: ''; position: absolute; top: 61px; bottom: 0; left: 17px; border-left: 1px solid var(--imp-line); }
-.implementation-page .imp-flow-spine > li > .imp-index { width: 36px; height: 32px; display: grid; place-items: center; border: 1px solid var(--imp-line); background: #f2f6fa; }
-.implementation-page .imp-flow-spine h3 { margin: 0 0 7px; font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
-.implementation-page .imp-flow-spine p { color: var(--imp-muted); font-size: 14px; }
-.implementation-page .imp-flow-owner { padding-top: 5px; font: 400 10px/1.6 var(--font-mono, 'IBM Plex Mono', monospace); text-transform: uppercase; letter-spacing: .04em; color: var(--imp-muted); }
-.implementation-page .imp-flow-ai h3,
-.implementation-page .imp-flow-ai .imp-flow-owner { color: var(--imp-blue); }
-.implementation-page .imp-exception { margin-top: 18px; padding: 15px 18px; border-left: 2px solid #ba882f; background: #f7f0e3; font-size: 13px; color: #6e501b; }
-.implementation-page .imp-exception strong { display: block; margin-bottom: 4px; font-weight: 500; }
-.implementation-page .imp-exception > span { margin-right: 8px; }
-.implementation-page .imp-flow-review h3,
-.implementation-page .imp-flow-review .imp-flow-owner { color: var(--imp-amber); }
-.implementation-page .imp-flow-review > .imp-index { color: var(--imp-amber); border-color: #d6b777; background: #f7f0e3; }
-.implementation-page .imp-review-paths { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
-.implementation-page .imp-review-paths > div { border-top: 2px solid var(--imp-green); padding-top: 12px; }
-.implementation-page .imp-review-paths > div:last-child { border-color: #ba882f; }
-.implementation-page .imp-review-paths strong { display: block; font-size: 14px; font-weight: 500; margin-bottom: 5px; }
-.implementation-page .imp-flow-rule { padding: 22px 32px; border-top: 1px solid var(--imp-line); color: var(--imp-green); font-size: 13px; }
-.implementation-page .imp-roles { padding-top: 0; }
-.implementation-page .imp-role-list { border-top: 1px solid var(--imp-ink); }
-.implementation-page .imp-role-list article { display: grid; grid-template-columns: 40px 1fr 1fr 1.5fr; align-items: baseline; gap: 28px; padding-block: 26px; border-bottom: 1px solid var(--imp-line); }
-.implementation-page .imp-role-list h3 { font-size: 18px; font-weight: 500; }
-.implementation-page .imp-role-list p { font-size: 14px; color: var(--imp-muted); }
-.implementation-page .imp-role-list .imp-role-remit { color: var(--imp-green); }
-.implementation-page .imp-measure-band { background: var(--imp-ink); color: #f2f6fa; }
-.implementation-page .imp-measure-band .imp-label { color: #adc1d9; }
-.implementation-page .imp-measure-band .imp-section-heading > p { color: #acb9c9; }
-.implementation-page .imp-measure-band h2 em { font-weight: 400; color: #a3d7c8; }
-.implementation-page .imp-measure-table-wrap { overflow-x: auto; }
-.implementation-page .imp-measure-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
-.implementation-page .imp-measure-table caption { caption-side: bottom; text-align: left; color: #acb9c9; font-size: 12px; padding-top: 18px; }
-.implementation-page .imp-measure-table th,
-.implementation-page .imp-measure-table td { padding: 22px 28px 22px 0; border-bottom: 1px solid #344150; vertical-align: top; }
-.implementation-page .imp-measure-table thead th { font: 400 11px/1.6 var(--font-mono, 'IBM Plex Mono', monospace); text-transform: uppercase; letter-spacing: .06em; color: #adc1d9; border-top: 1px solid #6b798b; }
-.implementation-page .imp-measure-table tbody th { width: 22%; font-weight: 500; }
-.implementation-page .imp-measure-table td { width: 39%; color: #c4cdd9; }
-.implementation-page .imp-outcomes { display: grid; grid-template-columns: .85fr 1fr 1fr 1fr; gap: 32px; margin-top: 56px; }
-.implementation-page .imp-outcomes > .imp-label { max-width: 140px; color: #e5bb72; }
-.implementation-page .imp-outcomes h3 { font-family: var(--font-display, 'Instrument Serif', Georgia, serif); font-weight: 400; font-size: 34px; color: #e5bb72; margin-bottom: 10px; }
-.implementation-page .imp-outcomes p:not(.imp-label) { font-size: 13px; color: #acb9c9; }
-.implementation-page .imp-contact { display: flex; align-items: center; justify-content: space-between; gap: 64px; padding-block: 112px; }
-.implementation-page .imp-contact p:not(.imp-label) { max-width: 420px; margin-top: 24px; color: var(--imp-muted); }
-.implementation-page .imp-contact-link { display: inline-flex; align-items: center; justify-content: space-between; gap: 40px; flex-shrink: 0; padding: 20px 26px; border-radius: 3px; background: var(--imp-blue); color: #fff; font-size: 15px; font-weight: 500; transition: background .2s ease; }
-.implementation-page .imp-contact-link span { font-size: 22px; }
-.implementation-page .imp-contact-link:hover { background: #0842cf; }
+.implementation-page .imp-wrap { width: min(1160px, calc(100% - 96px)); margin-inline: auto; }
+.implementation-page .imp-section { padding-block: clamp(80px, 9vw, 128px); }
+.implementation-page .imp-band { background: var(--imp-tint); }
 
-@media (max-width: 1000px) {
+.implementation-page h1, .implementation-page h2, .implementation-page h3 { font-family: var(--font-display, 'Instrument Serif', Georgia, serif); font-weight: 400; letter-spacing: -.03em; line-height: 1.1; text-wrap: balance; scroll-margin-top: 104px; }
+.implementation-page h1 { font-size: clamp(44px, 5.4vw, 72px); max-width: 740px; }
+.implementation-page h2 { font-size: clamp(32px, 3.6vw, 48px); }
+.implementation-page h3 { font-size: 26px; }
+
+/* hero */
+.implementation-page .imp-hero { padding-block: clamp(136px, 12vw, 176px) clamp(64px, 7vw, 96px); text-align: center; }
+.implementation-page .imp-hero h1 { margin-inline: auto; }
+.implementation-page .imp-hero p { max-width: 520px; margin: 24px auto 0; color: var(--imp-muted); font-size: 18px; }
+
+/* blog left, image right */
+.implementation-page .imp-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 88px); align-items: start; }
+.implementation-page .imp-prose h2 { margin-bottom: 24px; }
+.implementation-page .imp-prose h3 { margin: 40px 0 12px; }
+.implementation-page .imp-prose p { color: var(--imp-muted); font-size: 18px; line-height: 1.75; }
+.implementation-page .imp-prose p + p { margin-top: 20px; }
+.implementation-page .imp-prose a { color: var(--imp-ink); text-decoration: underline; text-decoration-color: var(--imp-blue); text-underline-offset: 4px; text-decoration-thickness: 1.5px; transition: color .2s ease; }
+.implementation-page .imp-prose a:hover { color: var(--imp-blue); }
+.implementation-page .imp-image { position: sticky; top: 112px; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--imp-radius); background: #07111f; }
+
+/* motion: content stays visible unless the reveal observer is running */
+.implementation-page.imp-motion .imp-reveal:not(.imp-in) { opacity: 0; transform: translateY(14px); }
+.implementation-page.imp-motion .imp-reveal { transition: opacity .5s ease-out, transform .5s ease-out; }
+
+@media (max-width: 1050px) {
   .implementation-page .imp-wrap { width: calc(100% - 64px); }
-  .implementation-page .imp-hero-heading { grid-template-columns: 1.5fr 1fr; gap: 32px; }
-  .implementation-page .imp-prerequisites,
-  .implementation-page .imp-section-heading { gap: 40px; }
-  .implementation-page .imp-workflow-row { grid-template-columns: 85px 1fr 20px 1fr 20px 1fr; gap: 10px; padding-inline: 16px; }
-  .implementation-page .imp-stage-detail { gap: 32px; padding: 32px; }
-  .implementation-page .imp-flow-spine > li { grid-template-columns: 36px minmax(0, 1fr); gap: 18px; }
-  .implementation-page .imp-flow-owner { grid-column: 2; padding-top: 0; }
-  .implementation-page .imp-role-list article { grid-template-columns: 24px 1fr 1fr 1.4fr; gap: 16px; }
-  .implementation-page .imp-contact { gap: 32px; }
 }
-
+@media (max-width: 860px) {
+  .implementation-page .imp-hero { padding-top: 120px; }
+  .implementation-page .imp-layout { grid-template-columns: 1fr; }
+  .implementation-page .imp-image { position: static; aspect-ratio: 16 / 9; }
+}
 @media (max-width: 720px) {
   .implementation-page .imp-wrap { width: calc(100% - 40px); }
-  .implementation-page .imp-hero { padding-top: 124px; padding-bottom: 12px; }
-  .implementation-page .imp-hero-heading,
-  .implementation-page .imp-prerequisites,
-  .implementation-page .imp-section-heading,
-  .implementation-page .imp-stage-detail { grid-template-columns: 1fr; }
-  .implementation-page .imp-hero-intro > p { max-width: 500px; font-size: 16px; }
-  .implementation-page .imp-hero-heading { gap: 28px; }
-  .implementation-page .imp-before-after { margin-top: 40px; }
-  .implementation-page .imp-before-after figcaption { flex-direction: column; gap: 6px; }
-  .implementation-page .imp-workflow-row { grid-template-columns: 1fr; gap: 8px; padding: 22px; }
-  .implementation-page .imp-workflow-row > .imp-label { margin-bottom: 8px; }
-  .implementation-page .imp-workflow-row .imp-arrow { justify-self: start; transform: rotate(90deg); line-height: 1; font-size: 18px; }
-  .implementation-page .imp-prerequisites { gap: 32px; }
-  .implementation-page .imp-section-heading { gap: 22px; margin-bottom: 32px; }
-  .implementation-page .imp-section-heading > p { max-width: 500px; }
-  .implementation-page .imp-stage-selector { grid-template-columns: 1fr 1fr; }
-  .implementation-page .imp-stage-selector button { min-height: 120px; padding: 16px; border-bottom: 1px solid var(--imp-line); font-size: 14px; }
-  .implementation-page .imp-stage-selector button:nth-child(2) { border-right: 0; }
-  .implementation-page .imp-stage-detail { padding: 28px 20px; gap: 28px; }
-  .implementation-page .imp-decision { flex-direction: column; gap: 10px; }
-  .implementation-page .imp-flow figcaption { flex-direction: column; padding: 20px; gap: 8px; }
-  .implementation-page .imp-flow-key { gap: 8px 16px; }
-  .implementation-page .imp-flow-spine { padding: 4px 16px; }
-  .implementation-page .imp-flow-spine > li { gap: 12px; padding-block: 24px; }
-  .implementation-page .imp-flow-spine h3 { font-size: 18px; }
-  .implementation-page .imp-review-paths { grid-template-columns: 1fr; gap: 16px; }
-  .implementation-page .imp-exception { padding: 12px; }
-  .implementation-page .imp-flow-rule { padding: 20px; }
-  .implementation-page .imp-role-list article { grid-template-columns: 24px minmax(0, 1fr); gap: 8px 16px; padding-block: 24px; }
-  .implementation-page .imp-role-list p { grid-column: 2; }
-  .implementation-page .imp-measure-table { min-width: 620px; }
-  .implementation-page .imp-measure-table th,
-  .implementation-page .imp-measure-table td { padding-right: 20px; }
-  .implementation-page .imp-outcomes { grid-template-columns: 1fr; gap: 24px; margin-top: 40px; }
-  .implementation-page .imp-outcomes > .imp-label { max-width: none; }
-  .implementation-page .imp-outcomes > div { border-top: 1px solid #344150; padding-top: 20px; }
-  .implementation-page .imp-contact { flex-direction: column; align-items: flex-start; padding-block: 72px; }
-  .implementation-page .imp-contact-link { max-width: 100%; gap: 24px; padding: 18px 22px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .implementation-page .imp-contact-link { transition: none; }
+  .implementation-page *, .implementation-page *::before, .implementation-page *::after { transition: none !important; scroll-behavior: auto !important; }
 }
