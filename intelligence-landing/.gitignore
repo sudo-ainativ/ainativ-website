@@ -3,3 +3,8 @@ dist/
 
 # Generated browser evidence stays local; keep checks and JSON receipts.
 verification/**/*.png
+
+# Local Vercel project link
+.vercel/
+.vercel
+.env*
