@@ -24,12 +24,11 @@ const navigationMenus = [
   { label: 'Ascent', description: 'Find the AI opportunities worth pursuing.', groups: [
     ['Ascent', [
       ['Overview', '/ascent'],
-      ['Platform pillars', '/ascent#asc-problem-title'],
-      ['The Ascent Blueprint', '/ascent#ascent-blueprint'],
-      ['FUND, PROVE and Non-fund', '/ascent#asc-outcomes-title'],
-      ['Example opportunities', '/ascent#asc-examples-title'],
-      ['Connected systems', '/ascent#asc-systems-title'],
-      ['VERTEX readiness and cost', '/ascent#asc-vertex-title'],
+      ['Connected workflow', '/ascent#ascent-workflow'],
+      ['How Ascent works', '/ascent#ascent-discover'],
+      ['FUND, PROVE and Non-fund', '/ascent#ascent-decide'],
+      ['VERTEX readiness and cost', '/ascent#ascent-vertex'],
+      ['Discuss Ascent', '/ascent#ascent-contact'],
     ]],
   ] },
   { label: 'Implementation', description: 'Take one workflow from current state to governed delivery.', groups: [
@@ -56,19 +55,17 @@ const navigationMenus = [
   { label: 'Governance & Trust', description: 'Accountability, evidence and reviewable decisions.', groups: [
     ['Governance & Trust', [
       ['Overview', '/governance'],
-      ['Governance for client initiatives', '/governance#gov-model-title'],
-      ['Responsibility matrix', '/governance#gov-roles-title'],
-      ['Example initiative register', '/governance#gov-register-title'],
+      ['Our approach', '/governance#gov-approach-title'],
+      ['Compliance and standards', '/governance#gov-compliance-title'],
       ['Information handling', '/governance#gov-information-title'],
-      ['Procurement questions', '/governance#gov-procurement-title'],
+      ['Customer voices', '/governance#gov-testimonials-title'],
     ]],
   ] },
   { label: 'About', description: 'Get to know AInatiV and our approach.', groups: [
     ['About', [
       ['Overview', '/about'],
-      ['Our thesis', '/about#about-contrast-title'],
-      ['Operating principles', '/about#about-principles'],
-      ['People and expertise', '/about#about-people'],
+      ['Our approach', '/about#about-story-title'],
+      ['The team', '/about#about-team-title'],
     ]],
   ] },
   { label: 'Contact', description: 'Start with the decision you need to make.', groups: [
