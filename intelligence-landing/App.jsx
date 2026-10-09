@@ -8,16 +8,16 @@ import Implementation from './Implementation.jsx';
 import Ascent from './Ascent.jsx';
 import Learn from './Learn.jsx';
 import Footer from './Footer.jsx';
-import About from './About.jsx';
 import Contact from './Contact.jsx';
 import Governance from './Governance.jsx';
 import navbarLogo from './assets/ainativ-navbar-upload-transparent.png';
-import footerLogo from './assets/ainativ-footer-on-dark.png';
-import openaiPartnerBadge from './assets/openai-select-partner.png';
 import featherMark from './assets/ainativ-feather.svg';
 import cinematicVideo from './assets/bg-cinematic-blue.mp4';
 import './styles.css';
 import HomeLearn from './HomeLearn.jsx';
+
+// Placeholder until the team's Cal.com booking link is supplied.
+const meetingUrl = 'https://cal.com/';
 
 // Every panel entry is a real destination: [label, href].
 const navigationMenus = [
@@ -28,18 +28,16 @@ const navigationMenus = [
       ['How Ascent works', '/ascent#ascent-discover'],
       ['FUND, PROVE and Non-fund', '/ascent#ascent-decide'],
       ['VERTEX readiness and cost', '/ascent#ascent-vertex'],
-      ['Discuss Ascent', '/ascent#ascent-contact'],
+      ['Discuss Ascent', '/contact?intent=ascent'],
     ]],
   ] },
   { label: 'Implementation', description: 'Take one workflow from current state to governed delivery.', groups: [
     ['Implementation', [
       ['Overview', '/implementation'],
-      ['Before delivery starts', '/implementation#imp-ready-title'],
-      ['Implementing what you fund', '/implementation#implementation-funded'],
-      ['Four-stage delivery path', '/implementation#implementation-stages'],
-      ['Example workflow', '/implementation#imp-example-title'],
-      ['Delivery roles', '/implementation#imp-roles-title'],
-      ['Value measurement', '/implementation#imp-measure-title'],
+      ['How we implement', '/implementation#imp-approach-title'],
+      ['A sound starting point', '/implementation#imp-start-title'],
+      ['Implementing what you fund', '/implementation#imp-fund-title'],
+      ['Four-stage delivery path', '/implementation#imp-stages-title'],
     ]],
   ] },
   { label: 'Learn', description: 'Explore perspectives and practical applications.', groups: [
@@ -59,13 +57,6 @@ const navigationMenus = [
       ['Compliance and standards', '/governance#gov-compliance-title'],
       ['Information handling', '/governance#gov-information-title'],
       ['Customer voices', '/governance#gov-testimonials-title'],
-    ]],
-  ] },
-  { label: 'About', description: 'Get to know AInatiV and our approach.', groups: [
-    ['About', [
-      ['Overview', '/about'],
-      ['Our approach', '/about#about-story-title'],
-      ['The team', '/about#about-team-title'],
     ]],
   ] },
   { label: 'Contact', description: 'Start with the decision you need to make.', groups: [
@@ -100,10 +91,12 @@ function MobilePanel({ onNavigate }) {
       {menu.groups.flatMap(([, links]) => links).map(([text, href]) => <a key={href} href={href}>{text}</a>)}
     </details>)}
     <a className="nav-mobile-cta" href="/contact">Discuss a priority</a>
+    <a className="nav-mobile-cta nav-meeting" href={meetingUrl} target="_blank" rel="noopener noreferrer">Schedule a meeting</a>
   </div>;
 }
 
-// Hover or click a trigger to open its panel. It stays open until a click
+// Hover or press ArrowDown to open a panel; clicking goes to its overview.
+// The panel stays open until a click
 // outside, Escape, or focus leaving the header, as in the prototype.
 function Header() {
   const headerRef = useRef(null);
@@ -118,7 +111,6 @@ function Header() {
   }, []);
   const [active, setActive] = useState(null);
   const triggerRef = useRef(null);
-  const hoverOpened = useRef(false);
   const focusFirstLink = useRef(false);
   const panelRef = useRef(null);
   const home = window.location.pathname === '/' ? '' : '/';
@@ -170,12 +162,12 @@ function Header() {
       <div className="nav-row">
         <a className="nav-brand" href={`${home}#top`} aria-label="AInatiV home"><img src={navbarLogo} alt="AInatiV" /></a>
         <nav className="nav" aria-label="Primary">
-          {navigationMenus.map((item, index) => <button className="nav-trigger" type="button" key={item.label} aria-expanded={active === index} aria-controls="nav-panel"
-            onMouseEnter={(event) => { if (window.innerWidth > 900 && active !== index) { hoverOpened.current = true; open(index, event.currentTarget); } }}
-            onClick={(event) => { if (active === index && !hoverOpened.current) close(); else open(index, event.currentTarget); hoverOpened.current = false; }}
-            onKeyDown={(event) => { if (event.key === 'ArrowDown') { event.preventDefault(); if (active === index) panelRef.current?.querySelector('a')?.focus(); else { focusFirstLink.current = true; open(index, event.currentTarget); } } }}>{item.label}</button>)}
+          {navigationMenus.map((item, index) => <a className="nav-trigger" href={item.groups[0][1][0][1]} key={item.label} aria-expanded={active === index} aria-controls="nav-panel"
+            onMouseEnter={(event) => { if (window.innerWidth > 900 && active !== index) { open(index, event.currentTarget); } }}
+            onClick={close}
+            onKeyDown={(event) => { if (event.key === 'ArrowDown') { event.preventDefault(); if (active === index) panelRef.current?.querySelector('a')?.focus(); else { focusFirstLink.current = true; open(index, event.currentTarget); } } }}>{item.label}</a>)}
         </nav>
-        <div className="nav-actions"><a className="nav-cta" href="/contact">Discuss a priority</a></div>
+        <div className="nav-actions"><a className="nav-cta nav-meeting" href={meetingUrl} target="_blank" rel="noopener noreferrer">Schedule a meeting</a><a className="nav-cta" href="/contact">Discuss a priority</a></div>
         <button className="nav-menu-button" type="button" aria-expanded={active === 'mobile'} aria-controls="nav-panel" onClick={(event) => (active === 'mobile' ? close() : open('mobile', event.currentTarget))}>Menu &#9776;</button>
       </div>
       <section className="nav-panel" id="nav-panel" ref={panelRef} aria-label="Navigation submenu" hidden={active === null}>
@@ -482,7 +474,7 @@ function Framework({ ascent = false }) {
       <div className="fw-sticky">
         <div className="fw-copy">
           <h2 className="fw-title" id={ascent ? 'ascent-title' : 'fw-title'}>{ascent ? 'Ascent' : '4A framework'}</h2>
-          {ascent ? <div className="fw-panel"><p className="fw-panel-lede">Ascent turns business context, potential use cases and available evidence into a prioritised portfolio. Review the assumptions, economics, readiness and ownership behind each next move.</p></div> : <div className="fw-panel" key={stage.code} aria-live="polite">
+          {ascent ? <div className="fw-panel"><p className="fw-panel-lede">Ascent turns business context, potential use cases and available evidence into a prioritised portfolio. Review the assumptions, economics, readiness and ownership behind each next move.</p><a className="ascent-page-link" href="/ascent">Learn more about Ascent</a></div> : <div className="fw-panel" key={stage.code} aria-live="polite">
             <h3>{stage.name}</h3>
             <p className="fw-panel-lede">{stage.lede}</p>
             <ul>{stage.points.map((point) => <li key={point}>{point}</li>)}</ul>
@@ -508,13 +500,6 @@ function AscentPlatform() {
     <figcaption className="aw-note" id="ascent-workflow-title">Illustrative Ascent output</figcaption>
   </figure>;
 }
-
-const footerColumns = [
-  ['Explore', [['Ascent', '/ascent'], ['Implementation', '/implementation'], ['4A framework', '/#framework']]],
-  ['Learn', [['Blog', '/learn/blog'], ['Case studies', '/learn/case-studies']]],
-  ['Company', [['About', '/about'], ['Governance & Trust', '/governance']]],
-  ['Connect', [['Discuss a priority', '/contact'], ['Discuss governance', '/contact?intent=governance'], ['Procurement questions', '/contact?intent=procurement']]],
-];
 
 const STANDARDS = [
   { code: 'SOC 2', status: 'Examination in progress', ring: 'SERVICE ORGANISATION CONTROLS · TYPE II · ', label: 'Security & availability', hue: '#1257ff' },
@@ -604,21 +589,7 @@ function HomeTrust() {
   </div></section>;
 }
 
-function LandingFooter({ rising = false }) {
-  const words = (text) => rising ? text.split(' ').map((word, index) => <span className="footer-word-mask" key={index}><span className="footer-word" style={{ '--word': index }}>{word}</span>{' '}</span>) : text;
-  return <footer className={`footer${rising ? ' footer-rising' : ''}`}><div className="footer-inner">
-    <a className="footer-brand" href="/#top" aria-label="AInatiV home"><img src={footerLogo} alt="AInatiV" /></a>
-    {footerColumns.map(([label, links]) => <nav className="footer-col" key={label} aria-label={label}>
-      <h4>{words(label)}</h4>
-      <ul>{links.map(([text, href]) => <li key={href}><a href={href}>{words(text)}</a></li>)}</ul>
-    </nav>)}
-    <img className="footer-partner" src={openaiPartnerBadge} alt="OpenAI Select Partner" width="150" height="71" />
-    <ul className="footer-legal">
-      <li><a href="/governance#gov-information-title">Information handling</a></li>
-      <li><a href="/contact#contact-details">Enquiry details</a></li>
-    </ul>
-  </div></footer>;
-}
+
 
 export default function App() {
   usePageEffects();
@@ -630,12 +601,16 @@ export default function App() {
   const governancePage = window.location.pathname.replace(/\/$/, '') === '/governance';
 
   useEffect(() => {
+    if (aboutPage) {
+      window.location.replace('/');
+      return;
+    }
     if (learnPage) return;
-    document.title = governancePage ? 'Governance & Trust | AInatiV' : implementationPage ? 'Implementation | AInatiV' : ascentPage ? 'Ascent | AInatiV' : learnPage ? 'Learn | AInatiV' : aboutPage ? 'About | AInatiV' : contactPage ? 'Contact | AInatiV' : 'AInatiV | From AI Ideas To Value';
+    document.title = governancePage ? 'Governance & Trust | AInatiV' : implementationPage ? 'Implementation | AInatiV' : ascentPage ? 'Ascent | AInatiV' : learnPage ? 'Learn | AInatiV' : contactPage ? 'Contact | AInatiV' : 'AInatiV | From AI Ideas To Value';
   }, [implementationPage, ascentPage, learnPage, aboutPage, contactPage, governancePage]);
 
   if (governancePage) return <><Header /><Governance /><Footer /></>;
-  if (aboutPage) return <><Header /><About /><Footer /></>;
+  if (aboutPage) return null;
   if (contactPage) return <><Header /><Contact /><Footer /></>;
   if (learnPage) return <><Header /><Learn pathname={window.location.pathname} /><Footer /></>;
   if (ascentPage) return <><Header /><Ascent /><Footer /></>;
@@ -650,7 +625,7 @@ export default function App() {
         <Framework />
         <HomeLearn />
         <HomeTrust />
-        <div className="closing-sequence"><section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p></div></div></div></section><LandingFooter rising /></div>
+        <div className="closing-sequence"><section className="closing-track" id="contact"><div className="closing-sticky"><div className="cta-band"><div className="closing-copy"><h2 className="cta-band-title">Bring us the AI decision you need to make.</h2><p>A new opportunity, a stalled pilot or a backlog that needs prioritising: start with the work your organisation is trying to change.</p><a className="ascent-page-link ascent-page-link-light" href="/ascent">Learn more about Ascent</a></div></div></div></section><Footer rising /></div>
       </div>
     </main>
   </>;

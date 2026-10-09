@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
+import featherMark from './assets/ainativ-feather.svg';
 import './ascent.css';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -9,9 +10,133 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 const PINNED = '(min-width: 861px) and (min-height: 740px) and (prefers-reduced-motion: no-preference)';
 const headerHeight = () => document.querySelector('.header')?.offsetHeight || 88;
 const METRICS = {
-  cost: { now: 'Baseline', ai: 'Measured', unit: 'annual run cost' },
-  time: { now: 'Baseline', ai: 'Measured', unit: 'cycle time' },
+  cost: { now: '$1.36M', ai: '$0.52M', unit: 'run cost / year' },
+  time: { now: '6.5d', ai: '1.2d', unit: 'cycle time' },
 };
+
+// Hero illustration. A shell types the command, then the opportunity graph builds and runs.
+// Coordinates are in a 1520×760 stage that scales with the figure.
+const LOOP_COMMAND = 'ascent assess --unit finance-ops';
+const LOOP_GROUPS = [
+  { label: 'Evidence', tiles: ['SOP', 'Map', 'Policy', 'Log'], y: 96, log: 'evidence · 5 documents' },
+  { label: 'Data', tiles: ['CRM', 'ERP', 'HR'], y: 270, log: 'data · CRM, ERP and HR records' },
+  { label: 'Conversations', tiles: ['Teams', 'Ops', 'Finance'], y: 444, log: 'conversations · team interviews' },
+  { label: 'Context', tiles: ['Industry', 'Domain', 'Process'], y: 618, log: 'context · industry, domain, process' },
+];
+const LOOP_RANKED = [['Invoice exceptions', '88', 'Fund'], ['Ticket triage', '74', 'Prove'], ['Customer assistant', '41', 'Non-fund'], ['Sales handovers', '66', 'Prove']];
+const HUB = { x: 690, y: 290, s: 150 };
+const CARD = { x: 980, w: 310, h: 66, y0: 196, gap: 100 };
+const GROUP = { x: 90, h: 82, tile: 56 };
+const groupWidth = (n) => 28 + (n + 1) * (GROUP.tile + 12) + 30;
+const cardY = (i) => CARD.y0 + i * CARD.gap;
+const curve = (x1, y1, x2, y2) => { const m = (x2 - x1) * .55; return `M${x1} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`; };
+const INPUT_PATHS = LOOP_GROUPS.map((g, i) => curve(GROUP.x + groupWidth(g.tiles.length), g.y + GROUP.h / 2, HUB.x, HUB.y + 40 + i * 23));
+const OUTPUT_PATHS = LOOP_RANKED.map((_, i) => curve(HUB.x + HUB.s, HUB.y + 40 + i * 23, CARD.x, cardY(i) + CARD.h / 2));
+const stagePos = (x, y, w) => ({ '--x': x, '--y': y, ...(w && { '--w': w }) });
+const LOOP_START = { phase: 'idle', typed: 0, log: [], groups: 0, ranked: 0 };
+
+function AscentLoop() {
+  const ref = useRef(null);
+  const [state, setState] = useState(LOOP_START);
+
+  useEffect(() => {
+    const finalLog = ['building opportunity graph', ...LOOP_GROUPS.map((g) => g.log), 'scoring value, readiness and cost', '4 opportunities ranked · 1 fund', 'VERTEX baseline set · invoice exceptions'];
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setState({ phase: 'done', typed: LOOP_COMMAND.length, log: finalLog, groups: LOOP_GROUPS.length, ranked: LOOP_RANKED.length });
+      return undefined;
+    }
+    let cancelled = false, visible = false, timer, wake;
+    // Waits pause while the figure is off screen or the tab is hidden.
+    const wait = async (ms) => {
+      await new Promise((resolve) => { timer = setTimeout(resolve, ms); });
+      while (!cancelled && (!visible || document.hidden)) await new Promise((resolve) => { wake = resolve; });
+      if (cancelled) throw new Error('stopped');
+    };
+    const resume = () => wake?.();
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; resume(); });
+    observer.observe(ref.current);
+    document.addEventListener('visibilitychange', resume);
+    const set = (patch) => setState((p) => ({ ...p, ...patch }));
+    const log = (line) => setState((p) => ({ ...p, log: [...p.log, line] }));
+    (async () => {
+      for (;;) {
+        setState(LOOP_START);
+        await wait(700);
+        set({ phase: 'shell' });
+        await wait(700);
+        for (let typed = 1; typed <= LOOP_COMMAND.length; typed += 1) { set({ typed }); await wait(45); }
+        await wait(500);
+        log('connecting sources…');
+        await wait(700);
+        log('building opportunity graph');
+        await wait(800);
+        set({ phase: 'build' });
+        await wait(700);
+        for (let groups = 1; groups <= LOOP_GROUPS.length; groups += 1) { set({ groups }); log(LOOP_GROUPS[groups - 1].log); await wait(650); }
+        set({ phase: 'run' });
+        log('scoring value, readiness and cost');
+        await wait(2200);
+        set({ phase: 'rank' });
+        for (let ranked = 1; ranked <= LOOP_RANKED.length; ranked += 1) { set({ ranked }); await wait(420); }
+        log('4 opportunities ranked · 1 fund');
+        await wait(900);
+        set({ phase: 'done' });
+        log('VERTEX baseline set · invoice exceptions');
+        await wait(5200);
+        set({ phase: 'reset' });
+        await wait(800);
+      }
+    })().catch(() => {});
+    return () => { cancelled = true; clearTimeout(timer); resume(); observer.disconnect(); document.removeEventListener('visibilitychange', resume); };
+  }, []);
+
+  const { phase, typed, log, groups, ranked } = state;
+  const built = ['run', 'rank', 'done'].includes(phase);
+  return (
+    <figure className="ap-loop" id="ascent-workflow">
+      <div className="ap-loop-viewport">
+      <div className={`ap-loop-stage is-${phase}`} ref={ref} role="img" aria-label="Illustration: a shell runs an Ascent assessment, which connects evidence, data, conversations and context, then ranks four opportunities as FUND, PROVE or Non-fund and sets a VERTEX baseline">
+        <svg className="ap-loop-lines" viewBox="0 0 1520 760" aria-hidden="true">
+          {INPUT_PATHS.map((d, i) => <g key={d} className={i < groups ? 'is-in' : ''}><path className="ap-loop-line" d={d} pathLength="1" /><path className="ap-loop-pulse" d={d} pathLength="1" style={{ '--delay': `${i * -.35}s` }} /></g>)}
+          {OUTPUT_PATHS.map((d, i) => <g key={d} className={i < ranked ? 'is-in' : ''}><path className="ap-loop-line" d={d} pathLength="1" /><path className="ap-loop-pulse" d={d} pathLength="1" style={{ '--delay': `${i * -.35}s` }} /></g>)}
+          <g className={phase === 'done' ? 'is-in' : ''}><path className="ap-loop-line" d={`M${CARD.x + CARD.w} ${cardY(0) + CARD.h / 2}H1306`} pathLength="1" /></g>
+        </svg>
+        {LOOP_GROUPS.map((g, i) => (
+          <div className={`ap-loop-group${i < groups ? ' is-in' : ''}`} key={g.label} style={stagePos(GROUP.x, g.y, groupWidth(g.tiles.length))}>
+            <span className="ap-loop-chip">{g.label}</span>
+            {g.tiles.map((tile, t) => <span className="ap-loop-tile" key={tile} style={{ '--i': t }}>{tile}</span>)}
+            <span className="ap-loop-tile ap-loop-more" style={{ '--i': g.tiles.length }}>+</span>
+          </div>
+        ))}
+        <div className={`ap-loop-hub${groups ? ' is-in' : ''}${built ? ' is-busy' : ''}`} style={stagePos(HUB.x, HUB.y, HUB.s)}>
+          <img src={featherMark} alt="" />
+          <span>AI natiV · Ascent</span>
+        </div>
+        {LOOP_RANKED.map(([name, score, call], i) => (
+          <div className={`ap-loop-card${i < ranked ? ' is-in' : ''}${phase === 'done' && i === 0 ? ' is-pick' : ''}`} key={name} style={stagePos(CARD.x, cardY(i), CARD.w)}>
+            <span>{name}</span><span className="ap-loop-score">{score}</span><b data-call={call}>{call}</b>
+          </div>
+        ))}
+        <div className={`ap-loop-vertex${phase === 'done' ? ' is-in' : ''}`} style={stagePos(1306, 170, 196)}>
+          <b>VERTEX</b>
+          <span>Readiness</span>Feasibility gates
+          <span>Economics</span>Full cost &amp; value
+          <span>Evidence</span>Assumptions &amp; gaps
+        </div>
+        <div className="ap-loop-shell" aria-hidden="true">
+          <div className="ap-loop-shell-bar"><i /><i /><i /><span>ascent</span></div>
+          <div className="ap-loop-shell-body">
+            <span className="ap-loop-cmd"><b>$</b> {LOOP_COMMAND.slice(0, typed)}{phase === 'shell' && <i className="ap-loop-caret" />}</span>
+            {log.map((line, i) => <span className="ap-loop-out" key={`${i}-${line}`}>› {line}</span>)}
+            {phase !== 'shell' && phase !== 'idle' && phase !== 'done' && <i className="ap-loop-caret" />}
+          </div>
+        </div>
+      </div>
+      </div>
+      <figcaption className="ap-illustration-note">Illustrative Ascent output</figcaption>
+    </figure>
+  );
+}
 
 function Hero() {
   return (
@@ -29,10 +154,7 @@ function Hero() {
         </div>
       </div>
 
-      <figure className="ap-loop" id="ascent-workflow">
-        <img src="/ascent-workflow/workflow-frame.png" width="1520" height="760" alt="Ascent workflow: connected enterprise tools feed Ascent, which ranks opportunities as FUND, PROVE or Non-fund, then VERTEX compares cost and cycle time" />
-        <figcaption className="ap-illustration-note">Illustrative Ascent output</figcaption>
-      </figure>
+      <AscentLoop />
     </section>
   );
 }
@@ -113,7 +235,7 @@ function How() {
                 <div className="ap-tl-copy">
                   <h3 className="ap-tl-title">Understand how the work really happens.</h3>
                   <p className="ap-tl-desc">We connect your CRM, ERP, HR and collaboration tools, speak with the people who do the work, and compare what they say with what the records show.</p>
-                  <p className="ap-tl-out"><b>You get</b> <span>One shared picture of the work, with gaps and assumptions made visible.</span></p>
+                  <p className="ap-tl-out"><span>One shared picture of the work, with gaps and assumptions made visible.</span></p>
                 </div>
               </li>
               <li className="ap-tl-step ap-is-down">
@@ -121,7 +243,7 @@ function How() {
                 <div className="ap-tl-copy">
                   <h3 className="ap-tl-title">Get a clear call on every opportunity.</h3>
                   <p className="ap-tl-desc">We weigh value, evidence, readiness and the full cost of the change. Each opportunity gets a decision, an accountable owner and a reason your teams can challenge.</p>
-                  <p className="ap-tl-out"><b>You get</b> <span>A ranked portfolio: FUND, PROVE or Non-fund.</span></p>
+                  <p className="ap-tl-out"><span>A ranked portfolio: FUND, PROVE or Non-fund.</span></p>
                 </div>
               </li>
               <li className="ap-tl-step ap-is-up">
@@ -129,7 +251,7 @@ function How() {
                 <div className="ap-tl-copy">
                   <h3 className="ap-tl-title">Show what changed, against the business case.</h3>
                   <p className="ap-tl-desc">We help build what you fund with your engineers and operators. VERTEX then measures the live workflow against where it started.</p>
-                  <p className="ap-tl-out"><b>You get</b> <span>Results your leaders can read and stand behind.</span></p>
+                  <p className="ap-tl-out"><span>Results your leaders can read and stand behind.</span></p>
                 </div>
               </li>
             </ol>
@@ -153,7 +275,7 @@ function Decide() {
       const n = items.length, GAP = 2, TAIL = 0.3, total = (n - 1) * GAP + TAIL;
       const text = (i) => items[i].querySelector('.ap-dc-text');
       const ex = (i) => items[i].querySelector('.ap-ex');
-      const fill = (i) => items[i].querySelector('.ap-ex-bar i');
+      const arc = (i) => items[i].querySelector('.ap-donut-arc');
 
       items.forEach((item, i) => gsap.set(item, { zIndex: n - i }));
       items.slice(1).forEach((_, k) => gsap.set(text(k + 1), { autoAlpha: 0, yPercent: 3 }));
@@ -178,7 +300,7 @@ function Decide() {
         tl.to(text(i - 1), { autoAlpha: 0, yPercent: -3, duration: 0.5, ease: 'power1.in' }, T)
           .to(ex(i - 1), { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'power2.inOut' }, T + 0.2)
           .to(text(i), { autoAlpha: 1, yPercent: 0, duration: 0.7, ease: 'power2.out' }, T + 0.55)
-          .fromTo(fill(i), { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'power2.out' }, T + 0.7)
+          .fromTo(arc(i), { strokeDasharray: '0 100' }, { strokeDasharray: `${arc(i).dataset.score} 100`, duration: 0.8, ease: 'power2.out' }, T + 0.7)
           .to(navBtns[i - 1], { '--on': 0, duration: 0.3 }, T + 0.3)
           .to(navBtns[i], { '--on': 1, duration: 0.3 }, T + 0.6);
       }
@@ -221,13 +343,12 @@ function Decide() {
                 </div>
                 <div className="ap-ex">
                   <div className="ap-ex-head"><span className="ap-illustration-note">Illustrative Ascent output</span><span className="ap-eyebrow">Finance operations</span></div>
-                  <div className="ap-ex-main"><strong>Invoice exceptions</strong><span className="ap-score"><b aria-label="Score 88">88</b><small>/100</small></span></div>
-                  <div className="ap-ex-bar" aria-hidden="true"><i style={{ width: '88%' }}></i></div>
+                  <div className="ap-ex-main"><div><strong>Invoice exceptions</strong><span className="ap-ex-sub">Opportunity score</span></div><figure className="ap-donut" role="img" aria-label="Score 88 out of 100"><svg viewBox="0 0 100 100" aria-hidden="true"><circle className="ap-donut-track" cx="50" cy="50" r="40" pathLength="100"/><circle className="ap-donut-arc" cx="50" cy="50" r="40" pathLength="100" data-score="88" style={{ strokeDasharray: '88 100' }}/></svg><b>88</b><small>/100</small></figure></div>
                   <dl className="ap-ex-sig">
-                    <div><dt>Data</dt><dd>Structured finance records</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
-                    <div><dt>Pattern</dt><dd>Repeat invoice exceptions</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
-                    <div><dt>Owner</dt><dd>Accountable AP owner</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
-                    <div><dt>Hours freed</dt><dd>Estimated until measured live</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Estimate</dd></div>
+                    <div><dt>Data<span className="ap-meter" aria-hidden="true"><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i></span></dt><dd>Structured finance records</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
+                    <div><dt>Pattern<span className="ap-meter" aria-hidden="true"><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i></span></dt><dd>Repeat invoice exceptions</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
+                    <div><dt>Owner<span className="ap-meter" aria-hidden="true"><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i></span></dt><dd>Accountable AP owner</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
+                    <div><dt>Hours freed<span className="ap-meter" aria-hidden="true"><i className="on"></i><i className="on"></i><i></i><i></i></span></dt><dd>Estimated until measured live</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Estimate</dd></div>
                   </dl>
                   <div className="ap-ex-why"><div className="ap-ex-why-top"><b>Why this call</b><span className="ap-badge ap-badge-fund">FUND</span></div><p>Structured finance records, repeat patterns and an AP owner support the call. Hours freed stay estimated until measured live.</p></div>
                 </div>
@@ -242,13 +363,12 @@ function Decide() {
                 </div>
                 <div className="ap-ex">
                   <div className="ap-ex-head"><span className="ap-illustration-note">Illustrative Ascent output</span><span className="ap-eyebrow">IT operations</span></div>
-                  <div className="ap-ex-main"><strong>Service-desk ticket triage</strong><span className="ap-score"><b aria-label="Score 74">74</b><small>/100</small></span></div>
-                  <div className="ap-ex-bar" aria-hidden="true"><i style={{ width: '74%' }}></i></div>
+                  <div className="ap-ex-main"><div><strong>Service-desk ticket triage</strong><span className="ap-ex-sub">Opportunity score</span></div><figure className="ap-donut" role="img" aria-label="Score 74 out of 100"><svg viewBox="0 0 100 100" aria-hidden="true"><circle className="ap-donut-track" cx="50" cy="50" r="40" pathLength="100"/><circle className="ap-donut-arc" cx="50" cy="50" r="40" pathLength="100" data-score="74" style={{ strokeDasharray: '74 100' }}/></svg><b>74</b><small>/100</small></figure></div>
                   <dl className="ap-ex-sig">
-                    <div><dt>Reassignment</dt><dd>Visible in the ticket data</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
-                    <div><dt>Categories</dt><dd>Inconsistent labels</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Gap</dd></div>
-                    <div><dt>Next step</dt><dd>Test routing on a labelled sample</dd><dd className="ap-st ap-st-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Test</dd></div>
-                    <div><dt>Then</dt><dd>Reassess; FUND is not automatic</dd><dd className="ap-st ap-st-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Pending</dd></div>
+                    <div><dt>Reassignment<span className="ap-meter" aria-hidden="true"><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i></span></dt><dd>Visible in the ticket data</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
+                    <div><dt>Categories<span className="ap-meter" aria-hidden="true"><i className="on"></i><i className="on"></i><i></i><i></i></span></dt><dd>Inconsistent labels</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Gap</dd></div>
+                    <div><dt>Next step<span className="ap-meter" aria-hidden="true"><i className="on"></i><i></i><i></i><i></i></span></dt><dd>Test routing on a labelled sample</dd><dd className="ap-st ap-st-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Test</dd></div>
+                    <div><dt>Then<span className="ap-meter" aria-hidden="true"><i className="on"></i><i></i><i></i><i></i></span></dt><dd>Reassess; FUND is not automatic</dd><dd className="ap-st ap-st-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Pending</dd></div>
                   </dl>
                   <div className="ap-ex-why"><div className="ap-ex-why-top"><b>Why this call</b><span className="ap-badge ap-badge-prove">PROVE</span></div><p>Reassignment is visible, but inconsistent categories leave an evidence gap. We test routing on a labelled sample, then reassess.</p></div>
                 </div>
@@ -263,13 +383,12 @@ function Decide() {
                 </div>
                 <div className="ap-ex">
                   <div className="ap-ex-head"><span className="ap-illustration-note">Illustrative Ascent output</span><span className="ap-eyebrow">Customer operations</span></div>
-                  <div className="ap-ex-main"><strong>Customer-facing assistant</strong><span className="ap-score"><b aria-label="Score 41">41</b><small>/100</small></span></div>
-                  <div className="ap-ex-bar" aria-hidden="true"><i style={{ width: '41%' }}></i></div>
+                  <div className="ap-ex-main"><div><strong>Customer-facing assistant</strong><span className="ap-ex-sub">Opportunity score</span></div><figure className="ap-donut" role="img" aria-label="Score 41 out of 100"><svg viewBox="0 0 100 100" aria-hidden="true"><circle className="ap-donut-track" cx="50" cy="50" r="40" pathLength="100"/><circle className="ap-donut-arc" cx="50" cy="50" r="40" pathLength="100" data-score="41" style={{ strokeDasharray: '41 100' }}/></svg><b>41</b><small>/100</small></figure></div>
                   <dl className="ap-ex-sig">
-                    <div><dt>Contact volume</dt><dd>Looks attractive</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
-                    <div><dt>Resolution record</dt><dd>Nothing records which answers resolve an issue</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Gap</dd></div>
-                    <div><dt>Risk</dt><dd>Deflection alone could hide repeat contacts</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Risk</dd></div>
-                    <div><dt>Would change if</dt><dd>Resolution outcomes are recorded</dd><dd className="ap-st ap-st-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Condition</dd></div>
+                    <div><dt>Contact volume<span className="ap-meter" aria-hidden="true"><i className="on"></i><i className="on"></i><i className="on"></i><i className="on"></i></span></dt><dd>Looks attractive</dd><dd className="ap-st ap-st-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Supports</dd></div>
+                    <div><dt>Resolution record<span className="ap-meter" aria-hidden="true"><i className="on"></i><i className="on"></i><i></i><i></i></span></dt><dd>Nothing records which answers resolve an issue</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Gap</dd></div>
+                    <div><dt>Risk<span className="ap-meter" aria-hidden="true"><i className="on"></i><i className="on"></i><i></i><i></i></span></dt><dd>Deflection alone could hide repeat contacts</dd><dd className="ap-st ap-st-gap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Risk</dd></div>
+                    <div><dt>Would change if<span className="ap-meter" aria-hidden="true"><i className="on"></i><i></i><i></i><i></i></span></dt><dd>Resolution outcomes are recorded</dd><dd className="ap-st ap-st-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Condition</dd></div>
                   </dl>
                   <div className="ap-ex-why"><div className="ap-ex-why-top"><b>Why this call</b><span className="ap-badge ap-badge-hold">Non-fund</span></div><p>Contact volume looks attractive, but nothing records which answers actually resolve an issue. Deflection alone could hide repeat contacts.</p></div>
                 </div>
@@ -297,7 +416,7 @@ function Vertex() {
           <p>VERTEX connects the investment case to the result. We check readiness, compare build and running costs, then measure the live workflow against its starting point.</p>
         </div>
 
-        <p className="ap-illustration-note">Illustrative Ascent output — workflow comparison, with engagement-specific measurements to be established.</p>
+        <p className="ap-illustration-note">Illustrative Ascent output — hypothetical figures to demonstrate the comparison, not measured client results.</p>
         <div className="ap-vx-toggle ap-reveal" role="group" aria-label="Metric shown">
           {[['cost', 'Run cost'], ['time', 'Cycle time']].map(([key, label]) => <button key={key} type="button" aria-pressed={metric === key} onClick={() => { setMetric(key); setSwapped(true); }}>{label}</button>)}
         </div>
@@ -333,18 +452,6 @@ function Vertex() {
             </div>
           </article>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function Cta() {
-  return (
-    <section className="ap-cta" id="ascent-contact" aria-labelledby="ap-cta-title">
-      <div className="ap-wrap ap-cta-inner">
-        <h2 id="ap-cta-title">Which AI. Where. <em>And was it worth it?</em></h2>
-        <p>Bring your priorities, workflows and open questions. We build a portfolio your leaders can read, challenge and stand behind together.</p>
-        <a className="ap-btn ap-btn-primary ap-btn-lg" href="/contact?intent=ascent">Discuss Ascent <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
       </div>
     </section>
   );
@@ -389,6 +496,5 @@ export default function Ascent() {
     <How />
     <Decide />
     <Vertex />
-    <Cta />
   </main>;
 }
